@@ -15,7 +15,7 @@ public class WrathyArmamentSounds {
     public static final SoundEvent MOON_LORD_HURT = create("entity.moon_lord_hurt");
 
     private static SoundEvent create(String name) {
-        ResourceLocation location = new ResourceLocation(WrathyArmament.MODID, name);
+        ResourceLocation location = new ResourceLocation(WrathyArmament.MOD_ID, name);
         SoundEvent sound = SoundEvent.createVariableRangeEvent(location);
         ForgeRegistries.SOUND_EVENTS.register(location, sound);
         return sound;

@@ -9,22 +9,22 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.technical.VanishableLikeEntity;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.VanishableEntity;
 
-public class ParticleLikeEntityModel<T extends VanishableLikeEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("particle_like_entity_model"), "main");
-    private final ModelPart cycle;
+public class ParticleLikeEntityModel<T extends VanishableEntity> extends EntityModel<T> {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("particle_like_entity_model"), "main");
+    private final ModelPart circle;
 
     public ParticleLikeEntityModel(ModelPart root) {
         super(RenderType::entityTranslucent);
-        this.cycle = root.getChild("cycle");
+        this.circle = root.getChild("circle");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition cycle = partdefinition.addOrReplaceChild("cycle", CubeListBuilder.create().texOffs(-32, 0).addBox(-16.0F, 0.0F, -16.0F, 32.0F, 0.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 22.0F, 0.0F));
+        PartDefinition cycle = partdefinition.addOrReplaceChild("circle", CubeListBuilder.create().texOffs(-32, 0).addBox(-16.0F, 0.0F, -16.0F, 32.0F, 0.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 22.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 32, 32);
     }
@@ -34,6 +34,6 @@ public class ParticleLikeEntityModel<T extends VanishableLikeEntity> extends Ent
     }
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        cycle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        circle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }

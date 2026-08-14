@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class LancerBackModel<T extends LivingEntity> extends AgeableListModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("lancer_back_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("lancer_back_model"), "main");
 	private final ModelPart Body;
 
 	public LancerBackModel(ModelPart root) {

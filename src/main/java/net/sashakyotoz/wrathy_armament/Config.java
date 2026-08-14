@@ -1,63 +1,47 @@
 package net.sashakyotoz.wrathy_armament;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.lcc.sollib.api.common.config.ConfigEntry;
+import net.lcc.sollib.api.common.config.builder.IJsonBuilder;
 
 public class Config {
-    public static class Common {
-        public static final ForgeConfigSpec.IntValue TIME_SINCE_REST_TO_SPAWN_SASHAKYOTOZ;
-        public static final ForgeConfigSpec.IntValue TIME_TO_SPAWN_GUIDE;
-        public static final ForgeConfigSpec.BooleanValue CAN_SHARPNESS_BE_APPLIED;
-        public static final ForgeConfigSpec.DoubleValue PHANTOM_LANCER_DAMAGE_MUL;
-        private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-        public static final ForgeConfigSpec SPEC;
-
-        static {
-            BUILDER.push("Spawns Config");
-            TIME_SINCE_REST_TO_SPAWN_SASHAKYOTOZ = BUILDER
-                    .comment("Determine needed time since rest to spawn SashaKYotoz")
-                    .defineInRange("time to spawn sashakyotoz", 96000, 4000, Integer.MAX_VALUE);
-            TIME_TO_SPAWN_GUIDE = BUILDER
-                    .comment("Determine needed time needed to spawn Guide")
-                    .defineInRange("time to spawn guide", 30000, 4000, Integer.MAX_VALUE);
-            BUILDER.pop();
-            BUILDER.push("Weapons Config");
-            CAN_SHARPNESS_BE_APPLIED = BUILDER
-                    .comment("Determine if sharpness can be applied on mod's weapons")
-                    .define("Can sharpness be applied", true);
-            PHANTOM_LANCER_DAMAGE_MUL = BUILDER
-                    .comment("Determine multiplication factor of phantom lancer ability")
-                    .defineInRange("Damage multiplication factor", 1, 0.1f, 10f);
-            BUILDER.pop();
-            SPEC = BUILDER.build();
-        }
+    public static void build(IJsonBuilder builder) {
+        builder.addObject("weapons", weapons -> weapons
+                .comment("Determines whether to show extra char in gui that shows soul count, ability chosen, etc...")
+                .add("extra_chars", false)
+                .bind(extraChars)
+                .comment("Determines whether to show mod's weapon on player back")
+                .add("weapon_on_player_back", true)
+                .bind(weaponOnPlayerBack)
+                .comment("Determines whether to show mod's weapon on player back if armor is equipped")
+                .add("weapon_on_player_back_armored", true)
+                .bind(weaponOnPlayerBackArmored)
+                .comment("Determines whether to show all mod's weapons on player back from inventory")
+                .add("all_weapons_on_player_back", false)
+                .bind(allWeaponsOnPlayerBack)
+                .comment("Determines whether Sharpness can be applied to mod's weapons")
+                .add("can_sharpness_be_applied", true)
+                .bind(canSharpnessBeApplied)
+                .comment("Determines the maximum multiplication factor of phantom lancer ability")
+                .add("max_phantom_lancer_damage_mul", 1.0)
+                .bind(maxPhantomLancerDamageMul)
+        ).addObject("spawners", spawners -> spawners
+                .comment("Determines the time without sleeping to trigger spawn of SashaKYotoz")
+                .add("insomnia_time", 96000)
+                .bind(insomniaToSpawnSashaKYotoz)
+                .comment("Determines the time needed for player to be at home to trigger spawn of Guide")
+                .add("guide_spawn_time", 32000)
+                .bind(timeToSpawnGuide)
+        );
     }
 
-    public static class Client {
-        private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
-        public static final ForgeConfigSpec.BooleanValue SHOW_WEAPON_ON_PLAYER_BACK;
-        public static final ForgeConfigSpec.BooleanValue SHOW_WEAPON_IF_ARMOR_EQUIP;
-        public static final ForgeConfigSpec.BooleanValue SHOW_ALL_WEAPONS_ON_PLAYER_BACK;
-        public static final ForgeConfigSpec.BooleanValue CAN_EXTRA_CHARS_BE_SHOWN;
-        public static final ForgeConfigSpec SPEC;
+    public static ConfigEntry<Boolean> extraChars = new ConfigEntry<>(false);
+    public static ConfigEntry<Boolean> weaponOnPlayerBack = new ConfigEntry<>(true);
+    public static ConfigEntry<Boolean> weaponOnPlayerBackArmored = new ConfigEntry<>(true);
+    public static ConfigEntry<Boolean> allWeaponsOnPlayerBack = new ConfigEntry<>(false);
 
-        static {
-            BUILDER.push("Decorations Config");
-            SHOW_WEAPON_ON_PLAYER_BACK = BUILDER
-                    .comment("Determine if mod's weapon in player's inventory will be shown on player's back")
-                    .define("Show weapon", true);
-            SHOW_WEAPON_IF_ARMOR_EQUIP = BUILDER
-                    .comment("Determine if mod's weapon will be shown if armor is equipped")
-                    .define("Show mod's weapon if armor is equipped", true);
-            SHOW_ALL_WEAPONS_ON_PLAYER_BACK = BUILDER
-                    .comment("Determine if all mod's weapons in player's inventory will be shown on player's back")
-                    .define("Show all weapons", false);
-            BUILDER.pop();
-            BUILDER.push("Weapons Config");
-            CAN_EXTRA_CHARS_BE_SHOWN = BUILDER
-                    .comment("Determine if show extra char in gui that shows soul count, ability chosen and etc")
-                    .define("Can extra chars be shown", false);
-            BUILDER.pop();
-            SPEC = BUILDER.build();
-        }
-    }
+    public static ConfigEntry<Boolean> canSharpnessBeApplied = new ConfigEntry<>(true);
+    public static ConfigEntry<Double> maxPhantomLancerDamageMul = new ConfigEntry<>(1.0);
+
+    public static ConfigEntry<Integer> insomniaToSpawnSashaKYotoz = new ConfigEntry<>(96000);
+    public static ConfigEntry<Integer> timeToSpawnGuide = new ConfigEntry<>(32000);
 }

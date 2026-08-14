@@ -8,11 +8,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.alive.TrueEyeOfCthulhu;
-import net.sashakyotoz.wrathy_armament.entities.animations.TrueEyeOfCthulhuAnimations;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
+import net.sashakyotoz.wrathy_armament.common.entities.animations.TrueEyeOfCthulhuAnimations;
 
 public class TrueEyeOfCthulhuModel <T extends TrueEyeOfCthulhu> extends HierarchicalModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("true_eye_of_cthulhu"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("true_eye_of_cthulhu"), "main");
     private final ModelPart root;
     private final ModelPart head;
 

@@ -1,0 +1,23 @@
+{
+  "trail": {
+    "particle_type": "epicfight:swing_trail",
+    "color": [
+      200,
+      255,
+      255
+    ],
+    "texture_path": "epicfight:textures/particle/swing_trail.png",
+    "end_pos": [
+      0.0,
+      0.0,
+      0.5
+    ],
+    "lifetime": 20,
+    "begin_pos": [
+      0.0,
+      0.0,
+      -0.5
+    ],
+    "interpolations": 5
+  }
+}

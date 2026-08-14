@@ -7,8 +7,8 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
-import net.sashakyotoz.wrathy_armament.entities.animations.HabciakAnimations;
-import net.sashakyotoz.wrathy_armament.entities.bosses.Habciak;
+import net.sashakyotoz.wrathy_armament.common.entities.animations.HabciakAnimations;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.Habciak;
 import org.joml.Vector3f;
 
 import java.util.List;

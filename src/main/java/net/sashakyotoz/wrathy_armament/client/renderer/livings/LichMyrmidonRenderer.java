@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.LichMyrmidonModel;
 import net.sashakyotoz.wrathy_armament.client.renderer.bosses.FixedDeathAnimationMobRenderer;
-import net.sashakyotoz.wrathy_armament.entities.alive.LichMyrmidon;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
 
 public class LichMyrmidonRenderer extends FixedDeathAnimationMobRenderer<LichMyrmidon, LichMyrmidonModel<LichMyrmidon>> {
     public LichMyrmidonRenderer(EntityRendererProvider.Context context) {
@@ -15,13 +15,13 @@ public class LichMyrmidonRenderer extends FixedDeathAnimationMobRenderer<LichMyr
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderType.eyes(WrathyArmament.createWALocation("textures/entity/layers/lich_myrmidon_glowing_eyes.png"));
+                return RenderType.eyes(WrathyArmament.makeId("textures/entity/layers/lich_myrmidon_glowing_eyes.png"));
             }
         });
     }
 
     @Override
     public ResourceLocation getTextureLocation(LichMyrmidon pEntity) {
-        return WrathyArmament.createWALocation("textures/entity/lich_myrmidon.png");
+        return WrathyArmament.makeId("textures/entity/lich_myrmidon.png");
     }
 }

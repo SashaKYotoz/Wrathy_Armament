@@ -96,13 +96,19 @@ repositories {
         name = "Jared's maven"
         url = "https://maven.blamejared.com/"
     }
+    flatDir {
+        dirs 'libs'
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    implementation fg.deobf("curse.maven:anitexlib-1011434:7105968")
-    implementation fg.deobf("curse.maven:playeranimator-658587:4587214")
-    implementation fg.deobf("curse.maven:better-combat-by-daedelus-639842:5065424")
+    implementation fg.deobf(group: 'net.sashakyotoz', name: 'anitexlib-forge-1.20.1', version: '1.0.0')
+    implementation fg.deobf("curse.maven:sollib-1573497:8486466")
+    compileOnly fg.deobf("curse.maven:playeranimator-658587:4587214")
+    compileOnly fg.deobf("curse.maven:better-combat-by-daedelus-639842:5065424")
+
+//    implementation fg.deobf("curse.maven:epic-fight-mod-405076:5159623")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 

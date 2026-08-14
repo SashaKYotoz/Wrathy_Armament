@@ -1,7 +1,7 @@
 package net.sashakyotoz.wrathy_armament.mixin;
 
 import net.minecraft.client.renderer.FogRenderer;
-import net.sashakyotoz.wrathy_armament.miscs.BrightnessFogFunction;
+import net.sashakyotoz.wrathy_armament.common.miscs.BrightnessFogFunction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 

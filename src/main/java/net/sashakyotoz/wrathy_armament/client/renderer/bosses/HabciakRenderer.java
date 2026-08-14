@@ -17,12 +17,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.HierarchicalPlayerModel;
-import net.sashakyotoz.wrathy_armament.entities.bosses.Habciak;
-import org.jetbrains.annotations.NotNull;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.Habciak;
 
 public class HabciakRenderer extends FixedDeathAnimationMobRenderer<Habciak, HierarchicalPlayerModel<Habciak>> {
     private final HierarchicalPlayerModel<Habciak> slimModel;
     private final HierarchicalPlayerModel<Habciak> normalModel;
+
+    private final ResourceLocation INVISIBLE_HABCIAK = WrathyArmament.makeId("textures/entity/bosses/invisible_habciak.png");
 
     public HabciakRenderer(EntityRendererProvider.Context context) {
         super(context, new HierarchicalPlayerModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM), false), 0);
@@ -77,11 +78,10 @@ public class HabciakRenderer extends FixedDeathAnimationMobRenderer<Habciak, Hie
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(Habciak habciak) {
+    public ResourceLocation getTextureLocation(Habciak habciak) {
         Player player = habciak.playerToRender();
-        if (player instanceof AbstractClientPlayer clientPlayer) {
+        if (player instanceof AbstractClientPlayer clientPlayer)
             return clientPlayer.getSkinTextureLocation();
-        }
-        return WrathyArmament.createWALocation("textures/entity/bosses/invisible_habciak.png");
+        return INVISIBLE_HABCIAK;
     }
 }

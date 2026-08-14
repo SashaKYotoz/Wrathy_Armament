@@ -1,11 +1,13 @@
 package net.sashakyotoz.wrathy_armament.client.renderer.livings;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.TrueEyeOfCthulhuModel;
 import net.sashakyotoz.wrathy_armament.client.renderer.bosses.FixedDeathAnimationMobRenderer;
-import net.sashakyotoz.wrathy_armament.entities.alive.TrueEyeOfCthulhu;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
 
 public class TrueEyeOfCthulhuRenderer extends FixedDeathAnimationMobRenderer<TrueEyeOfCthulhu, TrueEyeOfCthulhuModel<TrueEyeOfCthulhu>> {
     public TrueEyeOfCthulhuRenderer(EntityRendererProvider.Context context) {
@@ -13,7 +15,14 @@ public class TrueEyeOfCthulhuRenderer extends FixedDeathAnimationMobRenderer<Tru
     }
 
     @Override
+    protected void setupRotations(TrueEyeOfCthulhu entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTicks);
+        float pitch = entity.getViewXRot(partialTicks);
+        poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(TrueEyeOfCthulhu pEntity) {
-        return pEntity.isInAngryMode() ? WrathyArmament.createWALocation("textures/entity/evil_true_eye_of_cthulhu.png") : WrathyArmament.createWALocation("textures/entity/true_eye_of_cthulhu.png");
+        return pEntity.isInAngryMode() ? WrathyArmament.makeId("textures/entity/evil_true_eye_of_cthulhu.png") : WrathyArmament.makeId("textures/entity/true_eye_of_cthulhu.png");
     }
 }

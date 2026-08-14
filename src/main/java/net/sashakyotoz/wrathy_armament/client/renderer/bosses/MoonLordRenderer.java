@@ -10,29 +10,40 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.sashakyotoz.anitexlib.api.common.AniTexLibRegs;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.MoonLordModel;
+import net.sashakyotoz.wrathy_armament.client.renderer.layers.GlowingPartsLayer;
 import net.sashakyotoz.wrathy_armament.client.renderer.layers.moonlord.MoonLordEmissiveLayer;
 import net.sashakyotoz.wrathy_armament.client.renderer.layers.moonlord.MoonLordEyesLayer;
-import net.sashakyotoz.wrathy_armament.client.renderer.layers.moonlord.MoonLordGlowingLayer;
-import net.sashakyotoz.wrathy_armament.entities.bosses.MoonLord;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
 import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
 import org.joml.Matrix4f;
 
+import java.util.List;
+
 public class MoonLordRenderer extends FixedDeathAnimationMobRenderer<MoonLord, MoonLordModel<MoonLord>> {
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
-    private final ResourceLocation TEXTURE = WrathyArmament.createWALocation("textures/entity/bosses/moon_lord.png");
-    private static final ResourceLocation HEART_TEXTURE = WrathyArmament.createWALocation("textures/entity/bosses/moon_lord/heart.png");
-    private static final ResourceLocation HAND_EYE_TEXTURE = WrathyArmament.createWALocation("textures/entity/bosses/moon_lord/hand_eye.png");
-    private static final ResourceLocation HEAD_EYE_TEXTURE = WrathyArmament.createWALocation("textures/entity/bosses/moon_lord/head_eye.png");
-    private static final ResourceLocation GLOWING_EYES_TEXTURE = WrathyArmament.createWALocation("textures/entity/bosses/glowing_eyes/moon_lord_glowing_eyes.png");
+    private final ResourceLocation TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/moon_lord.png");
+    private static final ResourceLocation HEART_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/heart.png");
+    private static final ResourceLocation HAND_EYE_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/hand_eyes/hand_eye_0.png");
+    private static final ResourceLocation HEAD_EYE_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/head_eye.png");
+    private static final ResourceLocation GLOWING_EYES_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/moon_lord_glowing.png");
+    private static final ResourceLocation BEAM_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/beam.png");
+    private static final ResourceLocation TONGUE_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/tongue.png");
 
     public MoonLordRenderer(EntityRendererProvider.Context context) {
         super(context, new MoonLordModel<>(context.bakeLayer(MoonLordModel.LAYER_LOCATION)), 0.5f);
         this.addLayer(new MoonLordEmissiveLayer<>(this, HEART_TEXTURE, (t, v, v1) -> Math.max(0.0F, Mth.cos(v1 * 0.1F) * 0.5F), MoonLordModel::getHeartLayerModelParts));
-        this.addLayer(new MoonLordEyesLayer(this, HAND_EYE_TEXTURE));
+        this.addLayer(new MoonLordEyesLayer(this, HAND_EYE_TEXTURE) {
+            @Override
+            public ResourceLocation getTexture() {
+                return AniTexLibRegs.TEXTURE_ANIMATOR.get(HAND_EYE_TEXTURE);
+            }
+        });
         this.addLayer(new MoonLordEyesLayer(this, HEAD_EYE_TEXTURE));
-        this.addLayer(new MoonLordGlowingLayer<>(this, GLOWING_EYES_TEXTURE));
+        this.addLayer(new GlowingPartsLayer<>(this, GLOWING_EYES_TEXTURE, (entity, tickDelta, progress) -> entity.isEyesActive() ? 1.0F : 0.25F));
     }
 
     @Override
@@ -40,19 +51,25 @@ public class MoonLordRenderer extends FixedDeathAnimationMobRenderer<MoonLord, M
         pPoseStack.scale(2.5f, 2.5f, 2.5f);
     }
 
-
     @Override
     public void render(MoonLord lord, float pEntityYaw, float pPartialTicks, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight) {
         super.render(lord, pEntityYaw, pPartialTicks, pPoseStack, pBuffer, pPackedLight);
-        if (lord.isInPose(MoonLord.LordPose.LASERING))
+
+        if (lord.isInPose(MoonLord.LordPose.LASERING)) {
             RenderUtils.renderBeam(
                     lord,
                     pPartialTicks,
                     pPoseStack,
                     pBuffer,
-                    RenderType.entityCutoutNoCull(WrathyArmament.createWALocation("textures/entity/bosses/moon_lord/beam.png")));
-        if (lord.isInPose(MoonLord.LordPose.ATTACKING))
-            RenderUtils.renderTongue(lord, pPartialTicks, pPoseStack, pBuffer);
+                    RenderType.entityTranslucentCull(BEAM_TEXTURE));
+        }
+
+        if (lord.getLordPose().equals(MoonLord.LordPose.ATTACKING)) {
+            List<Player> nearbyPlayers = lord.level().getEntitiesOfClass(Player.class, lord.getBoundingBox().inflate(64.0D), player -> player.isAlive() && !player.isSpectator());
+            for (Player player : nearbyPlayers) {
+                RenderUtils.renderTongue(lord, player, pPartialTicks, pPoseStack, pBuffer, RenderType.entityCutoutNoCull(TONGUE_TEXTURE));
+            }
+        }
         if (lord.deathTicks > -10 && lord.isDeadOrDying()) {
             float f5 = ((float) lord.deathTicks + pPartialTicks) / 100.0F;
             float f7 = Math.min(f5 > 0.8F ? (f5 - 0.8F) / 0.2F : 0.0F, 1.0F);

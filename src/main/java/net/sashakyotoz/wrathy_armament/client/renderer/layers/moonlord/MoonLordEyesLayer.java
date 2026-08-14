@@ -8,10 +8,10 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.sashakyotoz.anitexlib.utils.TextureAnimator;
+import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.MoonLordModel;
-import net.sashakyotoz.wrathy_armament.entities.bosses.MoonLord;
-import net.sashakyotoz.wrathy_armament.entities.bosses.core.MoonLordPart;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.core.MoonLordPart;
 
 public class MoonLordEyesLayer extends RenderLayer<MoonLord, MoonLordModel<MoonLord>> {
     private final ResourceLocation texture;
@@ -40,10 +40,14 @@ public class MoonLordEyesLayer extends RenderLayer<MoonLord, MoonLordModel<MoonL
             float alphaModifier = getAlphaModifier(moonLord);
             this.getParentModel().copyPropertiesTo(this.lordModel);
             this.lordModel.setupAnim(moonLord, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
-            VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entityTranslucentEmissive(texture));
+            VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entityTranslucentEmissive(getTexture()));
             this.lordModel.renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F - redModifier[0], 1.0F - redModifier[0], alphaModifier);
             pPoseStack.popPose();
         }
+    }
+
+    public ResourceLocation getTexture() {
+        return this.texture;
     }
 
     private float getAlphaModifier(MoonLord moonLord) {
@@ -56,7 +60,7 @@ public class MoonLordEyesLayer extends RenderLayer<MoonLord, MoonLordModel<MoonL
                     moonLord.getMainParts().get(3).getHealthPoints() <= 0)
                 alphaModifier = 0.25f;
             else if (moonLord.getLordPose().equals(MoonLord.LordPose.ATTACKING))
-                alphaModifier = TextureAnimator.simpleAlphaFunction(0.5f, moonLord.tickCount);
+                alphaModifier = MathUtils.simpleAlphaFunction(0.5f, moonLord.tickCount);
         }
         return alphaModifier;
     }

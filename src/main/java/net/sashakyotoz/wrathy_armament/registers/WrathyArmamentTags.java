@@ -11,7 +11,7 @@ public class WrathyArmamentTags {
         public static TagKey<Structure> VISIBLE_FOR_MASTER_SWORD = tag("visible_for_master_sword");
 
         private static TagKey<Structure> tag(String name) {
-            return TagKey.create(Registries.STRUCTURE, new ResourceLocation(WrathyArmament.MODID, name));
+            return TagKey.create(Registries.STRUCTURE, new ResourceLocation(WrathyArmament.MOD_ID, name));
         }
     }
 }

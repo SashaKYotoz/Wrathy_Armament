@@ -5,12 +5,12 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.blocks.entities.ParadiseBlockEntity;
-import net.sashakyotoz.wrathy_armament.blocks.entities.WorldshardWorkbenchBlockEntity;
+import net.sashakyotoz.wrathy_armament.common.blocks.entities.ParadiseBlockEntity;
+import net.sashakyotoz.wrathy_armament.common.blocks.entities.WorldshardWorkbenchBlockEntity;
 
 public class WrathyArmamentBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, WrathyArmament.MODID);
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, WrathyArmament.MOD_ID);
     public static final RegistryObject<BlockEntityType<WorldshardWorkbenchBlockEntity>> WORLDSHARD_WORKBENCH =
             BLOCK_ENTITIES.register("worldshard_workbench", () ->
                     BlockEntityType.Builder.of(WorldshardWorkbenchBlockEntity::new,

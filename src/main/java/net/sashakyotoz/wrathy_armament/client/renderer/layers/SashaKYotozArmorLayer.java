@@ -8,10 +8,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.SashaKYotozModel;
-import net.sashakyotoz.wrathy_armament.entities.bosses.SashaKYotoz;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.SashaKYotoz;
 
 public class SashaKYotozArmorLayer extends EnergySwirlLayer<SashaKYotoz, SashaKYotozModel<SashaKYotoz>> {
-    private static final ResourceLocation SASHAKYOTOZ_ARMOR_LAYER = WrathyArmament.createWALocation("textures/entity/bosses/sashakyotoz_layer.png");
+    private static final ResourceLocation SASHAKYOTOZ_ARMOR_LAYER = WrathyArmament.makeId("textures/entity/bosses/sashakyotoz/sashakyotoz_layer.png");
     private final SashaKYotozModel<SashaKYotoz> model;
 
     public SashaKYotozArmorLayer(RenderLayerParent<SashaKYotoz, SashaKYotozModel<SashaKYotoz>> layerParent, EntityModelSet modelSet) {

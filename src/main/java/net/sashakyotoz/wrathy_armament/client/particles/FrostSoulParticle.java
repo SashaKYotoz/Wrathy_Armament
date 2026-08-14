@@ -4,7 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
-import net.sashakyotoz.anitexlib.client.particles.parents.rendertypes.FluidParticleRenderType;
+import net.sashakyotoz.anitexlib.api.client.particle.render.GlowingParticleRenderType;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,8 +21,8 @@ public class FrostSoulParticle extends TextureSheetParticle {
         this.xd = movementVector.get(0) + (Math.random() * 2.0D - 1.0D) * (double) 0.05F;
         this.yd = movementVector.get(1) + (Math.random() * 2.0D - 1.0D) * (double) 0.05F;
         this.zd = movementVector.get(2) + (Math.random() * 2.0D - 1.0D) * (double) 0.05F;
-        this.quadSize = 0.1F * (this.random.nextFloat() * this.random.nextFloat() * 1.0F + 1.0F);
-        this.lifetime = (int) (24.0D / (this.random.nextFloat() * 0.8f + 0.2f)) + 2;
+        this.quadSize = 0.2F * (this.random.nextFloat() * this.random.nextFloat() * 1.0F + 1.0F);
+        this.lifetime = (int) (30.0D / (this.random.nextFloat() * 0.8f + 0.2f)) + 5;
     }
 
     public static @NotNull FrostSoulParticleProvider provider(SpriteSet spriteSet) {
@@ -40,7 +40,7 @@ public class FrostSoulParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return OnActionsTrigger.isOculusIn() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : FluidParticleRenderType.INSTANCE;
+        return OnActionsTrigger.isOculusIn() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : GlowingParticleRenderType.INSTANCE;
     }
 
     public static class FrostSoulParticleProvider implements ParticleProvider<SimpleParticleType> {

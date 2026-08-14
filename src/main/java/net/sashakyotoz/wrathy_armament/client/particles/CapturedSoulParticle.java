@@ -76,6 +76,35 @@ public class CapturedSoulParticle extends TextureSheetParticle {
         pBuffer.vertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).uv(f6, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
     }
 
+    public void tick() {
+        this.xo = this.x;
+        this.yo = this.y;
+        this.zo = this.z;
+        if (this.age++ >= this.lifetime) {
+            this.remove();
+        } else {
+            Optional<Vec3> optional = this.target.getPosition(this.level);
+            if (optional.isEmpty()) {
+                this.remove();
+            } else {
+                int i = this.lifetime - this.age;
+                double d0 = 1.0D / (double) i;
+                Vec3 vec3 = optional.get();
+                this.x = Mth.lerp(d0, this.x, vec3.x());
+                this.y = Mth.lerp(d0, this.y, vec3.y());
+                this.z = Mth.lerp(d0, this.z, vec3.z());
+                this.setPos(this.x, this.y, this.z);
+                double d1 = this.x - vec3.x();
+                double d2 = this.y - vec3.y();
+                double d3 = this.z - vec3.z();
+                this.rotO = this.rot;
+                this.rot = (float) Mth.atan2(d1, d3);
+                this.pitchO = this.pitch;
+                this.pitch = (float) Mth.atan2(d2, Math.sqrt(d1 * d1 + d3 * d3));
+            }
+        }
+    }
+
     public int getLightColor(float pPartialTick) {
         return 240;
     }

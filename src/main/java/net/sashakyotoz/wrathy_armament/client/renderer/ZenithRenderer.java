@@ -9,24 +9,26 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.CopperSwordModel;
 import net.sashakyotoz.wrathy_armament.client.models.technical.MeowmereModel;
 import net.sashakyotoz.wrathy_armament.client.models.technical.TerrabladeModel;
 import net.sashakyotoz.wrathy_armament.client.models.technical.ZenithModel;
-import net.sashakyotoz.wrathy_armament.entities.technical.ZenithEntity;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.ZenithEntity;
 
-public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity,EntityModel<ZenithEntity>> {
-    private static final ResourceLocation zenithTexture = new ResourceLocation("wrathy_armament:textures/item/zenith.png");
-    private static final ResourceLocation terrabladeTexture = new ResourceLocation("wrathy_armament:textures/entity/projectile_like/terrablade.png");
-    private static final ResourceLocation meowmereTexture = new ResourceLocation("wrathy_armament:textures/entity/projectile_like/meowmere.png");
-    private static final ResourceLocation copperSwordTexture = new ResourceLocation("wrathy_armament:textures/entity/projectile_like/copper_sword.png");
+public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity, EntityModel<ZenithEntity>> {
+    private static final ResourceLocation zenithTexture = WrathyArmament.makeId("textures/item/zenith.png");
+    private static final ResourceLocation terrabladeTexture = WrathyArmament.makeId("textures/entity/projectile_like/terrablade.png");
+    private static final ResourceLocation meowmereTexture = WrathyArmament.makeId("textures/entity/projectile_like/meowmere.png");
+    private static final ResourceLocation copperSwordTexture = WrathyArmament.makeId("textures/entity/projectile_like/copper_sword.png");
+
     private final ZenithModel<ZenithEntity> zenith;
     private final TerrabladeModel<ZenithEntity> terrablade;
     private final MeowmereModel<ZenithEntity> meowmere;
     private final CopperSwordModel<ZenithEntity> copperSword;
 
     public ZenithRenderer(EntityRendererProvider.Context context) {
-        super(context, null,0.5f);
+        super(context, new CopperSwordModel<>(context.bakeLayer(CopperSwordModel.LAYER_LOCATION)), 0.5f);
         zenith = new ZenithModel<>(context.bakeLayer(ZenithModel.LAYER_LOCATION));
         terrablade = new TerrabladeModel<>(context.bakeLayer(TerrabladeModel.LAYER_LOCATION));
         meowmere = new MeowmereModel<>(context.bakeLayer(MeowmereModel.LAYER_LOCATION));
@@ -39,15 +41,15 @@ public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity,EntityMo
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(zenithEntity.getYRot()));
         poseStack.mulPose(Axis.XP.rotationDegrees(zenithEntity.tickCount % 360));
-        if(this.model != null)
+        if (this.model != null)
             this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 0.5f);
         else
             this.zenith.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1f);
         poseStack.popPose();
-        switch (zenithEntity.getIndex()){
+        switch (zenithEntity.getIndex()) {
             case 1 -> this.model = this.terrablade;
             case 2 -> this.model = this.meowmere;
-            case 3-> this.model = this.zenith;
+            case 3 -> this.model = this.zenith;
             default -> this.model = this.copperSword;
         }
         super.render(zenithEntity, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
@@ -55,11 +57,13 @@ public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity,EntityMo
 
     @Override
     public ResourceLocation getTextureLocation(ZenithEntity entity) {
-        if (this.model == this.terrablade)
+        if (this.model == null)
+            return copperSwordTexture;
+        if (this.model.equals(this.terrablade))
             return terrabladeTexture;
-        else if (this.model == this.meowmere)
+        else if (this.model.equals(this.meowmere))
             return meowmereTexture;
-        else if (this.model == this.zenith)
+        else if (this.model.equals(this.zenith))
             return zenithTexture;
         else
             return copperSwordTexture;

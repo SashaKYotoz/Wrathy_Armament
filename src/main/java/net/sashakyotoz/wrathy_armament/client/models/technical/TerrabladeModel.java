@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 
 public class TerrabladeModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("terrablade_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("terrablade_model"), "main");
 	private final ModelPart blade;
 	private final ModelPart handle;
 

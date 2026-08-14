@@ -1,20 +1,10 @@
 package net.sashakyotoz.wrathy_armament.utils;
 
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonConfiguration;
-import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
-import dev.kosmx.playerAnim.api.layered.ModifierLayer;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -34,9 +24,6 @@ import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -46,27 +33,26 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
+import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
 import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulParticleOption;
-import net.sashakyotoz.wrathy_armament.entities.technical.BladeOfChaosEntity;
-import net.sashakyotoz.wrathy_armament.items.SwordLikeItem;
+import net.sashakyotoz.wrathy_armament.common.capabilities.ModCapabilities;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
+import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentTags;
-import net.sashakyotoz.wrathy_armament.utils.capabilities.ModCapabilities;
-import org.antlr.v4.runtime.misc.Triple;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Mod.EventBusSubscriber
 public class OnActionsTrigger {
-    public static HashMap<String, Triple<Integer, Integer, Integer>> playerCameraData = new HashMap<>();
-    public static HashMap<UUID, ModifierLayer<IAnimation>> animationPlayersMap = new HashMap<>();
-    public static Vec3 vec3 = new Vec3(0, -256, 0);
+
     private static final UUID HEALTH_MODIFIER = UUID.fromString("2656de64-a009-47c8-8d53-cc0919b59bc9");
     private static final Collection<AbstractMap.SimpleEntry<Runnable, Integer>> workQueue = new ConcurrentLinkedQueue<>();
 
@@ -89,43 +75,34 @@ public class OnActionsTrigger {
     }
 
     @SubscribeEvent
-    public static void registerPack(AddPackFindersEvent event) {
-
-    }
-
-    @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         Player player = event.player;
         if (event.phase == TickEvent.Phase.END) {
-            player.getCapability(ModCapabilities.HALF_ZATOICHI_ABILITIES).ifPresent(context -> {
-                if (player.getAttribute(Attributes.MAX_HEALTH) != null) {
-                    if (context.isInAdrenalinMode() && (player.getAttribute(Attributes.MAX_HEALTH).getModifier(HEALTH_MODIFIER) == null))
-                        player.getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(
-                                new AttributeModifier(HEALTH_MODIFIER, "Weapon debuff", -7 +
-                                        player.getMainHandItem().getOrCreateTag().getInt("Sparkles"), AttributeModifier.Operation.ADDITION));
-                    else if (!context.isInAdrenalinMode() && player.getAttribute(Attributes.MAX_HEALTH).getModifier(HEALTH_MODIFIER) != null)
-                        player.getAttribute(Attributes.MAX_HEALTH).removeModifier(HEALTH_MODIFIER);
-                }
-            });
-            player.getCapability(ModCapabilities.MISTSPLITTER_DEFENCE).ifPresent(context -> {
-                if (context.isDefenseModeOn() && !player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && !player.level().isClientSide())
-                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 110, 1));
-            });
-            playerCameraData.forEach((uuid, triple) -> {
-                int shakingTime = triple.a;
-                int rollingTime = triple.b;
-                int rotatingTime = triple.c;
+            if (!player.level().isClientSide()) {
+                player.getCapability(ModCapabilities.HALF_ZATOICHI_ABILITIES).ifPresent(context -> {
+                    var maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH);
+                    if (maxHealthAttribute != null) {
+                        boolean hasModifier = maxHealthAttribute.getModifier(HEALTH_MODIFIER) != null;
 
-                if (shakingTime > 0) shakingTime--;
-                if (rollingTime > 0) rollingTime -= 15;
-                if (rotatingTime > 0) rotatingTime -= 15;
+                        if (context.isInAdrenalinMode() && !hasModifier) {
+                            maxHealthAttribute.addPermanentModifier(
+                                    new AttributeModifier(HEALTH_MODIFIER, "Weapon debuff", -6.0 +
+                                            player.getMainHandItem().getOrCreateTag().getInt("Sparkles"), AttributeModifier.Operation.ADDITION));
 
-                playerCameraData.put(uuid, new Triple<>(shakingTime, rollingTime, rotatingTime));
-            });
-//            if (player.tickCount % 5 == 0) {
-//                if (!player.hasEffect(MobEffects.DIG_SLOWDOWN) && !player.level().isClientSide() && isCloseToProtectedStructure(player))
-//                    player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 300, 1));
-//            }
+                            if (player.getHealth() > player.getMaxHealth())
+                                player.setHealth(player.getMaxHealth());
+                        } else if (!context.isInAdrenalinMode() && hasModifier)
+                            maxHealthAttribute.removeModifier(HEALTH_MODIFIER);
+                    }
+                });
+
+                player.getCapability(ModCapabilities.MISTSPLITTER_DEFENCE).ifPresent(context -> {
+                    if (context.isDefenseModeOn()
+                            && !player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)
+                            && player.getInventory().contains(WrathyArmamentItems.MISTSPLITTER_REFORGED.get().getDefaultInstance()))
+                        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 110, 1));
+                });
+            }
         }
     }
 
@@ -195,6 +172,8 @@ public class OnActionsTrigger {
 
     @SubscribeEvent
     public static void onRightClick(PlayerInteractEvent.RightClickItem event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
         if (stack.getItem() instanceof SwordLikeItem swordLikeItem) {
@@ -265,51 +244,11 @@ public class OnActionsTrigger {
         return false;
     }
 
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void onCameraSetup(ViewportEvent.ComputeCameraAngles event) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.getCameraEntity() instanceof Player player && !player.isSpectator()) {
-            String playerUUID = player.getUUID().toString();
-            playerCameraData.computeIfAbsent(playerUUID, k -> new Triple<>(0, 0, 0));
-            Triple<Integer, Integer, Integer> cameraData = playerCameraData.get(playerUUID);
-            int shakingTime = cameraData.a;
-            int rollingTime = cameraData.b;
-            int rotatingTime = cameraData.c;
-            if (player.distanceToSqr(vec3) < 24) {
-                float delta = Minecraft.getInstance().getFrameTime();
-                float ticksExistedDelta = player.tickCount + delta;
-                float intensity = 0.025f;
-                if (!minecraft.isPaused() && player.level().isClientSide() && shakingTime > 0) {
-                    event.setPitch((float) (event.getPitch() + intensity * Math.cos(ticksExistedDelta * 3 + 2) * 25));
-                    event.setYaw((float) (event.getYaw() + intensity * Math.cos(ticksExistedDelta * 5 + 1) * 25));
-                    event.setRoll((float) (event.getRoll() + intensity * Math.cos(ticksExistedDelta * 4) * 25));
-                }
-            }
-            if (!minecraft.isPaused() && player.level().isClientSide()) {
-                if (minecraft.options.getCameraType().isFirstPerson() && rollingTime > 0)
-                    event.setPitch(-(event.getPitch() + rollingTime));
-                if (minecraft.options.getCameraType().isFirstPerson() && rotatingTime > 0)
-                    event.setYaw(event.getYaw() + rotatingTime);
-            }
-        }
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void onFogColorSetup(ViewportEvent.ComputeFogColor event) {
-        if (event.getCamera().getEntity() instanceof LivingEntity entity && entity.hasEffect(WrathyArmamentMiscRegistries.BRIGHTNESS.get())) {
-            event.setRed(1);
-            event.setGreen(1);
-            event.setBlue(1);
-        }
-    }
-
     @SubscribeEvent
     public static void onAttachCapabilitiesPlayer(AttachCapabilitiesEvent<Entity> event) {
         if (event.getObject() instanceof Player player) {
             if (!player.getCapability(ModCapabilities.MISTSPLITTER_DEFENCE).isPresent())
-                event.addCapability(new ResourceLocation(WrathyArmament.MODID, "properties"), new ModCapabilities());
+                event.addCapability(WrathyArmament.makeId("properties"), new ModCapabilities());
         }
     }
 
@@ -332,7 +271,7 @@ public class OnActionsTrigger {
             player.playSound(WrathyArmamentSounds.ITEM_LANCER_SHOT);
             entity.hurt(new DamageSource(event.getEntity().level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
                 @Override
-                public Component getLocalizedDeathMessage(LivingEntity _msgEntity) {
+                public Component getLocalizedDeathMessage(LivingEntity entity1) {
                     return Component.translatable("death.attack.wrathy_armament.nightmare_jumping");
                 }
             }, event.getAmount() + damage);
@@ -370,16 +309,20 @@ public class OnActionsTrigger {
     }
 
     public static void playPlayerAnimation(Level level, Player player, String path, boolean showParticleTrail) {
-        if (level.isClientSide()) {
-            var animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData((AbstractClientPlayer) player).get(WrathyArmament.createWALocation("animation"));
-            if (animation != null) {
-                if (showParticleTrail)
-                    animationPlayersMap.put(player.getUUID(), animation);
-                animation.setAnimation(new KeyframeAnimationPlayer(PlayerAnimationRegistry.getAnimation(WrathyArmament.createWALocation(path))).setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL).setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, true)));
-            }
+        if (level.isClientSide() && isPlayerAnimatorIn()) {
+            DistExecutor.unsafeRunWhenOn(
+                    Dist.CLIENT,
+                    () -> () -> PlayerAnimationCompat.playAnimation(player, path, showParticleTrail)
+            );
         }
     }
 
+    public static boolean isPlayerAnimatorIn() {
+        return ModList.get().isLoaded("playeranimator");
+    }
+    public static boolean isEpicFightIn() {
+        return ModList.get().isLoaded("epicfight");
+    }
     public static boolean isBetterCombatIn() {
         return ModList.get().isLoaded("bettercombat");
     }
@@ -388,7 +331,7 @@ public class OnActionsTrigger {
         return ModList.get().isLoaded("oculus") || ModList.get().isLoaded("iris");
     }
 
-    public static float getPowerForTime(int i) {
+    public static float getPowerOverTime(int i) {
         float f = (float) i / 20.0F;
         f = (f * f + f * 2.0F) / 3.0F;
         return f;

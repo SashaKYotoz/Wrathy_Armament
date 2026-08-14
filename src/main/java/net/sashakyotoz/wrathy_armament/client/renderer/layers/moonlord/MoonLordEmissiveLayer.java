@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.MoonLordModel;
-import net.sashakyotoz.wrathy_armament.entities.bosses.MoonLord;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
 
 import java.util.List;
 @OnlyIn(Dist.CLIENT)

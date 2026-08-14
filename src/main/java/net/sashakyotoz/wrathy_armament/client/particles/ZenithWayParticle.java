@@ -1,34 +1,38 @@
 package net.sashakyotoz.wrathy_armament.client.particles;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
-import org.apache.commons.lang3.tuple.Triple;
+import net.minecraft.world.phys.Vec3;
+import net.sashakyotoz.anitexlib.api.client.particle.render.GlowingParticleRenderType;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
-
 public class ZenithWayParticle extends TextureSheetParticle {
-    private final float startQuadSize;
-    public final List<Triple<Float, Float, Float>> colors =
-            List.of(
-                    Triple.of(1f, 0f, 0f),
-                    Triple.of(1f, 0.5f, 0f),
-                    Triple.of(0f, 1f, 0f),
-                    Triple.of(0.25f, 0.25f, 1f),
-                    Triple.of(1f, 0.5f, 1f)
-            );
 
-    public ZenithWayParticle(ClientLevel world, double x, double y, double z) {
+    private final float startQuadSize;
+    private final Vec3 startPoint;
+    private final Vec3 endPoint;
+
+    public ZenithWayParticle(ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
         super(world, x, y, z);
+        this.xd = 0;
+        this.yd = 0;
+        this.zd = 0;
+        this.hasPhysics = false;
         this.quadSize = 0.325F * (this.random.nextFloat() * this.random.nextFloat() * 1.0F + 0.75F);
         this.startQuadSize = 0.35F + (float) this.random.nextGaussian() * 0.25F;
-        this.lifetime = 25;
+        this.lifetime = 12;
+
+        this.endPoint = new Vec3(x, y, z);
+        this.startPoint = new Vec3(x - xSpeed, y - ySpeed, z - zSpeed);
     }
 
+    @Override
     public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return GlowingParticleRenderType.INSTANCE;
     }
 
     @Override
@@ -37,6 +41,47 @@ public class ZenithWayParticle extends TextureSheetParticle {
         float progress = (float) this.age / this.lifetime;
         this.quadSize = Mth.lerp(progress, startQuadSize, 0);
         this.alpha = Mth.lerp(progress, 1F, 0);
+    }
+
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
+        Vec3 camPos = camera.getPosition();
+        Vec3 viewDir = new Vec3(camera.getLookVector());
+
+        float minU = this.getU0();
+        float maxU = this.getU1();
+        float minV = this.getV0();
+        float maxV = this.getV1();
+
+        Vec3 current = this.endPoint.subtract(camPos);
+        Vec3 prev = this.startPoint.subtract(camPos);
+
+        Vec3 dir = current.subtract(prev);
+        if (dir.lengthSqr() < 0.0001) return;
+        dir = dir.normalize();
+
+        Vec3 offset = dir.cross(viewDir).normalize().scale(this.quadSize);
+
+        Vec3 left1 = prev.add(offset);
+        Vec3 right1 = prev.subtract(offset);
+        Vec3 left2 = current.add(offset);
+        Vec3 right2 = current.subtract(offset);
+
+        int r = (int) (this.rCol * 255.0F);
+        int g = (int) (this.gCol * 255.0F);
+        int b = (int) (this.bCol * 255.0F);
+        int a = (int) (this.alpha * 255.0F);
+        int light = this.getLightColor(partialTicks);
+
+        buffer.vertex(left1.x, left1.y, left1.z).uv(maxU, maxV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.vertex(left2.x, left2.y, left2.z).uv(maxU, minV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.vertex(right2.x, right2.y, right2.z).uv(minU, minV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.vertex(right1.x, right1.y, right1.z).uv(minU, maxV).color(r, g, b, a).uv2(light).endVertex();
+
+        buffer.vertex(right1.x, right1.y, right1.z).uv(minU, maxV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.vertex(right2.x, right2.y, right2.z).uv(minU, minV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.vertex(left2.x, left2.y, left2.z).uv(maxU, minV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.vertex(left1.x, left1.y, left1.z).uv(maxU, maxV).color(r, g, b, a).uv2(light).endVertex();
     }
 
     public static @NotNull ZenithWayParticleProvider provider(SpriteSet spriteSet) {
@@ -51,11 +96,7 @@ public class ZenithWayParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(@NotNull SimpleParticleType typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ZenithWayParticle particle = new ZenithWayParticle(worldIn, x, y, z);
-            int colorSet = worldIn.getRandom().nextInt(particle.colors.size());
-            particle.rCol = particle.colors.get(colorSet).getLeft();
-            particle.gCol = particle.colors.get(colorSet).getMiddle();
-            particle.bCol = particle.colors.get(colorSet).getRight();
+            ZenithWayParticle particle = new ZenithWayParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
             particle.pickSprite(spriteSet);
             return particle;
         }

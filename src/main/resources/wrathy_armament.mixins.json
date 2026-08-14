@@ -13,8 +13,6 @@
     "FogRendererMixin",
     "GuiGraphicsMixin",
     "ItemInHandLayerMixin",
-    "ItemRendererMixin",
-    "OverBossHealthBarMixin",
     "accessor.EntityModelSetAccessor",
     "accessor.ItemRendererAccessor"
   ],

@@ -55,7 +55,7 @@ public class BlockEntityWithoutLevelRendererMixin {
                 case FIRST_PERSON_LEFT_HAND -> pPoseStack.translate(0.6, -1.5, -1.2);
                 case GUI -> pPoseStack.translate(2.5, -1.1, 0);
             }
-            VertexConsumer mainConsumer = pBuffer.getBuffer(RenderType.entityTranslucent(WrathyArmament.createWALocation("textures/item/blackrazor.png")));
+            VertexConsumer mainConsumer = pBuffer.getBuffer(RenderType.entityTranslucent(WrathyArmament.makeId("textures/item/blackrazor.png")));
             if (wrathy_armament$blackrazorModel != null){
                 this.wrathy_armament$blackrazorModel.handle().render(pPoseStack, mainConsumer, pPackedLight, pPackedOverlay);
                 this.wrathy_armament$blackrazorModel.blade().render(pPoseStack, mainConsumer, pPackedLight, pPackedOverlay, 1, pStack.getOrCreateTag().getInt("hungryTimer") > 0 ? 0 : 1, 1, 0.375f);

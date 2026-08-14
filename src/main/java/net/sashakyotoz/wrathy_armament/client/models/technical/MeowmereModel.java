@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 
 public class MeowmereModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("meowmere_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("meowmere_model"), "main");
 	private final ModelPart blade;
 	private final ModelPart handle;
 	private final ModelPart bb_main;

@@ -13,7 +13,8 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 
 import java.util.Locale;
 
-public record FireSphereParticleOption(float maxScale, boolean toScale, boolean isReversed, float redColor, float greenColor, float blueColor) implements ParticleOptions {
+public record FireSphereParticleOption(float maxScale, boolean toScale, boolean isReversed, float redColor,
+                                       float greenColor, float blueColor) implements ParticleOptions {
     public static final Codec<FireSphereParticleOption> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.FLOAT.fieldOf("maxScale").forGetter(FireSphereParticleOption::maxScale),
             Codec.BOOL.fieldOf("toScale").forGetter(FireSphereParticleOption::toScale),
@@ -22,6 +23,7 @@ public record FireSphereParticleOption(float maxScale, boolean toScale, boolean 
             Codec.FLOAT.fieldOf("greenColor").forGetter(FireSphereParticleOption::greenColor),
             Codec.FLOAT.fieldOf("blueColor").forGetter(FireSphereParticleOption::blueColor)
     ).apply(instance, FireSphereParticleOption::new));
+
     public static final ParticleOptions.Deserializer<FireSphereParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<>() {
         public FireSphereParticleOption fromCommand(ParticleType<FireSphereParticleOption> type, StringReader reader) throws CommandSyntaxException {
             reader.expect(' ');
@@ -36,7 +38,7 @@ public record FireSphereParticleOption(float maxScale, boolean toScale, boolean 
             float f1 = reader.readFloat();
             reader.expect(' ');
             float f2 = reader.readFloat();
-            return new FireSphereParticleOption(m,t,i,f, f1, f2);
+            return new FireSphereParticleOption(m, t, i, f, f1, f2);
         }
 
         public FireSphereParticleOption fromNetwork(ParticleType<FireSphereParticleOption> type, FriendlyByteBuf byteBuf) {
@@ -47,9 +49,10 @@ public record FireSphereParticleOption(float maxScale, boolean toScale, boolean 
             float r = tag.getFloat("red");
             float g = tag.getFloat("green");
             float b = tag.getFloat("blue");
-            return new FireSphereParticleOption(maxScale,toScale,isReversed,r, g, b);
+            return new FireSphereParticleOption(maxScale, toScale, isReversed, r, g, b);
         }
     };
+
     @Override
     public ParticleType<?> getType() {
         return WrathyArmamentMiscRegistries.FIRE_SPHERE.get();
@@ -69,6 +72,6 @@ public record FireSphereParticleOption(float maxScale, boolean toScale, boolean 
 
     @Override
     public String writeToString() {
-        return String.format(Locale.ROOT, "%s %.2f %b %b %.2f %.2f %.2f", ForgeRegistries.PARTICLE_TYPES.getKey(this.getType()),maxScale,toScale,isReversed,redColor,greenColor,blueColor);
+        return String.format(Locale.ROOT, "%s %.2f %b %b %.2f %.2f %.2f", ForgeRegistries.PARTICLE_TYPES.getKey(this.getType()), maxScale, toScale, isReversed, redColor, greenColor, blueColor);
     }
 }

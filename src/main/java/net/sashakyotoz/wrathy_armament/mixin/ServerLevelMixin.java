@@ -1,8 +1,8 @@
 package net.sashakyotoz.wrathy_armament.mixin;
 
 import net.minecraft.server.level.ServerLevel;
-import net.sashakyotoz.wrathy_armament.entities.spawners.GuideSpawner;
-import net.sashakyotoz.wrathy_armament.entities.spawners.SashaKYotozSpawner;
+import net.sashakyotoz.wrathy_armament.common.entities.spawners.GuideSpawner;
+import net.sashakyotoz.wrathy_armament.common.entities.spawners.SashaKYotozSpawner;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;

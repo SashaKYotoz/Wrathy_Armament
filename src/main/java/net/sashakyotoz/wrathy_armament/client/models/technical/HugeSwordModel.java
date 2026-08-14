@@ -8,23 +8,23 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.technical.HarmfulProjectileEntity;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 
-public class HugeSwordModel <T extends HarmfulProjectileEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("huge_sword_model"), "main");
-    private final ModelPart handle;
-    private final ModelPart blade;
+public class HugeSwordModel<T extends HarmfulProjectileEntity> extends EntityModel<T> {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("huge_sword_model"), "main");
+    private final ModelPart sword;
 
     public HugeSwordModel(ModelPart root) {
-        this.handle = root.getChild("handle");
-        this.blade = root.getChild("blade");
+        this.sword = root.getChild("sword");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition handle = partdefinition.addOrReplaceChild("handle", CubeListBuilder.create().texOffs(6, 57).addBox(-1.0F, -5.0F, 0.0F, 2.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+        PartDefinition sword = partdefinition.addOrReplaceChild("sword", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0, 0.0F, 0.0F));
+
+        PartDefinition handle = sword.addOrReplaceChild("handle", CubeListBuilder.create().texOffs(6, 57).addBox(-1.0F, -5.0F, 0.0F, 2.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 59).addBox(-1.0F, -5.0F, 1.0F, 2.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(34, 41).addBox(-1.0F, -8.0F, -1.0F, 2.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(44, 41).addBox(-1.0F, -14.0F, 5.0F, 2.0F, 3.0F, 3.0F, new CubeDeformation(0.01F))
@@ -35,9 +35,9 @@ public class HugeSwordModel <T extends HarmfulProjectileEntity> extends EntityMo
                 .texOffs(54, 41).addBox(-1.0F, -9.0F, 0.0F, 2.0F, 3.0F, 3.0F, new CubeDeformation(-0.01F))
                 .texOffs(54, 35).addBox(-1.0F, -11.0F, 2.0F, 2.0F, 3.0F, 3.0F, new CubeDeformation(-0.01F))
                 .texOffs(48, 0).addBox(-1.0F, -7.0F, -7.0F, 2.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
-                .texOffs(52, 25).addBox(-1.0F, -8.0F, -5.0F, 2.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 4.5F, 4.25F, 0.7854F, 0.0F, 0.0F));
+                .texOffs(52, 25).addBox(-1.0F, -8.0F, -5.0F, 2.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -3.5F, 4.25F, 0.7854F, 0.0F, 0.0F));
 
-        PartDefinition blade = partdefinition.addOrReplaceChild("blade", CubeListBuilder.create(), PartPose.offset(-0.5F, 20.0F, 0.0F));
+        PartDefinition blade = sword.addOrReplaceChild("blade", CubeListBuilder.create(), PartPose.offset(-0.5F, 12.0F, 0.0F));
 
         PartDefinition cube_r1 = blade.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(0, 54).addBox(-1.0F, 1.0F, -4.0F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
                 .texOffs(32, 0).addBox(-1.0F, -4.0F, -8.0F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
@@ -82,7 +82,6 @@ public class HugeSwordModel <T extends HarmfulProjectileEntity> extends EntityMo
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        sword.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }

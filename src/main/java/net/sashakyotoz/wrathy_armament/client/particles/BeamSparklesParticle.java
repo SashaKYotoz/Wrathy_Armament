@@ -4,7 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
-import net.sashakyotoz.anitexlib.client.particles.parents.rendertypes.FluidParticleRenderType;
+import net.sashakyotoz.anitexlib.api.client.particle.render.GlowingParticleRenderType;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,7 +36,7 @@ public class BeamSparklesParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
-        return OnActionsTrigger.isOculusIn() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : FluidParticleRenderType.INSTANCE;
+        return OnActionsTrigger.isOculusIn() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : GlowingParticleRenderType.INSTANCE;
     }
 
     public static class BeamSparklesParticleProvider implements ParticleProvider<SimpleParticleType> {

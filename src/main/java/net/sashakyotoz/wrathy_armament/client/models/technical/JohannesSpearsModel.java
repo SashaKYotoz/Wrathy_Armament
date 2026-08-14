@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class JohannesSpearsModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("johannes_spear_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("johannes_spear_model"), "main");
 	private final ModelPart bone;
 	private final ModelPart bone2;
 

@@ -18,7 +18,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.alive.Guide;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.Guide;
 
 public class GuideRenderer extends LivingEntityRenderer<Guide, PlayerModel<Guide>> {
     public GuideRenderer(EntityRendererProvider.Context pContext, boolean pUseSlimModel) {
@@ -34,7 +34,7 @@ public class GuideRenderer extends LivingEntityRenderer<Guide, PlayerModel<Guide
 
     @Override
     public ResourceLocation getTextureLocation(Guide pEntity) {
-        return WrathyArmament.createWALocation("textures/entity/the_guide.png");
+        return WrathyArmament.makeId("textures/entity/the_guide.png");
     }
 
     @Override

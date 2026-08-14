@@ -10,10 +10,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.JohannesSpearsModel;
-import net.sashakyotoz.wrathy_armament.entities.technical.JohannesSpearEntity;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.JohannesSpearEntity;
 
 public class JohannesSpearRenderer extends EntityRenderer<JohannesSpearEntity> {
-    private static final ResourceLocation TEXTURE_LOCATION = WrathyArmament.createWALocation("textures/entity/projectile_like/johannes_spear.png");
+    private static final ResourceLocation TEXTURE_LOCATION = WrathyArmament.makeId("textures/entity/projectile_like/johannes_spear.png");
     private final JohannesSpearsModel<JohannesSpearEntity> model;
 
     public JohannesSpearRenderer(EntityRendererProvider.Context context) {

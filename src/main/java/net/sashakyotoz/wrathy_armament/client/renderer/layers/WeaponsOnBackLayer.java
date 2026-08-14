@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.sashakyotoz.wrathy_armament.Config;
-import net.sashakyotoz.wrathy_armament.items.SwordLikeItem;
+import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
 
 import java.util.ArrayList;
@@ -35,8 +35,8 @@ public class WeaponsOnBackLayer<T extends LivingEntity, M extends EntityModel<T>
     @Override
     public void render(PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, T pLivingEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         if (pLivingEntity instanceof Player player) {
-            if (Config.Client.SHOW_WEAPON_ON_PLAYER_BACK.get() && wrathy_armament$checkWeapon(player)) {
-                if (Config.Client.SHOW_WEAPON_IF_ARMOR_EQUIP.get() || !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+            if (Config.weaponOnPlayerBack.get() && wrathy_armament$checkWeapon(player)) {
+                if (Config.weaponOnPlayerBackArmored.get() || !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
                     List<ItemStack> weaponsToShow = getWrathyArmamentWeapons(player);
                     HashMap<Integer, Pair<Float, Float>> weaponsLocation = new HashMap<>();
                     weaponsLocation.put(0, new Pair<>(0f, 0f));
@@ -69,7 +69,7 @@ public class WeaponsOnBackLayer<T extends LivingEntity, M extends EntityModel<T>
             weaponsArray.sort(Comparator.comparingInt(stack -> stack.getOrCreateTag().getInt("Sparkles")));
             weaponsArray = new ArrayList<>(weaponsArray.subList(weaponsArray.size() - 5, weaponsArray.size()));
         }
-        return Config.Client.SHOW_ALL_WEAPONS_ON_PLAYER_BACK.get() ? weaponsArray : (weaponsArray.isEmpty() ? List.of(ItemStack.EMPTY) : List.of(weapons.get(0)));
+        return Config.allWeaponsOnPlayerBack.get() ? weaponsArray : (weaponsArray.isEmpty() ? List.of(ItemStack.EMPTY) : List.of(weapons.get(0)));
     }
 
     private boolean wrathy_armament$checkWeapon(Player player) {

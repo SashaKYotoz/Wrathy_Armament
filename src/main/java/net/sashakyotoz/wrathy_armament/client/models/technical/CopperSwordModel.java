@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class CopperSwordModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("copper_sword_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("copper_sword_model"), "main");
 	private final ModelPart sword;
 
     public CopperSwordModel(ModelPart root) {

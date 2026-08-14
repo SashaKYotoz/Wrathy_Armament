@@ -9,11 +9,11 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.alive.LichMyrmidon;
-import net.sashakyotoz.wrathy_armament.entities.animations.LichMyrmidonAnimations;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
+import net.sashakyotoz.wrathy_armament.common.entities.animations.LichMyrmidonAnimations;
 
 public class LichMyrmidonModel <T extends LichMyrmidon> extends HierarchicalModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("lich_myrmidon_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("lich_myrmidon_model"), "main");
     private final ModelPart Head;
     private final ModelPart Body;
     private final ModelPart RightArm;

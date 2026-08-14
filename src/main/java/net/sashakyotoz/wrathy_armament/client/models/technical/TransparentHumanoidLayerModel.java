@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class TransparentHumanoidLayerModel<T extends LivingEntity> extends HumanoidModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("transparent_humanoid_layer_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("transparent_humanoid_layer_model"), "main");
 	private final ModelPart body;
 	private final ModelPart rightArm;
 	private final ModelPart leftArm;

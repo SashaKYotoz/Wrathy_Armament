@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.PositionSource;
@@ -27,6 +26,7 @@ public record CapturedSoulParticleOption(PositionSource source, int arrivalInTic
             Codec.FLOAT.fieldOf("green").forGetter(CapturedSoulParticleOption::green),
             Codec.FLOAT.fieldOf("blue").forGetter(CapturedSoulParticleOption::blue)
     ).apply(instance, CapturedSoulParticleOption::new));
+
     public static final ParticleOptions.Deserializer<CapturedSoulParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<>() {
         public CapturedSoulParticleOption fromCommand(ParticleType<CapturedSoulParticleOption> type, StringReader reader) throws CommandSyntaxException {
             reader.expect(' ');
@@ -48,13 +48,13 @@ public record CapturedSoulParticleOption(PositionSource source, int arrivalInTic
         }
 
         public CapturedSoulParticleOption fromNetwork(ParticleType<CapturedSoulParticleOption> type, FriendlyByteBuf byteBuf) {
-            CompoundTag tag = byteBuf.readNbt();
             PositionSource positionsource = PositionSourceType.fromNetwork(byteBuf);
-            int i = byteBuf.readVarInt();
-            float r = tag.getFloat("red");
-            float g = tag.getFloat("green");
-            float b = tag.getFloat("blue");
-            return new CapturedSoulParticleOption(positionsource, i, r, g, b);
+            int arrivalTicks = byteBuf.readVarInt();
+            float r = byteBuf.readFloat();
+            float g = byteBuf.readFloat();
+            float b = byteBuf.readFloat();
+
+            return new CapturedSoulParticleOption(positionsource, arrivalTicks, r, g, b);
         }
     };
 
@@ -65,18 +65,16 @@ public record CapturedSoulParticleOption(PositionSource source, int arrivalInTic
 
     @Override
     public void writeToNetwork(FriendlyByteBuf pBuffer) {
-        CompoundTag tag = new CompoundTag();
         PositionSourceType.toNetwork(this.source, pBuffer);
         pBuffer.writeVarInt(this.arrivalInTicks);
-        tag.putFloat("red", this.red);
-        tag.putFloat("green", this.green);
-        tag.putFloat("blue", this.blue);
-        pBuffer.writeNbt(tag);
+        pBuffer.writeFloat(this.red);
+        pBuffer.writeFloat(this.green);
+        pBuffer.writeFloat(this.blue);
     }
 
     @Override
     public String writeToString() {
-        Vec3 vec3 = this.source.getPosition(null).get();
+        Vec3 vec3 = this.source.getPosition(null).orElse(Vec3.ZERO);
         double d0 = vec3.x();
         double d1 = vec3.y();
         double d2 = vec3.z();

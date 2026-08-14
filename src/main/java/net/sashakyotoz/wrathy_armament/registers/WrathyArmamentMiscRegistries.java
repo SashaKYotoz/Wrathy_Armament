@@ -23,22 +23,22 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.blocks.entities.recipes.WorldshardWorkbenchRecipe;
-import net.sashakyotoz.wrathy_armament.blocks.gui.WorldshardWorkbenchMenu;
 import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulParticleOption;
 import net.sashakyotoz.wrathy_armament.client.particles.options.FireSphereParticleOption;
-import net.sashakyotoz.wrathy_armament.entities.bosses.*;
-import net.sashakyotoz.wrathy_armament.miscs.enchants.NightmareJumping;
-import net.sashakyotoz.wrathy_armament.miscs.enchants.PhantomFury;
-import net.sashakyotoz.wrathy_armament.miscs.enchants.Phantoquake;
-import net.sashakyotoz.wrathy_armament.utils.data.loot.AddItemModifier;
-import net.sashakyotoz.wrathy_armament.utils.data.loot.AddSusSandItemModifier;
+import net.sashakyotoz.wrathy_armament.common.blocks.entities.recipes.WorldshardWorkbenchRecipe;
+import net.sashakyotoz.wrathy_armament.common.blocks.gui.WorldshardWorkbenchMenu;
+import net.sashakyotoz.wrathy_armament.common.datagen.loot.AddItemModifier;
+import net.sashakyotoz.wrathy_armament.common.datagen.loot.AddSusSandItemModifier;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.*;
+import net.sashakyotoz.wrathy_armament.common.miscs.enchants.NightmareJumping;
+import net.sashakyotoz.wrathy_armament.common.miscs.enchants.PhantomFury;
+import net.sashakyotoz.wrathy_armament.common.miscs.enchants.Phantoquake;
 
 import java.util.function.Function;
 
 public class WrathyArmamentMiscRegistries {
     //particles
-    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, WrathyArmament.MODID);
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, WrathyArmament.MOD_ID);
     public static final RegistryObject<SimpleParticleType> PHANTOM_RAY = PARTICLE_TYPES.register("phantom_ray", () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> ZENITH_WAY = PARTICLE_TYPES.register("zenith_way", () -> new SimpleParticleType(true));
     public static final RegistryObject<ParticleType<FireSphereParticleOption>> FIRE_SPHERE = registerParticle("fire_sphere", true, FireSphereParticleOption.DESERIALIZER, (fireSphereParticleType) -> FireSphereParticleOption.CODEC);
@@ -56,36 +56,36 @@ public class WrathyArmamentMiscRegistries {
     }
 
     //enchantments
-    public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, WrathyArmament.MODID);
+    public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, WrathyArmament.MOD_ID);
     public static final RegistryObject<Enchantment> PHANTOM_FURY = ENCHANTMENTS.register("phantom_fury", () -> new PhantomFury(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.values()));
     public static final RegistryObject<Enchantment> NIGHTMARE_JUMPING = ENCHANTMENTS.register("nightmare_jumping", () -> new NightmareJumping(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.values()));
     public static final RegistryObject<Enchantment> PHANTOQUAKE = ENCHANTMENTS.register("phantoquake", () -> new Phantoquake(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.values()));
     //menus
-    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, WrathyArmament.MODID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, WrathyArmament.MOD_ID);
     public static final RegistryObject<MenuType<WorldshardWorkbenchMenu>> WORLDSHARD_WORKBENCH = MENUS.register("worldshard_workbench", () -> IForgeMenuType.create(WorldshardWorkbenchMenu::new));
     //entity data serializers
-    public static final DeferredRegister<EntityDataSerializer<?>> SERIALIZER = DeferredRegister.create(ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, WrathyArmament.MODID);
+    public static final DeferredRegister<EntityDataSerializer<?>> SERIALIZER = DeferredRegister.create(ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, WrathyArmament.MOD_ID);
     public static final RegistryObject<EntityDataSerializer<JohannesKnight.KnightPose>> KNIGHT_POSE = SERIALIZER.register("knight_pose", () -> EntityDataSerializer.simpleEnum(JohannesKnight.KnightPose.class));
     public static final RegistryObject<EntityDataSerializer<MoonLord.LordPose>> LORD_POSE = SERIALIZER.register("lord_pose", () -> EntityDataSerializer.simpleEnum(MoonLord.LordPose.class));
     public static final RegistryObject<EntityDataSerializer<SashaKYotoz.SashaKYotozPhase>> SASHAKYOTOZ_PHASE = SERIALIZER.register("sashakyotoz_phase", () -> EntityDataSerializer.simpleEnum(SashaKYotoz.SashaKYotozPhase.class));
     public static final RegistryObject<EntityDataSerializer<Habciak.HabciakPose>> HABCIAK_POSE = SERIALIZER.register("habciak_pose", () -> EntityDataSerializer.simpleEnum(Habciak.HabciakPose.class));
     public static final RegistryObject<EntityDataSerializer<LichKing.KingPose>> LICH_KING_POSE = SERIALIZER.register("lich_king_pose", () -> EntityDataSerializer.simpleEnum(LichKing.KingPose.class));
     //mob effects
-    public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, WrathyArmament.MODID);
+    public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, WrathyArmament.MOD_ID);
     public static final RegistryObject<MobEffect> BRIGHTNESS = EFFECTS.register("brightness", () -> new MobEffect(MobEffectCategory.HARMFUL, 0xffffff).setFactorDataFactory(() -> new MobEffectInstance.FactorData(22)));
     //loot table modifiers
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
-            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, WrathyArmament.MODID);
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, WrathyArmament.MOD_ID);
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_ITEM =
             LOOT_MODIFIER_SERIALIZERS.register("add_item", AddItemModifier.CODEC);
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_SUS_SAND_ITEM =
             LOOT_MODIFIER_SERIALIZERS.register("add_sus_sand_item", AddSusSandItemModifier.CODEC);
     //recipes
-    public static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, WrathyArmament.MODID);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPES = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, WrathyArmament.MOD_ID);
     public static final RegistryObject<RecipeSerializer<WorldshardWorkbenchRecipe>> WORLDSHARD_WORKBENCH_CRAFTING =
             RECIPES.register("worldshard_workbench_crafting", () -> WorldshardWorkbenchRecipe.Serializer.INSTANCE);
     //tabs
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, WrathyArmament.MODID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, WrathyArmament.MOD_ID);
     public static final RegistryObject<CreativeModeTab> WRATHY_ARMAMENT_TAB = CREATIVE_MODE_TABS.register("wrathy_armament_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("creativetab.wrathy_armament_tab"))
             .icon(() -> WrathyArmamentBlocks.WORLDSHARD_WORKBENCH.get().asItem().getDefaultInstance())

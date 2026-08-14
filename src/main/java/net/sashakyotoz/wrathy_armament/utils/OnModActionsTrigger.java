@@ -19,15 +19,15 @@ import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
-import net.sashakyotoz.wrathy_armament.client.renderer.layers.TransparentFireLayer;
+import net.sashakyotoz.wrathy_armament.client.renderer.layers.HumanoidLayer;
 import net.sashakyotoz.wrathy_armament.client.renderer.layers.WeaponsOnBackLayer;
-import net.sashakyotoz.wrathy_armament.entities.alive.Guide;
-import net.sashakyotoz.wrathy_armament.entities.alive.LichMyrmidon;
-import net.sashakyotoz.wrathy_armament.entities.alive.TrueEyeOfCthulhu;
-import net.sashakyotoz.wrathy_armament.entities.bosses.*;
+import net.sashakyotoz.wrathy_armament.common.capabilities.HalfZatoichiAbilityCapability;
+import net.sashakyotoz.wrathy_armament.common.capabilities.MistsplitterDefenseCapability;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.Guide;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
+import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.*;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.utils.capabilities.HalfZatoichiAbilityCapability;
-import net.sashakyotoz.wrathy_armament.utils.capabilities.MistsplitterDefenseCapability;
 
 import java.nio.file.Path;
 
@@ -77,7 +77,7 @@ public class OnModActionsTrigger {
         event.getSkins().forEach((s) -> {
             LivingEntityRenderer<? extends Player, ? extends EntityModel<? extends Player>> livingEntityRenderer = event.getSkin(s);
             if (livingEntityRenderer instanceof PlayerRenderer playerRenderer) {
-                playerRenderer.addLayer(new TransparentFireLayer<>(playerRenderer, event.getEntityModels()));
+                playerRenderer.addLayer(new HumanoidLayer<>(playerRenderer, event.getEntityModels()));
                 playerRenderer.addLayer(new WeaponsOnBackLayer<>(playerRenderer, event.getContext()));
             }
         });

@@ -9,10 +9,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.technical.BladeOfChaosEntity;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
 
 public class BladeOfChaosModel<T extends BladeOfChaosEntity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("blade_of_chaos_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("blade_of_chaos_model"), "main");
 	private final ModelPart blade;
 	private final ModelPart handle;
 	private final ModelPart chain;

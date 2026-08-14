@@ -2,18 +2,17 @@ package net.sashakyotoz.wrathy_armament.client.models.mobs;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.RenderType;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.entities.animations.JohannesKnightAnimations;
-import net.sashakyotoz.wrathy_armament.entities.bosses.JohannesKnight;
+import net.sashakyotoz.wrathy_armament.common.entities.animations.JohannesKnightAnimations;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
 
-public class JohannesKnightModel <T extends JohannesKnight> extends HierarchicalModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.createWALocation("johannes_knight_model"), "main");
+public class JohannesKnightModel extends JohannesModel {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("johannes_knight_model"), "main");
     private final ModelPart Head;
     private final ModelPart Body;
     private final ModelPart RightArm;
@@ -38,17 +37,15 @@ public class JohannesKnightModel <T extends JohannesKnight> extends Hierarchical
         PartDefinition partdefinition = meshdefinition.getRoot();
 
         PartDefinition Head = partdefinition.addOrReplaceChild("Head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.5F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+                .texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.5F))
+                .texOffs(0, 48).addBox(0.0F, -8.0F, -5.0F, 4.0F, 8.0F, 1.0F, new CubeDeformation(0.2499F))
+                .texOffs(0, 48).mirror().addBox(-4.0F, -8.0F, -5.0F, 4.0F, 8.0F, 1.0F, new CubeDeformation(0.25F)).mirror(false), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition HatLayer_r1 = Head.addOrReplaceChild("HatLayer_r1", CubeListBuilder.create().texOffs(0, 48).mirror().addBox(-4.0F, -5.0F, 0.0F, 4.0F, 8.0F, 1.0F, new CubeDeformation(0.25F)).mirror(false), PartPose.offsetAndRotation(0.0F, -3.0F, -5.0F, 0.0F, 0.1745F, 0.0F));
+        PartDefinition Hat_r1 = Head.addOrReplaceChild("Hat_r1", CubeListBuilder.create().texOffs(38, 48).addBox(-3.0F, -11.5F, -0.75F, 5.0F, 3.0F, 8.0F, new CubeDeformation(-0.01F)), PartPose.offsetAndRotation(0.5F, -7.0F, -3.5F, -1.5708F, 0.0F, 0.0F));
 
-        PartDefinition HatLayer_r2 = Head.addOrReplaceChild("HatLayer_r2", CubeListBuilder.create().texOffs(0, 48).addBox(0.0F, -5.0F, 0.0F, 4.0F, 8.0F, 1.0F, new CubeDeformation(0.25F)), PartPose.offsetAndRotation(0.0F, -3.0F, -5.0F, 0.0F, -0.1745F, 0.0F));
+        PartDefinition Hat_r2 = Head.addOrReplaceChild("Hat_r2", CubeListBuilder.create().texOffs(39, 49).addBox(-3.0F, -8.0F, 3.0F, 5.0F, 3.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -7.0F, -3.5F, -0.6109F, 0.0F, 0.0F));
 
-        PartDefinition HatLayer_r3 = Head.addOrReplaceChild("HatLayer_r3", CubeListBuilder.create().texOffs(38, 48).addBox(-3.0F, -11.5F, -0.75F, 5.0F, 3.0F, 8.0F, new CubeDeformation(-0.01F)), PartPose.offsetAndRotation(0.5F, -7.0F, -3.5F, -1.5708F, 0.0F, 0.0F));
-
-        PartDefinition HatLayer_r4 = Head.addOrReplaceChild("HatLayer_r4", CubeListBuilder.create().texOffs(39, 49).addBox(-3.0F, -8.0F, 3.0F, 5.0F, 3.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -7.0F, -3.5F, -0.6109F, 0.0F, 0.0F));
-
-        PartDefinition HatLayer_r5 = Head.addOrReplaceChild("HatLayer_r5", CubeListBuilder.create().texOffs(38, 48).addBox(-3.0F, -2.5F, 0.0F, 5.0F, 3.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -7.5F, -3.0F, 0.2618F, 0.0F, 0.0F));
+        PartDefinition Hat_r3 = Head.addOrReplaceChild("Hat_r3", CubeListBuilder.create().texOffs(38, 48).addBox(-3.0F, -2.5F, 0.0F, 5.0F, 3.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -7.5F, -3.0F, 0.2618F, 0.0F, 0.0F));
 
         PartDefinition Body = partdefinition.addOrReplaceChild("Body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(16, 32).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offset(0.0F, 0.0F, 0.0F));
@@ -142,7 +139,7 @@ public class JohannesKnightModel <T extends JohannesKnight> extends Hierarchical
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(JohannesKnight entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.Head.yRot = netHeadYaw / (180F / (float) Math.PI);
         this.Head.xRot = headPitch / (180F / (float) Math.PI);
