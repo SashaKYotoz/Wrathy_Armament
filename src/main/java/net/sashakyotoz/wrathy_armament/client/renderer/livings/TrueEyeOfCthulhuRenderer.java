@@ -18,7 +18,7 @@ public class TrueEyeOfCthulhuRenderer extends FixedDeathAnimationMobRenderer<Tru
     protected void setupRotations(TrueEyeOfCthulhu entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
         super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTicks);
         float pitch = entity.getViewXRot(partialTicks);
-        poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+        poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
     }
 
     @Override

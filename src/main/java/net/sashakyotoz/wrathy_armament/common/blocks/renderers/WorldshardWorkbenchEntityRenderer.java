@@ -16,8 +16,6 @@ import net.sashakyotoz.wrathy_armament.client.models.technical.ForgeModel;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.WorldshardWorkbenchBlockEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.mixin.accessor.ItemRendererAccessor;
-import net.sashakyotoz.wrathy_armament.registers.WARenderTypes;
-import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
 
 public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<WorldshardWorkbenchBlockEntity> {
@@ -38,8 +36,7 @@ public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<Wo
         long gameTime = 0;
         ResourceLocation location;
         ItemStack stack = entity.itemHandler.getStackInSlot(0);
-        if (entity.getLevel() != null)
-            gameTime = entity.getLevel().getGameTime();
+        if (entity.getLevel() != null) gameTime = entity.getLevel().getGameTime();
         if (entity.hasRecipe()) {
             switch (entity.getModelVariantForRecipe()) {
                 case 1 -> location = CHAOS_FORGE;
@@ -64,12 +61,9 @@ public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<Wo
                 poseStack.translate(-0.0009f, -0.0009f, 0);
                 poseStack.scale(1.0015f, 1.0015f, 1.0015f);
                 this.itemRenderer.renderModelLists(((ItemRendererAccessor) this.itemRenderer).getShaper().getItemModel(stack), stack, packedLight, OverlayTexture.NO_OVERLAY, poseStack,
-                        buffer.getBuffer(OnActionsTrigger.isOculusIn() ?
-                                RenderType.energySwirl(WrathyArmament.makeId("textures/item/materials/lined_sparkle_blinking.png"),
-                                        RenderUtils.getOscillatingValue(entity.progress, 10), 0)
-                                : WARenderTypes.translucentSwirl(
+                        buffer.getBuffer(RenderType.energySwirl(
                                 WrathyArmament.makeId("textures/item/materials/sparkle_blinking.png"),
-                                RenderUtils.getOscillatingValue(entity.progress, 4), 0)));
+                                RenderUtils.getOscillatingValue(entity.progress, 10), 0)));
             }
             poseStack.popPose();
         }

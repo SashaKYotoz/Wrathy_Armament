@@ -42,6 +42,8 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
         this.xpReward = XP_REWARD_MEDIUM;
         this.navigation = new FlyingPathNavigation(this, this.level());
         this.moveControl = new FlyingMoveControl(this, 20, true);
+
+        this.changeGoal();
     }
 
     @Override
@@ -56,6 +58,18 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
         this.goalSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, true));
         super.registerGoals();
     }
+
+    private void changeGoal() {
+        if (this.getHealth() <= this.getMaxHealth() / 2f) {
+            this.goalSelector.removeGoal(rangedAttackGoal);
+            this.goalSelector.addGoal(1, meleeGoal);
+            this.setIsInAngryMode(true);
+        } else {
+            this.goalSelector.removeGoal(meleeGoal);
+            this.goalSelector.addGoal(1, rangedAttackGoal);
+        }
+    }
+
     public void travel(Vec3 pTravelVector) {
         if (this.isControlledByLocalInstance()) {
             if (this.isInWater()) {
@@ -125,14 +139,15 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
                 .add(Attributes.FOLLOW_RANGE, 32)
                 .add(Attributes.ARMOR, 5)
                 .add(Attributes.ARMOR_TOUGHNESS, 2)
-                .add(Attributes.MOVEMENT_SPEED, 0.35)
-                .add(Attributes.FLYING_SPEED, 0.35);
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.FLYING_SPEED, 0.3);
     }
 
     @Override
     public boolean hurt(DamageSource pSource, float pAmount) {
         if (pSource.is(DamageTypes.EXPLOSION))
             return false;
+        this.changeGoal();
         return super.hurt(pSource, pAmount);
     }
 
@@ -164,6 +179,6 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
                 }
             }
         }
-        this.playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.0F, 1.0F);
+        this.playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0F, 0.5F);
     }
 }

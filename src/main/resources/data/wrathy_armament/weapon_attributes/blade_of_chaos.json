@@ -3,7 +3,6 @@
     "attack_range": 4,
     "category": "sword",
     "two_handed": false,
-    "pose": "bettercombat:pose_one_handed_backwards",
     "attacks": [
       {
         "hitbox": "FORWARD_BOX",
@@ -16,14 +15,14 @@
         }
       },
       {
-        "hitbox": "VERTICAL_PLANE",
+        "hitbox": "HORIZONTAL_PLANE",
         "damage_multiplier": 1,
         "angle": 360,
         "upswing": 0.5,
         "animation": "bettercombat:two_handed_spin",
         "swing_sound": {
           "id": "bettercombat:double_axe_swing",
-          "pitch": 1.5
+          "pitch": 1.25
         }
       }
     ]

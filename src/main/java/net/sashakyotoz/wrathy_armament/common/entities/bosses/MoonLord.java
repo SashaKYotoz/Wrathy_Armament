@@ -240,7 +240,7 @@ public class MoonLord extends BossLikePathfinderMob {
     }
 
     private void performLaserDamage() {
-        Vec3 startPos = this.getEyePosition(1.0F).add(0, 2.9F, 0);
+        Vec3 startPos = this.getEyePosition(1.0F).add(0, 1F, 0);
         Vec3 lookVec = this.getViewVector(1.0F);
         double maxRange = 32.0D;
 
