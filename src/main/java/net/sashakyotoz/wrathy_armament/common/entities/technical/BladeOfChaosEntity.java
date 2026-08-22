@@ -15,15 +15,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import javax.annotation.Nullable;
@@ -40,20 +39,24 @@ public class BladeOfChaosEntity extends AbstractArrow {
     public int clientSideReturnBladeTickCount;
     private ItemStack blade = new ItemStack(WrathyArmamentItems.BLADE_OF_CHAOS.get());
 
-    public BladeOfChaosEntity(Level level, ItemStack stack, LivingEntity livingEntity, String behavior) {
-        super(WrathyArmamentEntities.BLADE_OF_CHAOS.get(), livingEntity, level);
+    public BladeOfChaosEntity(Level level, ItemStack stack, String behavior) {
+        super(WrathyArmamentEntities.BLADE_OF_CHAOS.get(), level);
         this.entityData.set(RETURNING_SPEED, (byte) 5);
-        this.entityData.set(BEHAVIOR, behavior);
-        this.entityData.set(ID, SwordsData.getID(stack));
         this.blade = stack.copy();
+        this.entityData.set(BEHAVIOR, behavior);
+        this.entityData.set(ID, stack.getOrDefault(WrathyArmamentMiscRegs.INTEGER_ID.get(), 0));
         this.setNoGravity(!behavior.equals(PossibleBehavior.CRUSH.behaviorName));
         timer = 150;
+        if (this.getOwner() == null)
+            this.setOwner(this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), 16, true));
     }
 
     public BladeOfChaosEntity(EntityType<BladeOfChaosEntity> type, Level level) {
         super(type, level);
         timer = 150;
         this.entityData.set(RETURNING_SPEED, (byte) 5);
+        this.entityData.set(BEHAVIOR, PossibleBehavior.CRUSH.behaviorName);
+        this.blade = WrathyArmamentItems.BLADE_OF_CHAOS.toStack();
         this.setNoGravity(true);
     }
 
@@ -102,7 +105,7 @@ public class BladeOfChaosEntity extends AbstractArrow {
                                 if (entityI != entity) {
                                     if (entityI instanceof LivingEntity livingEntity) {
                                         livingEntity.hurt(entity.damageSources().thrown(this, entity), 6);
-                                        livingEntity.setSecondsOnFire(5);
+                                        livingEntity.setRemainingFireTicks(100);
                                     }
                                 }
                             }
@@ -134,7 +137,7 @@ public class BladeOfChaosEntity extends AbstractArrow {
                     if (entityI != entity) {
                         if (entityI instanceof LivingEntity livingEntity) {
                             livingEntity.hurt(entity.damageSources().thrown(this, entity), 6);
-                            livingEntity.setSecondsOnFire(5);
+                            livingEntity.setRemainingFireTicks(100);
                         }
                     }
                 }
@@ -162,8 +165,6 @@ public class BladeOfChaosEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult hitResult) {
         Entity entity = hitResult.getEntity();
         float f = 15f;
-        if (entity instanceof LivingEntity livingEntity)
-            f += EnchantmentHelper.getDamageBonus(this.blade, livingEntity.getMobType());
         Entity owner = this.getOwner();
         DamageSource damagesource = this.damageSources().thrown(this, owner == null ? this : owner);
         this.dealtDamage = true;
@@ -183,7 +184,7 @@ public class BladeOfChaosEntity extends AbstractArrow {
     protected void onHitBlock(BlockHitResult pResult) {
         if (this.getBehavior().equals(PossibleBehavior.WRATH.behaviorName) && movementFlag) {
             this.level().explode(this, this.getX(), this.getY(), this.getZ(), 3, false, Level.ExplosionInteraction.NONE);
-            OnActionsTrigger.addParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, this.level(), this.getX(), this.getY() + 1, this.getZ(), 1.5f);
+            OnActionsTrigger.addParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, this.level(), this.getX(), this.getY() + 1, this.getZ(), 1.5f);
             this.setDeltaMovement(0, 0.5f, 0);
             this.movementFlag = false;
         } else
@@ -193,6 +194,11 @@ public class BladeOfChaosEntity extends AbstractArrow {
     @Override
     protected ItemStack getPickupItem() {
         return blade.copy();
+    }
+
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return WrathyArmamentItems.BLADE_OF_CHAOS.toStack();
     }
 
     protected SoundEvent getDefaultHitGroundSoundEvent() {
@@ -234,11 +240,11 @@ public class BladeOfChaosEntity extends AbstractArrow {
         return true;
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(RETURNING_SPEED, (byte) 0);
-        this.entityData.define(BEHAVIOR, "");
-        this.entityData.define(ID, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(RETURNING_SPEED, (byte) 0);
+        builder.define(BEHAVIOR, "NEMEAN_CRUSH");
+        builder.define(ID, 0);
     }
 
     public enum PossibleBehavior {

@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/item/Rarity",
+      "name": "WRATHY_ARMAMENT_LEGENDARY",
+      "constructor": "(ILjava/lang/String;Ljava/util/function/UnaryOperator;)V",
+      "parameters": {
+        "class": "net/sashakyotoz/wrathy_armament/common/items/data/ModRarity",
+        "field": "LEGENDARY"
+      }
+    }
+  ]
+}

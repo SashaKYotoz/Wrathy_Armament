@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class CopperSwordModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("copper_sword_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("copper_sword_model"), "main");
 	private final ModelPart sword;
 
     public CopperSwordModel(ModelPart root) {
@@ -77,7 +77,7 @@ public class CopperSwordModel<T extends Entity> extends EntityModel<T> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		sword.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		sword.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }

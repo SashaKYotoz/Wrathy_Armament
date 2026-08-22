@@ -1,12 +1,16 @@
 package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,6 +22,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
@@ -28,12 +33,13 @@ import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.ParticleEntity;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 
 import java.util.List;
+import java.util.function.IntFunction;
 
 public class LichKing extends BossLikePathfinderMob {
-    private static final EntityDataAccessor<KingPose> DATA_KING_POSE = SynchedEntityData.defineId(LichKing.class, WrathyArmamentMiscRegistries.LICH_KING_POSE.get());
+    private static final EntityDataAccessor<KingPose> DATA_KING_POSE = SynchedEntityData.defineId(LichKing.class, WrathyArmamentMiscRegs.LICH_KING_POSE.get());
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("boss.wrathy_armament.lich_king"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
 
@@ -50,15 +56,14 @@ public class LichKing extends BossLikePathfinderMob {
 
     public LichKing(EntityType<? extends BossLikePathfinderMob> type, Level level) {
         super(type, level);
-        this.setMaxUpStep(1.5f);
         this.xpReward = 50;
         this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, new ItemStack(WrathyArmamentItems.FROSTMOURNE.get()));
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(DATA_KING_POSE, KingPose.IDLING);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_KING_POSE, KingPose.IDLING);
+        super.defineSynchedData(builder);
     }
 
     public void setKingPose(KingPose knightPose) {
@@ -146,7 +151,7 @@ public class LichKing extends BossLikePathfinderMob {
         float yOffset = ((this.tickCount % 40) / 40.0f) * 3.0f;
 
         this.level().addParticle(
-                WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(),
+                WrathyArmamentMiscRegs.FROST_SOUL_RAY.get(),
                 this.getX() + xOffset,
                 this.getY() + yOffset,
                 this.getZ() + zOffset,
@@ -238,8 +243,8 @@ public class LichKing extends BossLikePathfinderMob {
                 area.setDuration(100);
                 area.setWaitTime(10);
                 area.setOwner(this);
-                area.setParticle(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get());
-                area.setPotion(Potions.SLOWNESS);
+                area.setParticle(WrathyArmamentMiscRegs.FROST_SOUL_RAY.get());
+                area.setPotionContents(new PotionContents(Potions.SLOWNESS));
                 this.level().addFreshEntity(area);
             }
         }
@@ -345,13 +350,24 @@ public class LichKing extends BossLikePathfinderMob {
     }
 
     public enum KingPose {
-        IDLING,
-        DYING,
-        MELEE_ATTACK,
-        DEFILE,
-        RISE_THE_DEAD,
-        WINTER_BREEZE,
-        SOUL_REAPER,
-        FROSTMOURNE_FURY
+        IDLING(0),
+        DYING(1),
+        MELEE_ATTACK(2),
+        DEFILE(3),
+        RISE_THE_DEAD(4),
+        WINTER_BREEZE(5),
+        SOUL_REAPER(6),
+        FROSTMOURNE_FURY(7);
+        public static final IntFunction<KingPose> BY_ID = ByIdMap.continuous(KingPose::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, KingPose> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, KingPose::id);
+        private final int id;
+
+        KingPose(int id) {
+            this.id = id;
+        }
+
+        public int id() {
+            return this.id;
+        }
     }
 }

@@ -11,20 +11,22 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.sashakyotoz.anitexlib.api.common.AniTexLibRegs;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.TransparentHumanoidLayerModel;
-import net.sashakyotoz.wrathy_armament.common.capabilities.HalfZatoichiAbilityCapability;
-import net.sashakyotoz.wrathy_armament.common.capabilities.MistsplitterDefenseCapability;
-import net.sashakyotoz.wrathy_armament.common.capabilities.ModCapabilities;
+import net.sashakyotoz.wrathy_armament.common.items.swords.HalfZatoichi;
+import net.sashakyotoz.wrathy_armament.common.items.swords.MistsplitterReforged;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.joml.Vector3f;
 
 public class HumanoidLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
 
-    private static final ResourceLocation FIRE_TEXTURE = WrathyArmament.makeId("textures/entity/layers/fire/transparent_fire_overlay0.png");
+    private static final ResourceLocation FIRE_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/layers/fire/transparent_fire_overlay0.png");
 
     private final TransparentHumanoidLayerModel<T> humanoidLayerModel;
     private final TransparentHumanoidLayerModel<T> shadeHumanoidLayerModel;
@@ -39,12 +41,10 @@ public class HumanoidLayer<T extends LivingEntity, M extends EntityModel<T>> ext
     public void render(PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, T pLivingEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         if (!(pLivingEntity instanceof Player player))
             return;
+        ItemStack stack = pLivingEntity.getMainHandItem();
 
-        MistsplitterDefenseCapability mistsplitterCap = player.getCapability(ModCapabilities.MISTSPLITTER_DEFENCE).orElse(null);
-        HalfZatoichiAbilityCapability zatoichiCap = player.getCapability(ModCapabilities.HALF_ZATOICHI_ABILITIES).orElse(null);
-
-        boolean hasDefense = mistsplitterCap != null && mistsplitterCap.isDefenseModeOn();
-        boolean hasAdrenalin = zatoichiCap != null && zatoichiCap.isInAdrenalinMode();
+        boolean hasDefense = stack.getItem() instanceof MistsplitterReforged mistsplitterReforged && mistsplitterReforged.getData(stack).isInAttackMode();
+        boolean hasAdrenalin = stack.getItem() instanceof HalfZatoichi zatoichi && zatoichi.getData(stack).isInAttackMode();
 
         if (!hasDefense && !hasAdrenalin)
             return;
@@ -53,7 +53,7 @@ public class HumanoidLayer<T extends LivingEntity, M extends EntityModel<T>> ext
         Vector3f color = new Vector3f(1.0F, 1.0F, 1.0F);
 
         if (hasDefense && !hasAdrenalin)
-            color = getDefenseColor(mistsplitterCap.getDefenceType());
+            color = getDefenseColor(stack);
         else if (!hasDefense && hasAdrenalin)
             color.set(1.0F, 1.0F, 0.0F);
 
@@ -71,7 +71,8 @@ public class HumanoidLayer<T extends LivingEntity, M extends EntityModel<T>> ext
         }
     }
 
-    private Vector3f getDefenseColor(String defenseType) {
+    private Vector3f getDefenseColor(ItemStack stack) {
+        String defenseType = stack.getItem() instanceof MistsplitterReforged mistsplitter ? mistsplitter.getData(stack).modeName() : "air";
         return switch (defenseType) {
             case "air" -> new Vector3f(1.0F, 1.0F, 1.0F);
             case "earth" -> new Vector3f(0.2F, 0.9F, 0.15F);
@@ -94,7 +95,8 @@ public class HumanoidLayer<T extends LivingEntity, M extends EntityModel<T>> ext
         ModelFollowingRenderer.followBodyRotations(entity, (HumanoidModel<LivingEntity>) model);
         this.getParentModel().copyPropertiesTo(model);
         model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, r, g, b, alpha);
+        int i = FastColor.ARGB32.color(Mth.floor(alpha * 255.0F), Mth.floor(r * 255.0F), Mth.floor(g * 255.0F), Mth.floor(b * 255.0F));
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, i);
         poseStack.popPose();
     }
 }

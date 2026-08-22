@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class LancerBackModel<T extends LivingEntity> extends AgeableListModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("lancer_back_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("lancer_back_model"), "main");
 	private final ModelPart Body;
 
 	public LancerBackModel(ModelPart root) {
@@ -107,8 +107,8 @@ public class LancerBackModel<T extends LivingEntity> extends AgeableListModel<T>
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		Body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		Body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 
 	@Override

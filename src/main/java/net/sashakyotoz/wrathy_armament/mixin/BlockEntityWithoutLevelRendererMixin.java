@@ -12,13 +12,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.BlackrazorModel;
+import net.sashakyotoz.wrathy_armament.common.items.swords.Blackrazor;
 import net.sashakyotoz.wrathy_armament.mixin.accessor.EntityModelSetAccessor;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,7 +38,7 @@ public class BlockEntityWithoutLevelRendererMixin {
     @Unique
     private BlackrazorModel wrathy_armament$blackrazorModel;
 
-    @Inject(method = "onResourceManagerReload", at = @At("TAIL"))
+    @Inject(method = "onResourceManagerReload", at = @At("HEAD"))
     public void onReload(ResourceManager pResourceManager, CallbackInfo ci) {
         Map<ModelLayerLocation, LayerDefinition> roots = ((EntityModelSetAccessor) entityModelSet).getRoots();
         if (roots.containsKey(BlackrazorModel.LAYER_LOCATION))
@@ -46,7 +47,7 @@ public class BlockEntityWithoutLevelRendererMixin {
 
     @Inject(method = "renderByItem", at = @At("HEAD"))
     public void renderItem(ItemStack pStack, ItemDisplayContext pDisplayContext, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay, CallbackInfo ci) {
-        if (pStack.is(WrathyArmamentItems.BLACKRAZOR.get())) {
+        if (pStack.getItem() instanceof Blackrazor blackrazor) {
             pPoseStack.pushPose();
             pPoseStack.scale(1.0F, -1.0F, -1.0F);
             switch (pDisplayContext) {
@@ -55,18 +56,17 @@ public class BlockEntityWithoutLevelRendererMixin {
                 case FIRST_PERSON_LEFT_HAND -> pPoseStack.translate(0.6, -1.5, -1.2);
                 case GUI -> pPoseStack.translate(2.5, -1.1, 0);
             }
-            VertexConsumer mainConsumer = pBuffer.getBuffer(RenderType.entityTranslucent(WrathyArmament.makeId("textures/item/blackrazor.png")));
-            if (wrathy_armament$blackrazorModel != null){
-                this.wrathy_armament$blackrazorModel.handle().render(pPoseStack, mainConsumer, pPackedLight, pPackedOverlay);
-                this.wrathy_armament$blackrazorModel.blade().render(pPoseStack, mainConsumer, pPackedLight, pPackedOverlay, 1, pStack.getOrCreateTag().getInt("hungryTimer") > 0 ? 0 : 1, 1, 0.375f);
-                Minecraft minecraft = Minecraft.getInstance();
-                LocalPlayer player = minecraft.player;
-                pPoseStack.scale(1.01f, 1.01f, 1.01f);
-                if (player != null) {
-                    float f = (player.tickCount - minecraft.getPartialTick()) * 0.25f;
-                    VertexConsumer consumer = pBuffer.getBuffer(RenderType.energySwirl(TheEndPortalRenderer.END_PORTAL_LOCATION, this.wrathy_armament$getEnergySwirlX(f) % 1.0F, f * 0.01F % 1.0F));
-                    this.wrathy_armament$blackrazorModel.blade().render(pPoseStack, consumer, pPackedLight, pPackedOverlay);
-                }
+            VertexConsumer mainConsumer = pBuffer.getBuffer(RenderType.entityTranslucent(WrathyArmament.MOD.makeID("textures/item/blackrazor.png")));
+            this.wrathy_armament$blackrazorModel.handle().render(pPoseStack, mainConsumer, pPackedLight, pPackedOverlay);
+            int i = FastColor.ARGB32.color(120,blackrazor.getHungryTimer(pStack) > 10 ? 150 : 255, 225, 225);
+            this.wrathy_armament$blackrazorModel.blade().render(pPoseStack, mainConsumer, pPackedLight, pPackedOverlay, i);
+            Minecraft minecraft = Minecraft.getInstance();
+            LocalPlayer player = minecraft.player;
+            pPoseStack.scale(1.01f, 1.01f, 1.01f);
+            if (player != null) {
+                float f = (player.tickCount - minecraft.getTimer().getGameTimeDeltaTicks()) * 0.25f;
+                VertexConsumer consumer = pBuffer.getBuffer(RenderType.energySwirl(TheEndPortalRenderer.END_PORTAL_LOCATION, this.wrathy_armament$getEnergySwirlX(f) % 1.0F, f * 0.01F % 1.0F));
+                this.wrathy_armament$blackrazorModel.blade().render(pPoseStack, consumer, pPackedLight, pPackedOverlay);
             }
             pPoseStack.popPose();
         }

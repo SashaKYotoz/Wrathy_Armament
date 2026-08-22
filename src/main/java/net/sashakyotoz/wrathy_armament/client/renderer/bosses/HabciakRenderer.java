@@ -23,7 +23,7 @@ public class HabciakRenderer extends FixedDeathAnimationMobRenderer<Habciak, Hie
     private final HierarchicalPlayerModel<Habciak> slimModel;
     private final HierarchicalPlayerModel<Habciak> normalModel;
 
-    private final ResourceLocation INVISIBLE_HABCIAK = WrathyArmament.makeId("textures/entity/bosses/invisible_habciak.png");
+    private final ResourceLocation INVISIBLE_HABCIAK = WrathyArmament.MOD.makeID("textures/entity/bosses/invisible_habciak.png");
 
     public HabciakRenderer(EntityRendererProvider.Context context) {
         super(context, new HierarchicalPlayerModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM), false), 0);
@@ -38,7 +38,7 @@ public class HabciakRenderer extends FixedDeathAnimationMobRenderer<Habciak, Hie
     @Override
     public void render(Habciak habciak, float pEntityYaw, float pPartialTicks, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight) {
         if (habciak.playerToRender() instanceof AbstractClientPlayer player) {
-            if (player.getModelName().equals("slim"))
+            if (player.getSkin().model().id().equals("slim"))
                 this.model = slimModel;
             else
                 this.model = normalModel;
@@ -53,10 +53,9 @@ public class HabciakRenderer extends FixedDeathAnimationMobRenderer<Habciak, Hie
     }
 
     @Override
-    protected void setupRotations(Habciak habciak, PoseStack pPoseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {
-        super.setupRotations(habciak, pPoseStack, pAgeInTicks, pRotationYaw, pPartialTicks);
+    protected void setupRotations(Habciak habciak, PoseStack pPoseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks, float pScale) {
+        super.setupRotations(habciak, pPoseStack, pAgeInTicks, pRotationYaw, pPartialTicks, pScale);
         if (habciak.isFallFlying()) {
-            super.setupRotations(habciak, pPoseStack, pAgeInTicks, pRotationYaw, pPartialTicks);
             float f1 = (float) habciak.getFallFlyingTicks() + pPartialTicks;
             float f2 = Mth.clamp(f1 * f1 / 100.0F, 0.0F, 1.0F);
             if (!habciak.isAutoSpinAttack())
@@ -81,7 +80,7 @@ public class HabciakRenderer extends FixedDeathAnimationMobRenderer<Habciak, Hie
     public ResourceLocation getTextureLocation(Habciak habciak) {
         Player player = habciak.playerToRender();
         if (player instanceof AbstractClientPlayer clientPlayer)
-            return clientPlayer.getSkinTextureLocation();
+            return clientPlayer.getSkin().texture();
         return INVISIBLE_HABCIAK;
     }
 }

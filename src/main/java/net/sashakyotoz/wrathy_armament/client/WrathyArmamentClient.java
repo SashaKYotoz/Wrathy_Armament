@@ -1,17 +1,18 @@
 package net.sashakyotoz.wrathy_armament.client;
 
 import net.lcc.sollib.api.client.SolClientRegistries;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.EntityRenderersEvent;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.*;
@@ -25,21 +26,39 @@ import net.sashakyotoz.wrathy_armament.client.renderer.livings.TrueEyeOfCthulhuR
 import net.sashakyotoz.wrathy_armament.common.blocks.gui.WorldshardWorkbenchScreen;
 import net.sashakyotoz.wrathy_armament.common.blocks.renderers.ParadiseBlockEntityRenderer;
 import net.sashakyotoz.wrathy_armament.common.blocks.renderers.WorldshardWorkbenchEntityRenderer;
-import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
+import net.sashakyotoz.wrathy_armament.common.items.data.MasterSwordData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlockEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
-@Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(value = Dist.CLIENT)
 public class WrathyArmamentClient {
-    private static final ResourceLocation GUI_BARS_LOCATION = new ResourceLocation("textures/gui/bars.png");
-    private static final ResourceLocation BOSSBAR_SASHAKYOTOZ = WrathyArmament.makeId("textures/gui/bossbars/sashakyotoz_bossbar.png");
-    private static final ResourceLocation BOSSBAR_LICH_KING = WrathyArmament.makeId("textures/gui/bossbars/lich_king_bossbar.png");
-    private static final ResourceLocation BOSSBAR_JOHANNES = WrathyArmament.makeId("textures/gui/bossbars/johannes_knight_bossbar.png");
-    private static final ResourceLocation BOSSBAR_MOON_LORD = WrathyArmament.makeId("textures/gui/bossbars/moon_lord_bossbar.png");
-    private static final ResourceLocation BOSSBAR_HABCIAK = WrathyArmament.makeId("textures/gui/bossbars/habciak_bossbar.png");
+    private static final ResourceLocation[] BAR_BACKGROUND_SPRITES = new ResourceLocation[]{
+            ResourceLocation.withDefaultNamespace("boss_bar/pink_background"),
+            ResourceLocation.withDefaultNamespace("boss_bar/blue_background"),
+            ResourceLocation.withDefaultNamespace("boss_bar/red_background"),
+            ResourceLocation.withDefaultNamespace("boss_bar/green_background"),
+            ResourceLocation.withDefaultNamespace("boss_bar/yellow_background"),
+            ResourceLocation.withDefaultNamespace("boss_bar/purple_background"),
+            ResourceLocation.withDefaultNamespace("boss_bar/white_background")
+    };
+
+    private static final ResourceLocation[] BAR_PROGRESS_SPRITES = new ResourceLocation[]{
+            ResourceLocation.withDefaultNamespace("boss_bar/pink_progress"),
+            ResourceLocation.withDefaultNamespace("boss_bar/blue_progress"),
+            ResourceLocation.withDefaultNamespace("boss_bar/red_progress"),
+            ResourceLocation.withDefaultNamespace("boss_bar/green_progress"),
+            ResourceLocation.withDefaultNamespace("boss_bar/yellow_progress"),
+            ResourceLocation.withDefaultNamespace("boss_bar/purple_progress"),
+            ResourceLocation.withDefaultNamespace("boss_bar/white_progress")
+    };
+    private static final ResourceLocation BOSSBAR_SASHAKYOTOZ = WrathyArmament.MOD.makeID("textures/gui/bossbars/sashakyotoz_bossbar.png");
+    private static final ResourceLocation BOSSBAR_LICH_KING = WrathyArmament.MOD.makeID("textures/gui/bossbars/lich_king_bossbar.png");
+    private static final ResourceLocation BOSSBAR_JOHANNES = WrathyArmament.MOD.makeID("textures/gui/bossbars/johannes_knight_bossbar.png");
+    private static final ResourceLocation BOSSBAR_MOON_LORD = WrathyArmament.MOD.makeID("textures/gui/bossbars/moon_lord_bossbar.png");
+    private static final ResourceLocation BOSSBAR_HABCIAK = WrathyArmament.MOD.makeID("textures/gui/bossbars/habciak_bossbar.png");
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -89,24 +108,25 @@ public class WrathyArmamentClient {
 
     @SubscribeEvent
     public static void onParticleSetup(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), PhantomRayParticle::provider);
-        event.registerSpriteSet(WrathyArmamentMiscRegistries.ZENITH_WAY.get(), ZenithWayParticle::provider);
-        event.registerSpriteSet(WrathyArmamentMiscRegistries.FIRE_SPHERE.get(), FireSphereParticle::fireSphereProvider);
-        event.registerSpriteSet(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), FrostSoulParticle::provider);
-        event.registerSpriteSet(WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(), BeamSparklesParticle::provider);
-        event.registerSpriteSet(WrathyArmamentMiscRegistries.CAPTURED_SOUL.get(), CapturedSoulParticle::provider);
+        event.registerSpriteSet(WrathyArmamentMiscRegs.PHANTOM_RAY.get(), PhantomRayParticle::provider);
+        event.registerSpriteSet(WrathyArmamentMiscRegs.ZENITH_WAY.get(), ZenithWayParticle::provider);
+        event.registerSpriteSet(WrathyArmamentMiscRegs.FIRE_SPHERE.get(), FireSphereParticle::fireSphereProvider);
+        event.registerSpriteSet(WrathyArmamentMiscRegs.FROST_SOUL_RAY.get(), FrostSoulParticle::provider);
+        event.registerSpriteSet(WrathyArmamentMiscRegs.BEAM_SPARKLES.get(), BeamSparklesParticle::provider);
+        event.registerSpriteSet(WrathyArmamentMiscRegs.CAPTURED_SOUL.get(), CapturedSoulParticle::provider);
     }
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
         event.register((pStack, pTintIndex) -> {
-            float delta = pStack.getOrCreateTag().getInt("Lights");
+            float delta = pStack.getOrDefault(WrathyArmamentMiscRegs.MASTER_SWORD_DATA.get(),
+                    new MasterSwordData(new BlockPos(0, 0, 0), 0)).lights();
 
             return lerpColor(0xFFFFFF, 14188339, delta / 10.0F);
         }, WrathyArmamentItems.MASTER_SWORD.get());
 
         event.register((pStack, pTintIndex) -> {
-            float delta = SwordsData.getDamageKeep(pStack);
+            float delta = pStack.getOrDefault(WrathyArmamentMiscRegs.MIRROR_SWORD_DAMAGE_DATA.get(), 0).floatValue();
 
             return lerpColor(0xFFFFFF, 10040115, delta / 10.0F);
         }, WrathyArmamentItems.MIRROR_SWORD.get());
@@ -131,34 +151,41 @@ public class WrathyArmamentClient {
     }
 
     @SubscribeEvent
-    public static void clientLoad(FMLClientSetupEvent event) {
-        event.enqueueWork(() -> MenuScreens.register(WrathyArmamentMiscRegistries.WORLDSHARD_WORKBENCH.get(), WorldshardWorkbenchScreen::new));
+    public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(WrathyArmamentMiscRegs.WORLDSHARD_WORKBENCH.get(), WorldshardWorkbenchScreen::new);
+    }
 
+    @SubscribeEvent
+    public static void clientLoad(FMLClientSetupEvent event) {
         SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.sashakyotoz")),
                 (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
+                    guiGraphics.blitSprite(BAR_PROGRESS_SPRITES[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, (int) (bossEvent.getProgress() * 183.0F), 5);
                     guiGraphics.blit(BOSSBAR_SASHAKYOTOZ, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
                 });
+
         SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.habciak")),
                 (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
+                    guiGraphics.blitSprite(BAR_PROGRESS_SPRITES[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, (int) (bossEvent.getProgress() * 183.0F), 5);
                     guiGraphics.blit(BOSSBAR_HABCIAK, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
                 });
+
         SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("entity.wrathy_armament.moon_lord")),
                 (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
+                    guiGraphics.blitSprite(BAR_PROGRESS_SPRITES[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, (int) (bossEvent.getProgress() * 183.0F), 5);
                     guiGraphics.blit(BOSSBAR_MOON_LORD, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
                 });
+
         SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.lich_king")),
                 (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
+                    guiGraphics.blitSprite(BAR_PROGRESS_SPRITES[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, (int) (bossEvent.getProgress() * 183.0F), 5);
                     guiGraphics.blit(BOSSBAR_LICH_KING, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
                 });
+
         SolClientRegistries.BOSS_BAR.register(bossEvent ->
                         bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.johannes_knight"))
                                 || bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.johannes_fountain")),
                 (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
+                    guiGraphics.blitSprite(BAR_PROGRESS_SPRITES[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, (int) (bossEvent.getProgress() * 183.0F), 5);
                     guiGraphics.blit(BOSSBAR_JOHANNES, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
                 });
 

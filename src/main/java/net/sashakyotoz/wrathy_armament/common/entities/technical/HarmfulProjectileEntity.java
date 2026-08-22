@@ -20,7 +20,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import java.util.List;
@@ -60,10 +60,10 @@ public class HarmfulProjectileEntity extends VanishableEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(PROJECTILE_TYPE, "dagger");
-        this.entityData.define(DAMAGE, 5);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(PROJECTILE_TYPE, "dagger");
+        builder.define(DAMAGE, 5);
     }
 
     private void onHit(HitResult result) {
@@ -102,7 +102,7 @@ public class HarmfulProjectileEntity extends VanishableEntity {
     private void explode() {
         this.level().explode(this, this.getX(), this.getY(), this.getZ(), 2.5f, Level.ExplosionInteraction.NONE);
         if (this.owner != null) {
-            OnActionsTrigger.addParticlesWithDelay(WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(),
+            OnActionsTrigger.addParticlesWithDelay(WrathyArmamentMiscRegs.BEAM_SPARKLES.get(),
                     this.level(),
                     this.getX(),
                     this.getY(),
@@ -173,25 +173,10 @@ public class HarmfulProjectileEntity extends VanishableEntity {
             boolean hitPortal = false;
 
             if (hitresult.getType() == HitResult.Type.BLOCK) {
-                BlockPos blockpos = ((BlockHitResult) hitresult).getBlockPos();
-                BlockState blockstate = this.level().getBlockState(blockpos);
-
-                if (type.equals("vertical_circle")) {
+                if (type.equals("vertical_circle"))
                     this.explode();
-                }
 
-                if (blockstate.is(Blocks.NETHER_PORTAL)) {
-                    this.handleInsidePortal(blockpos);
-                    hitPortal = true;
-                } else if (blockstate.is(Blocks.END_GATEWAY)) {
-                    BlockEntity blockentity = this.level().getBlockEntity(blockpos);
-                    if (blockentity instanceof TheEndGatewayBlockEntity gateway && TheEndGatewayBlockEntity.canEntityTeleport(this)) {
-                        TheEndGatewayBlockEntity.teleportEntity(this.level(), blockpos, blockstate, this, gateway);
-                    }
-                    hitPortal = true;
-                } else {
-                    this.discard();
-                }
+                this.discard();
             }
 
             if (hitresult.getType() != HitResult.Type.MISS && !hitPortal) this.onHit(hitresult);
@@ -228,7 +213,7 @@ public class HarmfulProjectileEntity extends VanishableEntity {
                 case "vertical_circle" -> {
                     if (this.tickCount % 2 == 0) {
                         this.addDeltaMovement(new Vec3(0, -0.04f, 0));
-                        this.level().addParticle(WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(), this.getX(), this.getY(), this.getZ(), 0, 0.25f, 0);
+                        this.level().addParticle(WrathyArmamentMiscRegs.BEAM_SPARKLES.get(), this.getX(), this.getY(), this.getZ(), 0, 0.25f, 0);
                     }
                 }
             }

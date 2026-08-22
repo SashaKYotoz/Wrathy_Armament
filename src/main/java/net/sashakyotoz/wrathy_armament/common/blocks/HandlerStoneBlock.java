@@ -81,19 +81,19 @@ public class HandlerStoneBlock extends Block {
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource source) {
         if (state.getValue(CONTAINS_KEEPER) && source.nextBoolean())
-            OnActionsTrigger.addParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos.below())), level, pos.getX(), pos.getY() + 0.5f, pos.getZ(), 2);
+            OnActionsTrigger.addParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(pos.below())), level, pos.getX(), pos.getY()+0.5f, pos.getZ(), 2);
         super.randomTick(state, level, pos, source);
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (state.getValue(CONTAINS_KEEPER) && level.getBlockState(pos.above()).isAir()) {
             switch (state.getValue(SWORD_INDEX)) {
                 case 1 -> {
                     ItemStack stack = WrathyArmamentItems.MASTER_SWORD.get().getDefaultInstance();
                     player.getCooldowns().addCooldown(stack.getItem(), 200);
                     player.spawnAtLocation(stack);
-                    provokeCollapse(player, level, pos, 18, 20);
+                    provokeCollapse(null,level, pos, 16, 18);
                     List<LivingEntity> entityList = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos.getCenter(), pos.getCenter()).inflate(16), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(pos.getCenter()))).toList();
                     for (LivingEntity entity : entityList) {
                         if (entity instanceof Player player1) {
@@ -114,7 +114,7 @@ public class HandlerStoneBlock extends Block {
                     OnActionsTrigger.queueServerWork(30, () -> {
                         if (level instanceof ServerLevel serverLevel) {
                             LichKing king = new LichKing(WrathyArmamentEntities.LICH_KING.get(), serverLevel);
-                            king.moveTo(pos.above().getCenter().offsetRandom(RandomSource.create(), 3));
+                            king.moveTo(pos.getCenter().offsetRandom(RandomSource.create(), 3));
                             serverLevel.addFreshEntity(king);
                         }
                     });
@@ -176,7 +176,7 @@ public class HandlerStoneBlock extends Block {
             level.setBlock(pos, this.defaultBlockState().setValue(SWORD_INDEX, 0), 3);
             level.setBlock(pos, this.defaultBlockState().setValue(CONTAINS_KEEPER, false), 3);
         }
-        return super.use(state, level, pos, player, hand, result);
+        return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 
     public static void provokeCollapse(@Nullable Player player, Level level, BlockPos pos, int radius, int yOffset) {
@@ -191,7 +191,7 @@ public class HandlerStoneBlock extends Block {
                     OnActionsTrigger.queueServerWork(10, () -> {
                         if (level.getBlockState(pos.offset(finalX, finalY, finalZ)).canOcclude() && level instanceof ServerLevel serverLevel) {
                             BlockPos pos1 = pos.offset(finalX, finalY, finalZ);
-                            if (level.random.nextFloat() > 0.65) {
+                            if (level.random.nextBoolean()) {
                                 level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, level.getBlockState(pos1)), pos1.getX(), pos1.getY() - 1, pos1.getZ(), 0, -1, 0);
                             } else
                                 FallingBlockEntity.fall(serverLevel, pos1, level.getBlockState(pos1));

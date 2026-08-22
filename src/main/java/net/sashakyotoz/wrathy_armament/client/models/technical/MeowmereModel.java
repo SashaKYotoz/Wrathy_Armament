@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 
 public class MeowmereModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("meowmere_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("meowmere_model"), "main");
 	private final ModelPart blade;
 	private final ModelPart handle;
 	private final ModelPart bb_main;
@@ -89,9 +89,9 @@ public class MeowmereModel<T extends Entity> extends EntityModel<T> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }

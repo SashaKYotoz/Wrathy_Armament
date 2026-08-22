@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.BladeOfChaosModel;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
@@ -27,7 +27,7 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
 public class BladeOfChaosRenderer extends AdvancedEntityRenderer<BladeOfChaosEntity, BladeOfChaosModel<BladeOfChaosEntity>> {
     private final ItemRenderer itemRenderer;
-    private static final ResourceLocation bladeTexture = WrathyArmament.makeId("textures/entity/projectile_like/blade_of_chaos.png");
+    private static final ResourceLocation bladeTexture = WrathyArmament.MOD.makeID("textures/entity/projectile_like/blade_of_chaos.png");
 
     public BladeOfChaosRenderer(EntityRendererProvider.Context context) {
         super(context, new BladeOfChaosModel<>(context.bakeLayer(BladeOfChaosModel.LAYER_LOCATION)), 0.5f);

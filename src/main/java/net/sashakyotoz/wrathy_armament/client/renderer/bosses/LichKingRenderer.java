@@ -10,11 +10,11 @@ import net.sashakyotoz.wrathy_armament.common.entities.bosses.LichKing;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
 public class LichKingRenderer extends FixedDeathAnimationMobRenderer<LichKing, LichKingModel<LichKing>> {
-    private final ResourceLocation TEXTURE = WrathyArmament.makeId("textures/entity/bosses/lich_king/lich_king.png");
+    private final ResourceLocation TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/lich_king/lich_king.png");
 
     public LichKingRenderer(EntityRendererProvider.Context context) {
         super(context, new LichKingModel<>(context.bakeLayer(LichKingModel.LAYER_LOCATION)), 1.0f);
-        this.addLayer(new GlowingPartsLayer<>(this, WrathyArmament.makeId("textures/entity/bosses/lich_king/lich_king_glowing.png"), null));
+        this.addLayer(new GlowingPartsLayer<>(this, WrathyArmament.MOD.makeID("textures/entity/bosses/lich_king/lich_king_glowing.png"), null));
         this.addLayer(new BossHandItemLayer<>(this,
                 context.getItemInHandRenderer(),
                 WrathyArmamentItems.FROSTMOURNE.get().getDefaultInstance()) {

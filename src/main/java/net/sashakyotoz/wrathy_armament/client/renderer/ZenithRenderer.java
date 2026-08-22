@@ -9,6 +9,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.CopperSwordModel;
 import net.sashakyotoz.wrathy_armament.client.models.technical.MeowmereModel;
@@ -17,10 +19,10 @@ import net.sashakyotoz.wrathy_armament.client.models.technical.ZenithModel;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.ZenithEntity;
 
 public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity, EntityModel<ZenithEntity>> {
-    private static final ResourceLocation zenithTexture = WrathyArmament.makeId("textures/item/zenith.png");
-    private static final ResourceLocation terrabladeTexture = WrathyArmament.makeId("textures/entity/projectile_like/terrablade.png");
-    private static final ResourceLocation meowmereTexture = WrathyArmament.makeId("textures/entity/projectile_like/meowmere.png");
-    private static final ResourceLocation copperSwordTexture = WrathyArmament.makeId("textures/entity/projectile_like/copper_sword.png");
+    private static final ResourceLocation zenithTexture = WrathyArmament.MOD.makeID("textures/item/zenith.png");
+    private static final ResourceLocation terrabladeTexture = WrathyArmament.MOD.makeID("textures/entity/projectile_like/terrablade.png");
+    private static final ResourceLocation meowmereTexture = WrathyArmament.MOD.makeID("textures/entity/projectile_like/meowmere.png");
+    private static final ResourceLocation copperSwordTexture = WrathyArmament.MOD.makeID("textures/entity/projectile_like/copper_sword.png");
 
     private final ZenithModel<ZenithEntity> zenith;
     private final TerrabladeModel<ZenithEntity> terrablade;
@@ -41,10 +43,11 @@ public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity, EntityM
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(zenithEntity.getYRot()));
         poseStack.mulPose(Axis.XP.rotationDegrees(zenithEntity.tickCount % 360));
+        int i = FastColor.ARGB32.color(127, 255, 255, 255);
         if (this.model != null)
-            this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 0.5f);
+            this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, i);
         else
-            this.zenith.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1f);
+            this.zenith.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
         poseStack.popPose();
         switch (zenithEntity.getIndex()) {
             case 1 -> this.model = this.terrablade;

@@ -52,13 +52,13 @@ public class ParticleEntity extends VanishableEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(TO_MODIFY_SIZE, false);
-        this.entityData.define(TURN_PARTICLE, false);
-        this.entityData.define(SIZE, 1f);
-        this.entityData.define(PARTICLE_TYPE, "cycle");
-        this.entityData.define(TAIL_PARTICLE, ParticleTypes.ASH);
-        this.entityData.define(ID_OF_COLOR, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(TO_MODIFY_SIZE, false);
+        builder.define(TURN_PARTICLE, false);
+        builder.define(SIZE, 1f);
+        builder.define(PARTICLE_TYPE, "cycle");
+        builder.define(TAIL_PARTICLE, ParticleTypes.ASH);
+        builder.define(ID_OF_COLOR, 0);
     }
     
     public float getSize() {

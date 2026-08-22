@@ -8,16 +8,18 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.ParticleLikeEntityModel;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.ParticleEntity;
 
 public class ParticleLikeEntityRenderer extends EntityRenderer<ParticleEntity> {
-    private static final ResourceLocation FIRE_CIRCLE = WrathyArmament.makeId("textures/entity/particle_like/fire_circle.png");
-    private static final ResourceLocation FIRE_SEMICIRCLE = WrathyArmament.makeId("textures/entity/particle_like/fire_semicircle.png");
-    public static final ResourceLocation LIGHT_CIRCLE = WrathyArmament.makeId("textures/entity/particle_like/light_circle.png");
-    private static final ResourceLocation PURPLE_CIRCLE = WrathyArmament.makeId("textures/entity/particle_like/purple_circle.png");
-    private static final ResourceLocation SOUL_CIRCLE = WrathyArmament.makeId("textures/entity/particle_like/soul_circle.png");
+    private static final ResourceLocation FIRE_CIRCLE = WrathyArmament.MOD.makeID("textures/entity/particle_like/fire_circle.png");
+    private static final ResourceLocation FIRE_SEMICIRCLE = WrathyArmament.MOD.makeID("textures/entity/particle_like/fire_semicircle.png");
+    public static final ResourceLocation LIGHT_CIRCLE = WrathyArmament.MOD.makeID("textures/entity/particle_like/light_circle.png");
+    private static final ResourceLocation PURPLE_CIRCLE = WrathyArmament.MOD.makeID("textures/entity/particle_like/purple_circle.png");
+    private static final ResourceLocation SOUL_CIRCLE = WrathyArmament.MOD.makeID("textures/entity/particle_like/soul_circle.png");
     private final ParticleLikeEntityModel<ParticleEntity> model;
 
     public ParticleLikeEntityRenderer(EntityRendererProvider.Context context) {
@@ -38,8 +40,9 @@ public class ParticleLikeEntityRenderer extends EntityRenderer<ParticleEntity> {
             stack.mulPose(Axis.YP.rotationDegrees((entity.tickCount % 360) * 2.5f));
         this.model.setupAnim(entity, 0, 0.0F, f7, entity.getYRot(), entity.getXRot());
         VertexConsumer vertexconsumer = source.getBuffer(this.model.renderType(getTextureLocation(entity)));
+        int i = FastColor.ARGB32.color(Mth.floor((1.0F - entity.timeToVanish / 20f) * 255.0F), 255, 255, 255);
         if (entity.timeToVanish > 10)
-            this.model.renderToBuffer(stack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F - entity.timeToVanish / 20f);
+            this.model.renderToBuffer(stack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, i);
         stack.popPose();
         super.render(entity, entityYaw, partialTicks, stack, source, packedLightIn);
     }

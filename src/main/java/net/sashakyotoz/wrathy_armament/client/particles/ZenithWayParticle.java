@@ -73,15 +73,15 @@ public class ZenithWayParticle extends TextureSheetParticle {
         int a = (int) (this.alpha * 255.0F);
         int light = this.getLightColor(partialTicks);
 
-        buffer.vertex(left1.x, left1.y, left1.z).uv(maxU, maxV).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(left2.x, left2.y, left2.z).uv(maxU, minV).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(right2.x, right2.y, right2.z).uv(minU, minV).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(right1.x, right1.y, right1.z).uv(minU, maxV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.addVertex((float) left1.x, (float) left1.y, (float) left1.z).setUv(maxU, maxV).setColor(r, g, b, a).setLight(light);
+        buffer.addVertex((float) left2.x, (float) left2.y, (float) left2.z).setUv(maxU, minV).setColor(r, g, b, a).setLight(light);
+        buffer.addVertex((float) right2.x, (float) right2.y, (float) right2.z).setUv(minU, minV).setColor(r, g, b, a).setLight(light);
+        buffer.addVertex((float) right1.x, (float) right1.y, (float) right1.z).setUv(minU, maxV).setColor(r, g, b, a).setLight(light);
 
-        buffer.vertex(right1.x, right1.y, right1.z).uv(minU, maxV).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(right2.x, right2.y, right2.z).uv(minU, minV).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(left2.x, left2.y, left2.z).uv(maxU, minV).color(r, g, b, a).uv2(light).endVertex();
-        buffer.vertex(left1.x, left1.y, left1.z).uv(maxU, maxV).color(r, g, b, a).uv2(light).endVertex();
+        buffer.addVertex((float) right1.x, (float) right1.y, (float) right1.z).setUv(minU, maxV).setColor(r, g, b, a).setLight(light);
+        buffer.addVertex((float) right2.x, (float) right2.y, (float) right2.z).setUv(minU, minV).setColor(r, g, b, a).setLight(light);
+        buffer.addVertex((float) left2.x, (float) left2.y, (float) left2.z).setUv(maxU, minV).setColor(r, g, b, a).setLight(light);
+        buffer.addVertex((float) left1.x, (float) left1.y, (float) left1.z).setUv(maxU, maxV).setColor(r, g, b, a).setLight(light);
     }
 
     public static @NotNull ZenithWayParticleProvider provider(SpriteSet spriteSet) {

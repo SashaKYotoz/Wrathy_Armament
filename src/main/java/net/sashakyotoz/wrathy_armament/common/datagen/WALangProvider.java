@@ -5,8 +5,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.data.LanguageProvider;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlocks;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
@@ -24,9 +24,9 @@ public class WALangProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
-        WrathyArmamentItems.ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof BlockItem)).forEach(this::addItem);
+        WrathyArmamentItems.ITEMS.getEntries().stream().filter(item -> !(item.get() instanceof BlockItem)).forEach(this::addItemSimple);
         WrathyArmamentEntities.REGISTRY.getEntries().forEach(this::addEntityType);
-        WrathyArmamentBlocks.BLOCKS.getEntries().forEach(this::addBlock);
+        WrathyArmamentBlocks.BLOCKS.getEntries().forEach(this::addBlockSimple);
         add("creativetab.wrathy_armament_tab", "Wrathly Armament Arsenal");
         add("tooltip.press_shift", "Press [ Shift ]");
         add("pack.wrathy_armament", "Wrathly Armament Pixel Swords");
@@ -227,7 +227,7 @@ public class WALangProvider extends LanguageProvider {
         add("boss.wrathy_armament.johannes_fountain", "Johannes, the Fountain");
     }
 
-    private void addEntityType(RegistryObject<EntityType<?>> entity) {
+    private void addEntityType(DeferredHolder<EntityType<?>, ?> entity) {
         String key = entity.getId().getPath();
         super.add("entity.wrathy_armament." + key, convertToName(key));
     }
@@ -238,12 +238,12 @@ public class WALangProvider extends LanguageProvider {
         else super.add(key, value);
     }
 
-    private void addBlock(RegistryObject<Block> block) {
+    private void addBlockSimple(DeferredHolder<Block, ? extends Block> block) {
         String key = block.getId().getPath();
         super.add("block.wrathy_armament." + key, convertToName(key));
     }
 
-    private void addItem(RegistryObject<Item> item) {
+    private void addItemSimple(DeferredHolder<Item, ? extends Item> item) {
         String key = item.getId().getPath();
         super.add("item.wrathy_armament." + key, convertToName(key));
     }

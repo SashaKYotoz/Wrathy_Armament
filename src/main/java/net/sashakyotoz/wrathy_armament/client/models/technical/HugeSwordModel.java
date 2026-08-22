@@ -11,7 +11,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 
 public class HugeSwordModel<T extends HarmfulProjectileEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("huge_sword_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("huge_sword_model"), "main");
     private final ModelPart sword;
 
     public HugeSwordModel(ModelPart root) {
@@ -81,7 +81,7 @@ public class HugeSwordModel<T extends HarmfulProjectileEntity> extends EntityMod
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        sword.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        sword.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 }

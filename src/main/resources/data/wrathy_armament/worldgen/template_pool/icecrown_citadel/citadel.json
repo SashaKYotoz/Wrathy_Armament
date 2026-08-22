@@ -7,6 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "wrathy_armament:icecrown_citadel/ice_roof",
+        "override_liquid_settings": "ignore_waterlogging",
         "processors": "minecraft:empty"
       }
     }

@@ -1,7 +1,10 @@
 package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -9,6 +12,8 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -32,7 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOption;
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.bosses.MoonLordMovementGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
@@ -40,7 +45,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.bosses.core.MoonLordPart;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.EyeOfCthulhuProjectile;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.NotNull;
@@ -50,11 +55,12 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
 public class MoonLord extends BossLikePathfinderMob {
     private static final EntityDataAccessor<Float> ANIMATION_SCALING = SynchedEntityData.defineId(MoonLord.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<MoonLord.LordPose> DATA_LORD_POSE = SynchedEntityData.defineId(MoonLord.class, WrathyArmamentMiscRegistries.LORD_POSE.get());
+    private static final EntityDataAccessor<MoonLord.LordPose> DATA_LORD_POSE = SynchedEntityData.defineId(MoonLord.class, WrathyArmamentMiscRegs.LORD_POSE.get());
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("entity.wrathy_armament.moon_lord"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_20);
     private final MoonLordPart[] subEntities;
@@ -72,7 +78,7 @@ public class MoonLord extends BossLikePathfinderMob {
     public int deathTicks = 0;
     private int timeOfAbility = 0;
 
-    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = (entity) -> entity.getMobType() != MobType.UNDEAD && entity.attackable();
+    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = (entity) -> !entity.getType().is(EntityTypeTags.UNDEAD) && entity.attackable();
     private final TargetingConditions eyesCountTargeting = TargetingConditions.forNonCombat().range(32.0D).ignoreLineOfSight().ignoreInvisibilityTesting();
 
     public MoonLord(EntityType<? extends BossLikePathfinderMob> type, Level level) {
@@ -85,13 +91,14 @@ public class MoonLord extends BossLikePathfinderMob {
         this.leftHandEye = new MoonLordPart(this, "leftHandEye", 1.5f, 1.5f);
         this.subEntities = new MoonLordPart[]{this.headEye, this.heart, this.rightHandEye, this.leftHandEye};
         this.setId(ENTITY_COUNTER.getAndAdd(this.subEntities.length + 1) + 1);
+        this.refreshDimensions();
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(ANIMATION_SCALING, 1f);
-        this.entityData.define(DATA_LORD_POSE, LordPose.IDLING);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ANIMATION_SCALING, 1f);
+        builder.define(DATA_LORD_POSE, LordPose.IDLING);
     }
 
     public float getAnimationScaling() {
@@ -122,7 +129,7 @@ public class MoonLord extends BossLikePathfinderMob {
 
     public void applyBrightnessAround(Level level, Vec3 vec3, @Nullable Entity sourceEntity, int i) {
         if (level instanceof ServerLevel serverLevel) {
-            MobEffectInstance mobeffectinstance = new MobEffectInstance(WrathyArmamentMiscRegistries.BRIGHTNESS.get(), 40, 1, false, false);
+            MobEffectInstance mobeffectinstance = new MobEffectInstance(WrathyArmamentMiscRegs.BRIGHTNESS, 40, 1, false, false);
             MobEffectUtil.addEffectToPlayersAround(serverLevel, sourceEntity, vec3, i, mobeffectinstance, 40);
         }
     }
@@ -233,7 +240,7 @@ public class MoonLord extends BossLikePathfinderMob {
 
         if (this.tickCount % 5 == 0) {
             if (this.tickCount % 20 == 0) {
-                this.playSound(WrathyArmamentSounds.BEAM_SHOOTING, 1.5f, 0.9f);
+                this.playSound(WrathyArmamentSounds.BEAM_SHOOTING.get(), 1.5f, 0.9f);
             }
             this.performLaserDamage();
         }
@@ -259,7 +266,7 @@ public class MoonLord extends BossLikePathfinderMob {
             for (double i = 0; i < actualLength; i += 1.0) {
                 Vec3 particlePos = startPos.add(lookVec.scale(i));
                 this.level().addParticle(
-                        WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(),
+                        WrathyArmamentMiscRegs.BEAM_SPARKLES.get(),
                         particlePos.x, particlePos.y + 0.1f, particlePos.z,
                         0, 0.125f, 0
                 );
@@ -416,9 +423,11 @@ public class MoonLord extends BossLikePathfinderMob {
         return true;
     }
 
+
     @Override
-    protected float getStandingEyeHeight(Pose pPose, EntityDimensions pDimensions) {
-        return super.getStandingEyeHeight(pPose, pDimensions) + 2.95f;
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions defaultDims = super.getDefaultDimensions(pose);
+        return defaultDims.withEyeHeight((defaultDims.height() * 0.85F) + 3.0F);
     }
 
     @Override
@@ -445,7 +454,7 @@ public class MoonLord extends BossLikePathfinderMob {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource pDamageSource) {
-        return WrathyArmamentSounds.MOON_LORD_HURT;
+        return WrathyArmamentSounds.MOON_LORD_HURT.get();
     }
 
     @Override
@@ -506,18 +515,26 @@ public class MoonLord extends BossLikePathfinderMob {
     }
 
     public enum LordPose {
-        DYING(120),
-        ATTACKING(100),
-        LASERING(160),
-        SHOOTING(50),
-        EYE_BLADES(50),
-        TELEPORTING(50),
-        IDLING(80);
+        DYING(120, 0),
+        ATTACKING(100, 1),
+        LASERING(160, 2),
+        SHOOTING(50, 3),
+        EYE_BLADES(50, 4),
+        TELEPORTING(50, 5),
+        IDLING(80, 6);
 
         public final int getAbilityTime;
+        public static final IntFunction<LordPose> BY_ID = ByIdMap.continuous(LordPose::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, LordPose> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, LordPose::id);
+        private final int id;
 
-        LordPose(int actionTime) {
+        LordPose(int actionTime, int id) {
+            this.id = id;
             this.getAbilityTime = actionTime;
+        }
+
+        public int id() {
+            return this.id;
         }
     }
 

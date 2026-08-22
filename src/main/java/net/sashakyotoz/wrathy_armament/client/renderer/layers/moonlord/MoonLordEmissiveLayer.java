@@ -10,13 +10,13 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.MoonLordModel;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
 
 import java.util.List;
-@OnlyIn(Dist.CLIENT)
+
 public class MoonLordEmissiveLayer <T extends MoonLord, M extends MoonLordModel<T>> extends RenderLayer<T, M> {
     private final ResourceLocation texture;
     private final MoonLordEmissiveLayer.AlphaFunction<T> alphaFunction;
@@ -32,7 +32,8 @@ public class MoonLordEmissiveLayer <T extends MoonLord, M extends MoonLordModel<
         if (!pLivingEntity.isInvisible()) {
             this.onlyDrawSelectedParts();
             VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entityTranslucentEmissive(this.texture));
-            this.getParentModel().renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, LivingEntityRenderer.getOverlayCoords(pLivingEntity, 0.0F), 1.0F, 1.0F, 1.0F, this.alphaFunction.apply(pLivingEntity, pPartialTick, pAgeInTicks));
+            int i = FastColor.ARGB32.color(Mth.floor(this.alphaFunction.apply(pLivingEntity, pPartialTick, pAgeInTicks) * 255), 255, 255, 255);
+            this.getParentModel().renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, LivingEntityRenderer.getOverlayCoords(pLivingEntity, 0.0F), i);
             this.resetDrawForAllParts();
         }
     }
@@ -47,12 +48,10 @@ public class MoonLordEmissiveLayer <T extends MoonLord, M extends MoonLordModel<
         this.getParentModel().root().getAllParts().forEach((modelPart) -> modelPart.skipDraw = false);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public interface AlphaFunction<T extends MoonLord> {
         float apply(T pLivingEntity, float pPartialTick, float pAgeInTicks);
     }
 
-    @OnlyIn(Dist.CLIENT)
     public interface DrawSelector<T extends MoonLord, M extends EntityModel<T>> {
         List<ModelPart> getPartsToDraw(M pParentModel);
     }

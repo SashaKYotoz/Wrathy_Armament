@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.recipes.WorldshardWorkbenchRecipe;
@@ -25,7 +26,7 @@ public class WrathyArmamentJeiPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return WrathyArmament.makeId("jei_plugin");
+        return WrathyArmament.MOD.makeID("jei_plugin");
     }
 
     @Override
@@ -35,12 +36,10 @@ public class WrathyArmamentJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        RecipeManager recipeManager = Minecraft.getInstance().level.getRecipeManager();
-        List<WorldshardWorkbenchRecipe> recipes = recipeManager.getAllRecipesFor(WorldshardWorkbenchRecipe.Type.INSTANCE);
+        List<WorldshardWorkbenchRecipe> recipes = Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(WorldshardWorkbenchRecipe.Type.INSTANCE).stream().map(RecipeHolder::value).toList();
         registration.addRecipes(WorldshardWorkbenchRecipeCategory.WORLDSHARD_WORKBENCH_RECIPE, recipes);
 
         //Ingredients info
-
         registration.addIngredientInfo(WrathyArmamentItems.PHANTOM_LANCER.get(), Component.translatable("jei.wrathy_armament.phantom_lancer"));
         registration.addIngredientInfo(WrathyArmamentItems.MIRROR_SWORD.get(), Component.translatable("jei.wrathy_armament.mirrow_sword"));
         registration.addIngredientInfo(WrathyArmamentItems.MASTER_SWORD.get(), Component.translatable("jei.wrathy_armament.master_sword"));

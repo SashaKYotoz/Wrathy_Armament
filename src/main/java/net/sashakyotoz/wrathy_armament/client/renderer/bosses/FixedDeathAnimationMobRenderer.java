@@ -7,16 +7,14 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public abstract class FixedDeathAnimationMobRenderer<T extends Mob, M extends EntityModel<T>> extends MobRenderer<T , M> {
     public FixedDeathAnimationMobRenderer(EntityRendererProvider.Context context, M model, float shadowSize) {
         super(context, model, shadowSize);
     }
+
     @Override
-    protected void setupRotations(Mob pEntityLiving, PoseStack pPoseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {
+    protected void setupRotations(Mob pEntityLiving, PoseStack pPoseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks, float pScale) {
         if (this.isShaking((T) pEntityLiving))
             pRotationYaw += (float)(Math.cos((double)pEntityLiving.tickCount * 3.25D) * Math.PI * (double)0.4F);
         if (!pEntityLiving.hasPose(Pose.SLEEPING))

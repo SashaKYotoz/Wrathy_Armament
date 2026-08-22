@@ -1,7 +1,5 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
@@ -13,35 +11,40 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.sashakyotoz.wrathy_armament.client.particles.options.FireSphereParticleOption;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
+import net.sashakyotoz.wrathy_armament.common.items.data.WrathySwordExtraData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.List;
 
 public class BladeOfChaos extends SwordLikeItem {
     public BladeOfChaos(Properties properties) {
-        super(properties);
+        super(properties.component(WrathyArmamentMiscRegs.INTEGER_ID.get(), 0));
     }
 
     @Override
     public void leftClickAttack(Player player, ItemStack stack) {
+    }
 
+    @Override
+    public SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
+        return new SwingParticleHolder(ParticleTypes.FLAME, 1.25f);
     }
 
     @Override
@@ -50,29 +53,32 @@ public class BladeOfChaos extends SwordLikeItem {
         ItemStack stackInOffHand = player.getOffhandItem();
         if (stackInMainHand.getItem() instanceof BladeOfChaos && stackInOffHand.getItem() instanceof BladeOfChaos && !player.level().isClientSide()) {
             float f = Mth.cos((player.getId() * 3 + player.tickCount) * 7.45F * ((float) Math.PI / 180F) + (float) Math.PI);
-            int i = 1;
-            float f2 = Mth.cos(player.getYRot() * ((float) Math.PI / 180F)) * (1.2F + 0.25F * (float) i);
-            float f3 = Mth.sin(player.getYRot() * ((float) Math.PI / 180F)) * (1.2F + 0.25F * (float) i);
-            float f4 = (0.3F + f * 0.45F) * ((float) i * 0.2F + 1.0F);
-            String behavior = BladeOfChaosEntity.PossibleBehavior.values()[SwordsData.getStateIndex(stack)].behaviorName;
-            SwordsData.setID(stackInMainHand, 0);
-            SwordsData.setID(stackInOffHand, 1);
-            BladeOfChaosEntity blade = new BladeOfChaosEntity(player.level(), stackInMainHand, player, behavior);
-            BladeOfChaosEntity blade1 = new BladeOfChaosEntity(player.level(), stackInOffHand, player, behavior);
+            float f2 = Mth.cos(player.getYRot() * ((float) Math.PI / 180F)) * (1.2F + 0.25F);
+            float f3 = Mth.sin(player.getYRot() * ((float) Math.PI / 180F)) * (1.2F + 0.25F);
+            float f4 = (0.3F + f * 0.45F) * (0.2F + 1.0F);
+            String behavior = BladeOfChaosEntity.PossibleBehavior.values()[getStateIndex(stack)].behaviorName;
+            stackInMainHand.set(WrathyArmamentMiscRegs.INTEGER_ID.get(), 0);
+            BladeOfChaosEntity blade = new BladeOfChaosEntity(player.level(), stackInMainHand, behavior);
+            stackInOffHand.set(WrathyArmamentMiscRegs.INTEGER_ID.get(), 1);
+            BladeOfChaosEntity blade1 = new BladeOfChaosEntity(player.level(), stackInOffHand, behavior);
+            blade.setOwner(player);
+            blade1.setOwner(player);
+            blade.moveTo(player.getOnPos().above().getCenter());
+            blade1.moveTo(player.getOnPos().above().getCenter());
             player.getCooldowns().addCooldown(stack.getItem(), 10);
             OnActionsTrigger.queueServerWork(10, () -> {
                 switch (behavior) {
                     case "NEMEAN_CRUSH" -> {
                         OnActionsTrigger.playPlayerAnimation(player.level(), player, "nemean_crush", true);
-                        blade.setDeltaMovement(OnActionsTrigger.getXVector(4, player.getYRot() - 10), OnActionsTrigger.getYVector(2, player.getXRot()),
-                                OnActionsTrigger.getZVector(4, player.getYRot() - 10));
-                        blade1.setDeltaMovement(OnActionsTrigger.getXVector(4, player.getYRot() + 10), OnActionsTrigger.getYVector(2, player.getXRot()),
-                                OnActionsTrigger.getZVector(4, player.getYRot() + 10));
+                        blade.setDeltaMovement(OnActionsTrigger.getXVector(4, player.getYRot() - 22.5), OnActionsTrigger.getYVector(2, player.getXRot()),
+                                OnActionsTrigger.getZVector(4, player.getYRot() - 22.5));
+                        blade1.setDeltaMovement(OnActionsTrigger.getXVector(4, player.getYRot() + 22.5), OnActionsTrigger.getYVector(2, player.getXRot()),
+                                OnActionsTrigger.getZVector(4, player.getYRot() + 22.5));
                         player.getCooldowns().addCooldown(stack.getItem(), 10);
                     }
                     case "CYCLONE_OF_CHAOS" -> {
-                        blade.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 3, 0.5F);
-                        blade1.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 3, 0.5F);
+                        blade.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 3, 0.25F);
+                        blade1.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 3, 0.25F);
                     }
                     case "WRATH_OF_ARTEMIS" -> {
                         blade.setDeltaMovement(f2 + OnActionsTrigger.getXVector(2, player.getYRot()), f4 + OnActionsTrigger.getYVector(3, player.getXRot()),
@@ -95,12 +101,7 @@ public class BladeOfChaos extends SwordLikeItem {
     }
 
     @Override
-    public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.FLAME, 1f);
-    }
-
-    @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 32000;
     }
 
@@ -117,15 +118,13 @@ public class BladeOfChaos extends SwordLikeItem {
     @Override
     public void releaseUsing(ItemStack pStack, Level pLevel, LivingEntity pLivingEntity, int pTimeCharged) {
         if (pLivingEntity.isCrouching()) {
-            int i = this.getUseDuration(pStack) - pTimeCharged;
+            int i = this.getUseDuration(pStack, pLivingEntity) - pTimeCharged;
             if (i < 0 || !(pLivingEntity.getMainHandItem().getItem() instanceof BladeOfChaos && pLivingEntity.getOffhandItem().getItem() instanceof BladeOfChaos))
                 return;
             var f = OnActionsTrigger.getPowerOverTime(i);
             if (f > 0.9 && pLivingEntity.getMainHandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get()) &&
                     pLivingEntity.getOffhandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get()) && pLivingEntity instanceof Player player) {
-                pLevel.addParticle(new FireSphereParticleOption(3 * f, true, false, 1, 1, 0.25f),
-                        player.getX() + OnActionsTrigger.getXVector(0.4f, player.getYRot()), player.getY() - 0.5f, player.getZ() + OnActionsTrigger.getZVector(0.4f, player.getYRot()), 0, 0, 0);
-                OnActionsTrigger.queueServerWork(10, () -> {
+                OnActionsTrigger.queueServerWork(15, () -> {
                     player.setDeltaMovement(0, 0.5f, 0);
                     spawnLavaEffect(pLevel, player.getX(), player.getY(), player.getZ());
                     playAnimAndEffects(player.level(), player, "cyclone_ability", SoundEvents.LAVA_EXTINGUISH, null, true);
@@ -137,8 +136,8 @@ public class BladeOfChaos extends SwordLikeItem {
                                 player.playSound(SoundEvents.ENDER_DRAGON_SHOOT);
                                 player.swing(InteractionHand.MAIN_HAND);
                                 player.swing(InteractionHand.OFF_HAND);
-                                entityIterator.hurt(entityIterator.damageSources().generic(), 15 + getCurrentSparkles(pStack));
-                                entityIterator.setSecondsOnFire(10 + getCurrentSparkles(pStack));
+                                entityIterator.hurt(entityIterator.damageSources().generic(), 15 + getSparkles(pStack));
+                                entityIterator.igniteForSeconds(10 + getSparkles(pStack));
                                 entityIterator.setDeltaMovement(new Vec3(
                                         -OnActionsTrigger.getXVector(2, entityIterator.getYRot()),
                                         1,
@@ -146,14 +145,17 @@ public class BladeOfChaos extends SwordLikeItem {
                             }
                         }
                     }
-                    player.getCooldowns().addCooldown(player.getMainHandItem().getItem(), (int) ((40 - getCurrentSparkles(player.getMainHandItem())) * f));
-                    player.getCooldowns().addCooldown(player.getOffhandItem().getItem(), (int) ((40 - getCurrentSparkles(player.getOffhandItem())) * f));
+                    player.getCooldowns().addCooldown(player.getMainHandItem().getItem(), (int) ((40 - getSparkles(player.getMainHandItem())) * f));
+                    player.getCooldowns().addCooldown(player.getOffhandItem().getItem(), (int) ((40 - getSparkles(player.getOffhandItem())) * f));
                 });
             }
             if (f < 0.8) {
                 if (pLivingEntity instanceof Player player) {
-                    SwordsData.setStateIndex(pStack, SwordsData.getStateIndex(pStack) + 1 > BladeOfChaosEntity.PossibleBehavior.values().length - 1 ? 0 : SwordsData.getStateIndex(pStack) + 1);
-                    player.displayClientMessage(Component.translatable("item.wrathy_armament.abilities." + BladeOfChaosEntity.PossibleBehavior.values()[SwordsData.getStateIndex(pStack)].behaviorName), true);
+                    if (getSwordExtraData(pStack) == null)
+                        pStack.set(WrathyArmamentMiscRegs.WRATHY_SWORD_EXTRA_DATA.get(), new WrathySwordExtraData(0, 0));
+                    pStack.set(WrathyArmamentMiscRegs.WRATHY_SWORD_EXTRA_DATA.get(), new WrathySwordExtraData(0,
+                            getSwordExtraData(pStack).stateIndex() + 1 > BladeOfChaosEntity.PossibleBehavior.values().length - 1 ? 0 : getStateIndex(pStack) + 1));
+                    player.displayClientMessage(Component.translatable("item.wrathy_armament.abilities." + BladeOfChaosEntity.PossibleBehavior.values()[getStateIndex(pStack)].behaviorName), true);
                 }
             }
         }
@@ -173,27 +175,21 @@ public class BladeOfChaos extends SwordLikeItem {
             }
             if (pLivingEntity.tickCount % 10 == 0 && pLivingEntity.getMainHandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get()) &&
                     pLivingEntity.getOffhandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get())) {
-                pLevel.addParticle(new FireSphereParticleOption(1.5f, true, false, 1, 1, 0.25f),
-                        pLivingEntity.getX(), pLivingEntity.getY() + 1f, pLivingEntity.getZ(), 0, 0, 0);
-                pLivingEntity.setDeltaMovement(OnActionsTrigger.getXVector(0.4f, pLivingEntity.getYRot()), 0.4f, OnActionsTrigger.getZVector(0.4f, pLivingEntity.getYRot()));
+                pLivingEntity.setDeltaMovement(OnActionsTrigger.getXVector(0.4f, pLivingEntity.getYRot()), 0.3f, OnActionsTrigger.getZVector(0.4f, pLivingEntity.getYRot()));
             }
         }
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getAttributeModifiers(slot, stack));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 14 + getCurrentSparkles(stack) / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.8, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getAttributeModifiers(slot, stack);
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return super.getDefaultAttributeModifiers(stack)
+                .withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 13.5 + getSparkles(stack) / 2f, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.8, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+        super.appendHoverText(itemstack, context, list, flag);
         list.add(Component.translatable("item.wrathy_armament.game.blade_of_chaos").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
         list.add(CommonComponents.EMPTY);
         list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));

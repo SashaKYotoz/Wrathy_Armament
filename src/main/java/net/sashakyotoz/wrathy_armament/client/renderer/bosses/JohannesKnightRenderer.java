@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.JohannesFountainModel;
@@ -17,8 +18,8 @@ import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
 public class JohannesKnightRenderer extends FixedDeathAnimationMobRenderer<JohannesKnight, JohannesModel> {
-    private final ResourceLocation KNIGHT = WrathyArmament.makeId("textures/entity/bosses/johannes/johannes_knight.png");
-    private final ResourceLocation FOUNTAIN = WrathyArmament.makeId("textures/entity/bosses/johannes/johannes_fountain.png");
+    private final ResourceLocation KNIGHT = WrathyArmament.MOD.makeID("textures/entity/bosses/johannes/johannes_knight.png");
+    private final ResourceLocation FOUNTAIN = WrathyArmament.MOD.makeID("textures/entity/bosses/johannes/johannes_fountain.png");
 
     private final JohannesKnightModel knightModel;
     private final JohannesFountainModel fountainModel;
@@ -28,10 +29,10 @@ public class JohannesKnightRenderer extends FixedDeathAnimationMobRenderer<Johan
         this.knightModel = new JohannesKnightModel(context.bakeLayer(JohannesKnightModel.LAYER_LOCATION));
         this.fountainModel = new JohannesFountainModel(context.bakeLayer(JohannesFountainModel.LAYER_LOCATION));
         this.addLayer(new GlowingPartsLayer<>(this,
-                WrathyArmament.makeId("textures/entity/bosses/johannes/johannes_fountain_glowing.png"),
+                WrathyArmament.MOD.makeID("textures/entity/bosses/johannes/johannes_fountain_glowing.png"),
                 (entity, tickDelta, progress) -> entity.isInSecondPhase() ? 1 : 0));
         this.addLayer(new GlowingPartsLayer<>(this,
-                WrathyArmament.makeId("textures/entity/bosses/johannes/johannes_fountain_charge.png"),
+                WrathyArmament.MOD.makeID("textures/entity/bosses/johannes/johannes_fountain_charge.png"),
                 (entity, tickDelta, progress) -> entity.isInSecondPhase() && entity.attackFountain.isStarted() ? 1 : 0));
         this.addLayer(new BossHandItemLayer<>(this,
                 context.getItemInHandRenderer(),
@@ -73,7 +74,8 @@ public class JohannesKnightRenderer extends FixedDeathAnimationMobRenderer<Johan
         if (knight.isInSecondPhase() && knight.isDeadOrDying()) {
             poseStack.pushPose();
             this.knightModel.setupAnim(knight, f5, f8, f7, f2, f6);
-            this.knightModel.renderToBuffer(poseStack1, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.5f);
+            int i = FastColor.ARGB32.color(127, 255, 255, 255);
+            this.knightModel.renderToBuffer(poseStack1, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, i);
             poseStack.popPose();
         }
         super.render(knight, entityYaw, partialTicks, poseStack, bufferSource, packedLightIn);

@@ -11,13 +11,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.sashakyotoz.wrathy_armament.client.compat.BetterCombatCompat;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.wrathy_armament.common.network.WANetworkingManager;
-import net.sashakyotoz.wrathy_armament.common.network.packets.UpdateParticlePacket;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.common.network.UpdateParticlePacket;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
@@ -69,7 +69,7 @@ public class ItemInHandLayerMixin {
                 Vector3d positions = new Vector3d(x, y, z);
                 float xS = 0, yS = 0, zS = 0;
 
-                if (swingContainer.particleType().equals(WrathyArmamentMiscRegistries.ZENITH_WAY.get())) {
+                if (swingContainer.particleType().equals(WrathyArmamentMiscRegs.ZENITH_WAY.get())) {
                     Vector3d lastPos = wrathy_lastSwingPositions.get(player.getUUID());
                     if (lastPos != null && positions.distanceSquared(lastPos) < 16.0) {
                         xS = (float) (positions.x() - lastPos.x());
@@ -79,7 +79,7 @@ public class ItemInHandLayerMixin {
                     wrathy_lastSwingPositions.put(player.getUUID(), new Vector3d(positions.x(), positions.y(), positions.z()));
                 }
 
-                WANetworkingManager.sendToServer(new UpdateParticlePacket(swingContainer.particleType(), positions.x(), positions.y(), positions.z(), xS, yS, zS));
+                PacketDistributor.sendToServer(new UpdateParticlePacket(positions.x(), positions.y(), positions.z(), xS, yS, zS, swingContainer.particleType()));
             }
         }
     }

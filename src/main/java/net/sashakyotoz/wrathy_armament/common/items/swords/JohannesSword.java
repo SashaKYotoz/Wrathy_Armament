@@ -9,12 +9,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
@@ -38,23 +41,26 @@ public class JohannesSword extends SwordLikeItem {
     public void leftClickAttack(Player player, ItemStack stack) {
 
     }
-
+    @Override
+    public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
+        return new SwingParticleHolder(ParticleTypes.SMOKE, 1.3f);
+    }
     @Override
     public void rightClick(Player player, ItemStack stack) {
         double speed = 1.5;
         double Yaw = player.getYRot();
-        player.setDeltaMovement(0, 0.375, 0);
+        player.setDeltaMovement(0, 0.325, 0);
         for (int j = 0; j < 15; j++) {
-            OnActionsTrigger.queueServerWork(5 * j, () -> {
+            OnActionsTrigger.queueServerWork(5*j,()->{
                 Vec3 vec31 = player.getDeltaMovement();
                 player.level().addParticle(ParticleTypes.END_ROD, player.getX() - vec31.x, player.getY() - vec31.y + 0.5D, player.getZ() - vec31.z, 0.0D, 0.0D, 0.0D);
             });
         }
         playAnimAndEffects(player.level(), player, "johannes_sword_knockback", SoundEvents.GOAT_LONG_JUMP, ParticleTypes.SMOKE, true);
         player.getCooldowns().addCooldown(stack.getItem(), 50);
-        if (player.level() instanceof ServerLevel level) {
-            for (int i = -1 - Math.round(getCurrentSparkles(stack) / 2f); i < 2 + Math.round(getCurrentSparkles(stack) / 2f); i++) {
-                HarmfulProjectileEntity projectile = new HarmfulProjectileEntity(WrathyArmamentEntities.HARMFUL_PROJECTILE_ENTITY.get(), level, 9 + getCurrentSparkles(stack), "axe");
+        if (player.level() instanceof ServerLevel level){
+            for (int i = -1 -Math.round(getSparkles(stack)/2f); i < 2+Math.round(getSparkles(stack)/2f); i++) {
+                HarmfulProjectileEntity projectile = new HarmfulProjectileEntity(WrathyArmamentEntities.HARMFUL_PROJECTILE_ENTITY.get(),level,9 + getSparkles(stack),"axe");
                 projectile.setOwner(player);
                 projectile.setProjectileType("axe");
                 projectile.moveTo(
@@ -64,7 +70,7 @@ public class JohannesSword extends SwordLikeItem {
                 level.addFreshEntity(projectile);
             }
         }
-        OnActionsTrigger.queueServerWork(10, () -> player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, Yaw), OnActionsTrigger.getYVector(1.5, player.getXRot()) - player.getXRot() > -30 ? 0.25f : 0, OnActionsTrigger.getZVector(speed, Yaw))));
+        OnActionsTrigger.queueServerWork(10,()->player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, Yaw), OnActionsTrigger.getYVector(1.5,player.getXRot())-player.getXRot() > -30 ? 0.25f : 0, OnActionsTrigger.getZVector(speed, Yaw))));
     }
 
     @Override
@@ -74,40 +80,29 @@ public class JohannesSword extends SwordLikeItem {
         double speed = 2;
         double Yaw = player.getYRot();
         playAnimAndEffects(player.level(), player, "johannes_sword_knockback", SoundEvents.GOAT_LONG_JUMP, null, true);
-        if (player.level() instanceof ServerLevel level) {
+        if (player.level() instanceof ServerLevel level){
             for (int i = 0; i < 4; i++) {
-                HarmfulProjectileEntity projectile = new HarmfulProjectileEntity(WrathyArmamentEntities.HARMFUL_PROJECTILE_ENTITY.get(), level, 7 + getCurrentSparkles(stack), "dagger");
+                HarmfulProjectileEntity projectile = new HarmfulProjectileEntity(WrathyArmamentEntities.HARMFUL_PROJECTILE_ENTITY.get(),level,7 + getSparkles(stack),"dagger");
                 projectile.setOwner(player);
                 projectile.setProjectileType("dagger");
                 projectile.moveTo(
                         player.getX() + OnActionsTrigger.getXVector(speed + i, Yaw),
-                        player.getY() + 0.5f,
+                        player.getY()+0.5f,
                         player.getZ() + OnActionsTrigger.getZVector(speed + i, Yaw));
                 level.addFreshEntity(projectile);
             }
         }
-        OnActionsTrigger.queueServerWork(10, () -> player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, -Yaw), 0.325, -OnActionsTrigger.getZVector(speed, Yaw))));
+        OnActionsTrigger.queueServerWork(10,()->player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, -Yaw), 0.325, -OnActionsTrigger.getZVector(speed, Yaw))));
     }
-
     @Override
-    public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.SMOKE, 1.3f);
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return super.getDefaultAttributeModifiers(stack)
+                .withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID,12 + getSparkles(stack) / 2f, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID,-2.8, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
     }
-
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getAttributeModifiers(slot, stack));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 13 + stack.getOrCreateTag().getInt("Sparkles") / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.8, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getAttributeModifiers(slot, stack);
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+        super.appendHoverText(itemstack, context, list, flag);
         list.add(Component.translatable("item.wrathy_armament.game.johannes_sword").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
         list.add(CommonComponents.EMPTY);
         list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
@@ -121,21 +116,21 @@ public class JohannesSword extends SwordLikeItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
     @Override
     public void rightClickBlock(Player player, ItemStack stack) {
-        if (!player.getCooldowns().isOnCooldown(stack.getItem()) && player.level() instanceof ServerLevel level) {
+        if (!player.getCooldowns().isOnCooldown(stack.getItem()) && player.level() instanceof ServerLevel level ){
             double yaw = player.getYRot();
             double d0 = OnActionsTrigger.getXVector(3, yaw);
             double d1 = player.getXRot() * (-0.025);
             double d2 = OnActionsTrigger.getZVector(3, yaw);
-            for (int l = 0; l < 15 + getCurrentSparkles(stack); ++l) {
+            for (int l = 0; l < 15 + getSparkles(stack); ++l) {
                 createSpellEntity(level, player, d0, d1, d2, l);
             }
-            player.getCooldowns().addCooldown(stack.getItem(), 20);
+            player.getCooldowns().addCooldown(stack.getItem(),20);
         }
     }
 

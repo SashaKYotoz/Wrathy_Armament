@@ -11,7 +11,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 
 public class ShieldDashModel<T extends HarmfulProjectileEntity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("shield_dash_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("shield_dash_model"), "main");
 	private final ModelPart shield;
 
 	public ShieldDashModel(ModelPart root) {
@@ -37,7 +37,7 @@ public class ShieldDashModel<T extends HarmfulProjectileEntity> extends EntityMo
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		shield.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		shield.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }

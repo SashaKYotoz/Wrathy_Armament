@@ -1,13 +1,17 @@
 package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,15 +32,16 @@ import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.bosses.sashakyot
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.bosses.sashakyotoz.SashaKYotozRandomStrollGoal;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntFunction;
 
 public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("boss.wrathy_armament.sashakyotoz"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
-    private static final EntityDataAccessor<SashaKYotozPhase> DATA_SASHAKYOTOZ_PHASE = SynchedEntityData.defineId(SashaKYotoz.class, WrathyArmamentMiscRegistries.SASHAKYOTOZ_PHASE.get());
+    private static final EntityDataAccessor<SashaKYotozPhase> DATA_SASHAKYOTOZ_PHASE = SynchedEntityData.defineId(SashaKYotoz.class, WrathyArmamentMiscRegs.SASHAKYOTOZ_PHASE.get());
     public int timeOfAbility = 0;
 
     public final AnimationState idle = new AnimationState();
@@ -56,7 +61,6 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
         super(WrathyArmamentEntities.SASHAKYOTOZ.get(), level);
         this.xpReward = XP_REWARD_BOSS;
         this.moveControl = new FlyingMoveControl(this, 15, false);
-        this.setMaxUpStep(1.25f);
     }
 
     @Override
@@ -106,7 +110,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
                     this.attackCircleOfPhantoms.start(this.tickCount);
                     this.setDeltaMovement(new Vec3(0, -1, 0));
                     this.queueServerWork(30, () -> {
-                        this.spawnParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), this.level(), this.getX(), this.getY() + 1, this.getZ(), 2);
+                        this.spawnParticle(WrathyArmamentMiscRegs.PHANTOM_RAY.get(), this.level(), this.getX(), this.getY() + 1, this.getZ(), 2);
                         this.playSound(SoundEvents.PHANTOM_SWOOP, 1.5f, 1.6f);
                         this.hitNearbyMobs(Component.translatable("death.attack.wrathy_armament.phantom_shock_message"), 12, 7);
                     });
@@ -116,6 +120,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
         super.onSyncedDataUpdated(pKey);
     }
 
+    @Override
     public boolean doHurtTarget(Entity entity) {
         if (!(entity instanceof LivingEntity))
             return false;
@@ -130,7 +135,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
         float f = (float) warrior.getAttributeValue(Attributes.ATTACK_DAMAGE);
         boolean flag = target.hurt(warrior.damageSources().mobAttack(warrior), f);
         if (flag)
-            warrior.doEnchantDamageEffects(warrior, target);
+            warrior.doHurtTarget(target);
         return flag;
     }
 
@@ -184,7 +189,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
             if (!this.level().getBlockState(new BlockPos(pos.getX(), pos.getY(), pos.getZ())).canOcclude())
                 scaling = scaling + 1;
             BlockPos pos1 = this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos();
-            this.level().addParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1);
+            this.level().addParticle(WrathyArmamentMiscRegs.PHANTOM_RAY.get(), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1);
             final Vec3 center = new Vec3(pos1.getX(), pos1.getY(), pos1.getZ());
             List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(4), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
             for (Entity entityIterator : entityList) {
@@ -220,9 +225,9 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_SASHAKYOTOZ_PHASE, SashaKYotozPhase.IDLING);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_SASHAKYOTOZ_PHASE, SashaKYotozPhase.IDLING);
+        super.defineSynchedData(builder);
     }
 
     @Override
@@ -292,18 +297,26 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
     }
 
     public enum SashaKYotozPhase {
-        IDLING(100),
-        FLYING(80),
-        TAKING_OFF(20),
-        LANDING(20),
-        RANGED_ATTACKING(80),
-        MELEE_ATTACKING(50),
-        MELEE_CIRCLE_ATTACKING(60),
-        MELEE_SCYTHE_ATTACKING(50);
+        IDLING(100, 0),
+        FLYING(80, 1),
+        TAKING_OFF(20, 2),
+        LANDING(20, 3),
+        RANGED_ATTACKING(80, 4),
+        MELEE_ATTACKING(50, 5),
+        MELEE_CIRCLE_ATTACKING(60, 6),
+        MELEE_SCYTHE_ATTACKING(50, 7);
+        public static final IntFunction<SashaKYotozPhase> BY_ID = ByIdMap.continuous(SashaKYotoz.SashaKYotozPhase::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, SashaKYotozPhase> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, SashaKYotoz.SashaKYotozPhase::id);
         public final int getAbilityTime;
+        private final int id;
 
-        SashaKYotozPhase(int abilityTime) {
+        SashaKYotozPhase(int abilityTime, int id) {
             this.getAbilityTime = abilityTime;
+            this.id = id;
+        }
+
+        public int id() {
+            return this.id;
         }
     }
 }

@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class BlackrazorModel extends Model {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("blackrazor_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("blackrazor_model"), "main");
     private final ModelPart root;
     private final ModelPart blade;
     private final ModelPart handle;
@@ -90,8 +90,8 @@ public class BlackrazorModel extends Model {
     }
 
     @Override
-    public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
-        this.root.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+    public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, int color) {
+        this.root.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
     }
 
     public ModelPart blade() {

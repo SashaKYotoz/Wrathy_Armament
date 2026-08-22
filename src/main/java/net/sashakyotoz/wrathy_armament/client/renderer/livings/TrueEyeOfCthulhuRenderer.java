@@ -15,14 +15,14 @@ public class TrueEyeOfCthulhuRenderer extends FixedDeathAnimationMobRenderer<Tru
     }
 
     @Override
-    protected void setupRotations(TrueEyeOfCthulhu entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTicks);
+    protected void setupRotations(TrueEyeOfCthulhu entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks, float scale) {
+        super.setupRotations(entity, poseStack, ageInTicks, rotationYaw, partialTicks, scale);
         float pitch = entity.getViewXRot(partialTicks);
         poseStack.mulPose(Axis.XN.rotationDegrees(pitch));
     }
 
     @Override
     public ResourceLocation getTextureLocation(TrueEyeOfCthulhu pEntity) {
-        return pEntity.isInAngryMode() ? WrathyArmament.makeId("textures/entity/evil_true_eye_of_cthulhu.png") : WrathyArmament.makeId("textures/entity/true_eye_of_cthulhu.png");
+        return pEntity.isInAngryMode() ? WrathyArmament.MOD.makeID("textures/entity/evil_true_eye_of_cthulhu.png") : WrathyArmament.MOD.makeID("textures/entity/true_eye_of_cthulhu.png");
     }
 }

@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.MoonLordModel;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
@@ -41,7 +43,8 @@ public class MoonLordEyesLayer extends RenderLayer<MoonLord, MoonLordModel<MoonL
             this.getParentModel().copyPropertiesTo(this.lordModel);
             this.lordModel.setupAnim(moonLord, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
             VertexConsumer vertexconsumer = pBuffer.getBuffer(RenderType.entityTranslucentEmissive(getTexture()));
-            this.lordModel.renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F - redModifier[0], 1.0F - redModifier[0], alphaModifier);
+            int i = FastColor.ARGB32.color(Mth.floor(alphaModifier * 255.0F), 255, Mth.floor((1.0F - redModifier[0]) * 255f), Mth.floor((1.0F - redModifier[0]) * 255f));
+            this.lordModel.renderToBuffer(pPoseStack, vertexconsumer, pPackedLight, OverlayTexture.NO_OVERLAY, i);
             pPoseStack.popPose();
         }
     }

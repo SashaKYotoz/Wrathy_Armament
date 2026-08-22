@@ -18,7 +18,7 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlocks;
 import org.jetbrains.annotations.Nullable;
 @SuppressWarnings("removal")
 public class WorldshardWorkbenchRecipeCategory implements IRecipeCategory<WorldshardWorkbenchRecipe> {
-    public final static ResourceLocation UID = WrathyArmament.makeId("worldshard_workbench_crafting");
+    public final static ResourceLocation UID = WrathyArmament.MOD.makeID("worldshard_workbench_crafting");
     public static RecipeType<WorldshardWorkbenchRecipe> WORLDSHARD_WORKBENCH_RECIPE = new RecipeType<>(WorldshardWorkbenchRecipeCategory.UID, WorldshardWorkbenchRecipe.class);
 
     private final IDrawable icon;

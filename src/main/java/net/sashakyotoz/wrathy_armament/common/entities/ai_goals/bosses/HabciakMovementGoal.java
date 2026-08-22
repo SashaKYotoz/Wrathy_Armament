@@ -4,7 +4,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.Habciak;
 
 import java.util.EnumSet;
@@ -61,7 +61,7 @@ public class HabciakMovementGoal extends Goal {
             this.habciak.setDeltaMovement(this.habciak.getDeltaMovement().add(-Mth.sin(f) * 0.2F, 0.0D, Mth.cos(f) * 0.2F));
         }
         this.habciak.hasImpulse = true;
-        ForgeHooks.onLivingJump(this.habciak);
+        CommonHooks.onLivingJump(this.habciak);
     }
 
     @Override

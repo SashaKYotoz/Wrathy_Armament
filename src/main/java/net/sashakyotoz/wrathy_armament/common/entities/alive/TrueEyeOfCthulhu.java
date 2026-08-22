@@ -27,7 +27,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.MobCopyOwnerTarg
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.TrueEyeMeleeGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.OwnerableMob;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 
 import java.util.List;
 
@@ -115,9 +115,9 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(IS_IN_ANGRY_MODE, false);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(IS_IN_ANGRY_MODE, false);
+        super.defineSynchedData(builder);
     }
 
     public boolean isInAngryMode() {
@@ -166,7 +166,7 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
             Vec3 point = start.add(direction.scale(d));
             if (this.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(
-                        WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(),
+                        WrathyArmamentMiscRegs.BEAM_SPARKLES.get(),
                         point.x, point.y, point.z,
                         3, 0.1, 0.1, 0.1, 0.05
                 );

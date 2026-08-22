@@ -9,6 +9,8 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,7 +41,8 @@ public class GlowingPartsLayer<T extends Entity, M extends EntityModel<T>> exten
     ) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderType.entityTranslucentEmissive(texture));
         float alpha = this.alphaFunction.map(tAlphaFunction -> tAlphaFunction.apply(entity, tickDelta, animationProgress)).orElse(1.0F);
-        this.getParentModel().renderToBuffer(matrices, vertexConsumer, 15728640, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, alpha);
+        int i = FastColor.ARGB32.color(Mth.floor(alpha * 255.0F), 255, 255, 255);
+        this.getParentModel().renderToBuffer(matrices, vertexConsumer, 15728640, OverlayTexture.NO_OVERLAY, i);
     }
 
     @FunctionalInterface

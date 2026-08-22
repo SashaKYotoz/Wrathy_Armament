@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.entity.PartEntity;
+import net.neoforged.neoforge.entity.PartEntity;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 
@@ -30,8 +30,8 @@ public class MoonLordPart extends PartEntity<MoonLord> {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(HEALTH_POINTS, 150f);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(HEALTH_POINTS, 150f);
     }
 
     @Override
@@ -60,8 +60,7 @@ public class MoonLordPart extends PartEntity<MoonLord> {
         if (getHealthPoints() > 0){
             this.entityData.set(HEALTH_POINTS, getHealthPoints() - amount);
             this.parentMob.damageTakenByPart.put(this.name,3);
-            this.playSound(WrathyArmamentSounds.MOON_LORD_HURT,1.1f,0.9f);
-//            WrathyArmament.LOGGER.debug("Moon Lord's {} HPs: {}",this.name,getHealthPoints());
+            this.playSound(WrathyArmamentSounds.MOON_LORD_HURT.get(),1.1f,0.9f);
             return !this.isInvulnerableTo(damageSource);
         }
         else{

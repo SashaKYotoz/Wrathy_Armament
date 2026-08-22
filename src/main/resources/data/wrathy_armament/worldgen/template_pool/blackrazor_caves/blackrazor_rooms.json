@@ -7,6 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "wrathy_armament:blackrazor_caves/blackrazor_room",
+        "override_liquid_settings": "ignore_waterlogging",
         "processors": "minecraft:empty"
       }
     },
@@ -16,6 +17,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "wrathy_armament:blackrazor_caves/blackrazor_room1",
+        "override_liquid_settings": "ignore_waterlogging",
         "processors": "minecraft:empty"
       }
     },
@@ -25,6 +27,7 @@
         "element_type": "minecraft:single_pool_element",
         "projection": "rigid",
         "location": "wrathy_armament:blackrazor_caves/blackrazor_room2",
+        "override_liquid_settings": "ignore_waterlogging",
         "processors": "minecraft:empty"
       }
     }

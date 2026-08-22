@@ -19,7 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import javax.annotation.Nullable;
@@ -31,10 +31,10 @@ public class ZenithEntity extends AbstractArrow {
     public int timer;
     private boolean dealtDamage;
 
-    public ZenithEntity(Level level, LivingEntity livingEntity, int Index) {
-        super(WrathyArmamentEntities.ZENITH.get(), livingEntity, level);
+    public ZenithEntity(Level level, LivingEntity livingEntity, int index, ItemStack firedFrom) {
+        super(WrathyArmamentEntities.ZENITH.get(), livingEntity, level, ItemStack.EMPTY, firedFrom);
         this.entityData.set(RETURNING_SPEED, (byte) 4);
-        this.entityData.set(INDEX, Index);
+        this.entityData.set(INDEX, index);
         this.setNoGravity(true);
         timer = 120;
     }
@@ -61,7 +61,7 @@ public class ZenithEntity extends AbstractArrow {
         int i = this.entityData.get(RETURNING_SPEED);
         if (timer > 40) {
             float speed = 1f;
-            this.level().addParticle(WrathyArmamentMiscRegistries.ZENITH_WAY.get(), this.getX(), this.getY(), this.getZ(), OnActionsTrigger.getXVector(speed, this.getYRot()), OnActionsTrigger.getYVector(speed, this.getXRot()), OnActionsTrigger.getZVector(speed, this.getYRot()));
+            this.level().addParticle(WrathyArmamentMiscRegs.ZENITH_WAY.get(), this.getX(), this.getY(), this.getZ(), OnActionsTrigger.getXVector(speed, this.getYRot()), OnActionsTrigger.getYVector(speed, this.getXRot()), OnActionsTrigger.getZVector(speed, this.getYRot()));
         }
         if (entity != null && timer < 100) {
             if (!this.isAcceptableReturnOwner()) {
@@ -126,6 +126,11 @@ public class ZenithEntity extends AbstractArrow {
         return ItemStack.EMPTY;
     }
 
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return ItemStack.EMPTY;
+    }
+
     protected SoundEvent getDefaultHitGroundSoundEvent() {
         return SoundEvents.ANVIL_HIT;
     }
@@ -145,9 +150,9 @@ public class ZenithEntity extends AbstractArrow {
         return true;
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(RETURNING_SPEED, (byte) 0);
-        this.entityData.define(INDEX, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(RETURNING_SPEED, (byte) 0);
+        builder.define(INDEX, 0);
     }
 }

@@ -1,12 +1,16 @@
 package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,13 +30,15 @@ import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjecti
 import net.sashakyotoz.wrathy_armament.common.entities.technical.JohannesSpearEntity;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.IntFunction;
+
 public class JohannesKnight extends BossLikePathfinderMob {
     private static final EntityDataAccessor<Boolean> IS_IN_SECOND_PHASE = SynchedEntityData.defineId(JohannesKnight.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<KnightPose> DATA_KNIGHT_POSE = SynchedEntityData.defineId(JohannesKnight.class, WrathyArmamentMiscRegistries.KNIGHT_POSE.get());
+    private static final EntityDataAccessor<KnightPose> DATA_KNIGHT_POSE = SynchedEntityData.defineId(JohannesKnight.class, WrathyArmamentMiscRegs.KNIGHT_POSE.get());
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("boss.wrathy_armament.johannes_knight"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
 
@@ -53,16 +59,15 @@ public class JohannesKnight extends BossLikePathfinderMob {
 
     public JohannesKnight(EntityType<? extends JohannesKnight> type, Level level) {
         super(type, level);
-        this.setMaxUpStep(1.5f);
         this.xpReward = 50;
         this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, new ItemStack(WrathyArmamentItems.JOHANNES_SWORD.get()));
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(IS_IN_SECOND_PHASE, false);
-        this.entityData.define(DATA_KNIGHT_POSE, KnightPose.IDLING);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(IS_IN_SECOND_PHASE, false);
+        builder.define(DATA_KNIGHT_POSE, KnightPose.IDLING);
+        super.defineSynchedData(builder);
     }
 
     public void setIsInSecondPhase(boolean b) {
@@ -84,7 +89,7 @@ public class JohannesKnight extends BossLikePathfinderMob {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
         return this.isInSecondPhase() ? FOUNTAIN_DIMENSIONS : KNIGHT_DIMENSIONS;
     }
 
@@ -139,7 +144,7 @@ public class JohannesKnight extends BossLikePathfinderMob {
             case MELEE_ATTACK -> {
                 if (phase2) this.attackFountain.start(this.tickCount);
                 else this.attackKnight.start(this.tickCount);
-                this.playSound(WrathyArmamentSounds.LIGHT_SWING, 1f, 0.75f);
+                this.playSound(WrathyArmamentSounds.LIGHT_SWING.get(), 1f, 0.75f);
             }
             case PHASE1_JUMP_AXES -> this.jumpKnight.start(this.tickCount);
             case PHASE1_THROW_DAGGERS -> this.attackKnight.start(this.tickCount);
@@ -383,13 +388,24 @@ public class JohannesKnight extends BossLikePathfinderMob {
     }
 
     public enum KnightPose {
-        IDLING,
-        IDLE_TRANSITION,
-        DYING,
-        MELEE_ATTACK,
-        PHASE1_JUMP_AXES,
-        PHASE1_THROW_DAGGERS,
-        PHASE2_KNIVES_ATTACK,
-        PHASE2_DAGGERS_ATTACK
+        IDLING(0),
+        IDLE_TRANSITION(1),
+        DYING(2),
+        MELEE_ATTACK(3),
+        PHASE1_JUMP_AXES(4),
+        PHASE1_THROW_DAGGERS(5),
+        PHASE2_KNIVES_ATTACK(6),
+        PHASE2_DAGGERS_ATTACK(7);
+        public static final IntFunction<KnightPose> BY_ID = ByIdMap.continuous(JohannesKnight.KnightPose::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, KnightPose> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, JohannesKnight.KnightPose::id);
+        private final int id;
+
+        KnightPose(int id) {
+            this.id = id;
+        }
+
+        public int id() {
+            return this.id;
+        }
     }
 }

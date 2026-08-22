@@ -25,13 +25,13 @@ import java.util.List;
 
 public class MoonLordRenderer extends FixedDeathAnimationMobRenderer<MoonLord, MoonLordModel<MoonLord>> {
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0D) / 2.0D);
-    private final ResourceLocation TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/moon_lord.png");
-    private static final ResourceLocation HEART_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/heart.png");
-    private static final ResourceLocation HAND_EYE_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/hand_eyes/hand_eye_0.png");
-    private static final ResourceLocation HEAD_EYE_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/head_eye.png");
-    private static final ResourceLocation GLOWING_EYES_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/moon_lord_glowing.png");
-    private static final ResourceLocation BEAM_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/beam.png");
-    private static final ResourceLocation TONGUE_TEXTURE = WrathyArmament.makeId("textures/entity/bosses/moon_lord/tongue.png");
+    private final ResourceLocation TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/moon_lord.png");
+    private static final ResourceLocation HEART_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/heart.png");
+    private static final ResourceLocation HAND_EYE_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/hand_eyes/hand_eye_0.png");
+    private static final ResourceLocation HEAD_EYE_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/head_eye.png");
+    private static final ResourceLocation GLOWING_EYES_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/moon_lord_glowing.png");
+    private static final ResourceLocation BEAM_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/beam.png");
+    private static final ResourceLocation TONGUE_TEXTURE = WrathyArmament.MOD.makeID("textures/entity/bosses/moon_lord/tongue.png");
 
     public MoonLordRenderer(EntityRendererProvider.Context context) {
         super(context, new MoonLordModel<>(context.bakeLayer(MoonLordModel.LAYER_LOCATION)), 0.5f);
@@ -115,18 +115,18 @@ public class MoonLordRenderer extends FixedDeathAnimationMobRenderer<MoonLord, M
     }
 
     private static void vertex01(VertexConsumer pConsumer, Matrix4f pMatrix, int pAlpha) {
-        pConsumer.vertex(pMatrix, 0.0F, 0.0F, 0.0F).color(255, 255, 255, pAlpha).endVertex();
+        pConsumer.addVertex(pMatrix, 0.0F, 0.0F, 0.0F).setColor(255, 255, 255, pAlpha);
     }
 
     private static void vertex2(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253704_, float p_253701_) {
-        pConsumer.vertex(pMatrix, -HALF_SQRT_3 * p_253701_, p_253704_, -0.5F * p_253701_).color(255, 0, 255, 0).endVertex();
+        pConsumer.addVertex(pMatrix, -HALF_SQRT_3 * p_253701_, p_253704_, -0.5F * p_253701_).setColor(255, 0, 255, 0);
     }
 
     private static void vertex3(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253729_, float p_254030_) {
-        pConsumer.vertex(pMatrix, HALF_SQRT_3 * p_254030_, p_253729_, -0.5F * p_254030_).color(255, 0, 255, 0).endVertex();
+        pConsumer.addVertex(pMatrix, HALF_SQRT_3 * p_254030_, p_253729_, -0.5F * p_254030_).setColor(255, 0, 255, 0);
     }
 
     private static void vertex4(VertexConsumer pConsumer, Matrix4f pMatrix, float p_253649_, float p_253694_) {
-        pConsumer.vertex(pMatrix, 0.0F, p_253649_, p_253694_).color(255, 0, 255, 0).endVertex();
+        pConsumer.addVertex(pMatrix, 0.0F, p_253649_, p_253694_).setColor(255, 0, 255, 0);
     }
 }

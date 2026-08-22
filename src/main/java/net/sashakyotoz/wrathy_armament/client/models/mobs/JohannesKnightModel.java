@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.animations.JohannesKnight
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
 
 public class JohannesKnightModel extends JohannesModel {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("johannes_knight_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("johannes_knight_model"), "main");
     private final ModelPart Head;
     private final ModelPart Body;
     private final ModelPart RightArm;
@@ -150,13 +150,13 @@ public class JohannesKnightModel extends JohannesModel {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        Head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        Body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        RightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        LeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        RightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        LeftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        Head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        Body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        RightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        LeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        RightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        LeftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 
     @Override

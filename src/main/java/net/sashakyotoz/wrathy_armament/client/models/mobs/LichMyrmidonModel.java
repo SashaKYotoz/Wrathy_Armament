@@ -13,7 +13,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
 import net.sashakyotoz.wrathy_armament.common.entities.animations.LichMyrmidonAnimations;
 
 public class LichMyrmidonModel <T extends LichMyrmidon> extends HierarchicalModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("lich_myrmidon_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("lich_myrmidon_model"), "main");
     private final ModelPart Head;
     private final ModelPart Body;
     private final ModelPart RightArm;
@@ -91,11 +91,11 @@ public class LichMyrmidonModel <T extends LichMyrmidon> extends HierarchicalMode
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        Head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        Body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        RightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        LeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        Head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        Body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        RightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        LeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 
     @Override

@@ -4,26 +4,25 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import org.antlr.v4.runtime.misc.Triple;
 
 import java.util.HashMap;
 
-@Mod.EventBusSubscriber(modid = WrathyArmament.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = WrathyArmament.MOD_ID, value = Dist.CLIENT)
 public class OnClientActionsTrigger {
     public static HashMap<String, Triple<Integer, Integer, Integer>> playerCameraData = new HashMap<>();
     public static Vec3 vec3 = new Vec3(0, -256, 0);
 
     @SubscribeEvent
-    public static void onClientPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.side.isClient()) {
+    public static void onClientPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide()) {
             playerCameraData.replaceAll((uuid, triple) -> {
                 int shakingTime = triple.a > 0 ? triple.a - 1 : 0;
                 int rollingTime = triple.b > 0 ? triple.b - 15 : 0;
@@ -45,7 +44,7 @@ public class OnClientActionsTrigger {
             int rotatingTime = cameraData.c;
 
             if (player.distanceToSqr(vec3) < 24) {
-                float delta = minecraft.getFrameTime();
+                float delta = minecraft.getFrameTimeNs();
                 float ticksExistedDelta = player.tickCount + delta;
                 float intensity = 0.025f;
                 if (!minecraft.isPaused() && shakingTime > 0) {
@@ -65,7 +64,7 @@ public class OnClientActionsTrigger {
 
     @SubscribeEvent
     public static void onFogColorSetup(ViewportEvent.ComputeFogColor event) {
-        if (event.getCamera().getEntity() instanceof LivingEntity entity && entity.hasEffect(WrathyArmamentMiscRegistries.BRIGHTNESS.get())) {
+        if (event.getCamera().getEntity() instanceof LivingEntity entity && entity.hasEffect(WrathyArmamentMiscRegs.BRIGHTNESS)) {
             event.setRed(1);
             event.setGreen(1);
             event.setBlue(1);

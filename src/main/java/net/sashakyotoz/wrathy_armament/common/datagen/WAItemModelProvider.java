@@ -4,10 +4,11 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ItemModelProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
@@ -24,16 +25,16 @@ public class WAItemModelProvider extends ItemModelProvider {
         simpleMaterialItem(WrathyArmamentItems.SHARD_OF_NETHERNESS);
         simpleMaterialItem(WrathyArmamentItems.LUNAR_VOODOO_DOLL);
     }
-    private ItemModelBuilder simpleMaterialItem(RegistryObject<Item> item) {
+    private ItemModelBuilder simpleMaterialItem(DeferredItem<Item> item) {
         return withExistingParent(item.getId().getPath(),
-                new ResourceLocation("item/generated")).texture("layer0",
-                new ResourceLocation(WrathyArmament.MOD_ID,"item/materials/" + item.getId().getPath()));
+                ResourceLocation.withDefaultNamespace("item/generated")).texture("layer0",
+                WrathyArmament.MOD.makeID("item/materials/" + item.getId().getPath()));
     }
-    private ItemModelBuilder simpleEggItem(RegistryObject<Item> item){
+    private ItemModelBuilder simpleEggItem(DeferredItem<Item> item){
         return withExistingParent(item.getId().getPath(),
-                new ResourceLocation("item/template_spawn_egg"));
+                ResourceLocation.withDefaultNamespace("item/template_spawn_egg"));
     }
-    public void blockModel(RegistryObject<? extends Block> block) {
+    public void blockModel(DeferredBlock<Block> block) {
         withExistingParent(getName(block.get()), modLoc("block/" + getName(block.get())));
     }
 

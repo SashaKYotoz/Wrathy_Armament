@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.VanishableEntity;
 
 public class ParticleLikeEntityModel<T extends VanishableEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("particle_like_entity_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("particle_like_entity_model"), "main");
     private final ModelPart circle;
 
     public ParticleLikeEntityModel(ModelPart root) {
@@ -33,7 +33,7 @@ public class ParticleLikeEntityModel<T extends VanishableEntity> extends EntityM
 
     }
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        circle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        circle.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 }

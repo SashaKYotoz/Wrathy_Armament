@@ -3,8 +3,6 @@ package net.sashakyotoz.wrathy_armament.client.particles;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class PhantomRayParticle extends TextureSheetParticle  {
     private final SpriteSet sprites;
@@ -43,7 +41,7 @@ public class PhantomRayParticle extends TextureSheetParticle  {
         return new Provider(spriteSet);
     }
 
-    @OnlyIn(Dist.CLIENT)
+
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 

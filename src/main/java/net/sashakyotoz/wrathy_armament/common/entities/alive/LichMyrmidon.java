@@ -14,14 +14,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.MobCopyOwnerTargetGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.LichKing;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.OwnerableMob;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import java.util.EnumSet;
@@ -38,15 +37,15 @@ public class LichMyrmidon extends OwnerableMob {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(TIME_TO_VANISH, 300);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(TIME_TO_VANISH, 300);
+        super.defineSynchedData(builder);
     }
 
     @Override
-    public void onAddedToWorld() {
+    public void onAddedToLevel() {
         this.spawn.start(this.tickCount);
-        super.onAddedToWorld();
+        super.onAddedToLevel();
     }
 
     private int timeToVanish() {
@@ -129,20 +128,15 @@ public class LichMyrmidon extends OwnerableMob {
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        float f = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
         float f1 = (float) this.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-        if (entity instanceof LivingEntity livingEntity) {
-            f += EnchantmentHelper.getDamageBonus(this.getMainHandItem(), livingEntity.getMobType());
-            f1 += (float) EnchantmentHelper.getKnockbackBonus(this);
+        if (entity instanceof LivingEntity livingEntity)
             livingEntity.setTicksFrozen(200);
-        }
-        boolean flag = entity.hurt(this.damageSources().mobAttack(this), f);
+        boolean flag = entity.hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
         if (flag) {
             if (f1 > 0.0F && entity instanceof LivingEntity livingEntity) {
                 livingEntity.knockback(f1 * 0.5F, Mth.sin(this.getYRot() * ((float) Math.PI / 180F)), -Mth.cos(this.getYRot() * ((float) Math.PI / 180F)));
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.6D, 1.0D, 0.6D));
             }
-            this.doEnchantDamageEffects(this, entity);
             this.setLastHurtMob(entity);
         }
         return flag;
@@ -159,7 +153,7 @@ public class LichMyrmidon extends OwnerableMob {
         } else if (this.timeToVanish() <= 0 || this.isOnFire()) {
             this.despawn.start(this.tickCount);
             if (this.level() instanceof ServerLevel level)
-                level.sendParticles(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), this.getZ(), this.getY(), this.getZ(), 18, 1, -1, 1, 0.5f);
+                level.sendParticles(WrathyArmamentMiscRegs.FROST_SOUL_RAY.get(), this.getZ(), this.getY(), this.getZ(), 18, 1, -1, 1, 0.5f);
             OnActionsTrigger.queueServerWork(10, this::discard);
         }
         if (this.getPose() == Pose.ROARING)
@@ -172,7 +166,7 @@ public class LichMyrmidon extends OwnerableMob {
         if (!this.despawn.isStarted())
             this.despawn.start(this.tickCount);
         if (deathTime == 19)
-            OnActionsTrigger.addParticles(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), this.level(), this.getX(), this.getY(), this.getZ(), 2);
+            OnActionsTrigger.addParticles(WrathyArmamentMiscRegs.FROST_SOUL_RAY.get(), this.level(), this.getX(), this.getY(), this.getZ(), 2);
         super.tickDeath();
     }
 
@@ -204,11 +198,6 @@ public class LichMyrmidon extends OwnerableMob {
     @Override
     protected boolean shouldDespawnInPeaceful() {
         return this.getOwner() != null && this.getOwner() instanceof Player;
-    }
-
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEAD;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

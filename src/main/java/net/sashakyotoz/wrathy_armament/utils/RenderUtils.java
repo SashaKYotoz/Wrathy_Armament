@@ -13,8 +13,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 public class RenderUtils {
 
@@ -78,25 +76,23 @@ public class RenderUtils {
 
         VertexConsumer consumer = pBuffer.getBuffer(type);
         PoseStack.Pose lastPose = pPoseStack.last();
-        Matrix4f poseMatrix = lastPose.pose();
-        Matrix3f normalMatrix = lastPose.normal();
 
-        vertex(consumer, poseMatrix, normalMatrix, cos5, length, sin5, 25, greenColor, 255, 0.4999F, vLength);
-        vertex(consumer, poseMatrix, normalMatrix, cos5, 0.0F, sin5, 25, greenColor, 255, 0.4999F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, cos6, 0.0F, sin6, 25, greenColor, 255, 0.0F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, cos6, length, sin6, 25, greenColor, 255, 0.0F, vLength);
+        vertex(consumer, lastPose, cos5, length, sin5, 25, greenColor, 255, 0.4999F, vLength);
+        vertex(consumer, lastPose, cos5, 0.0F, sin5, 25, greenColor, 255, 0.4999F, vOffset);
+        vertex(consumer, lastPose, cos6, 0.0F, sin6, 25, greenColor, 255, 0.0F, vOffset);
+        vertex(consumer, lastPose, cos6, length, sin6, 25, greenColor, 255, 0.0F, vLength);
 
-        vertex(consumer, poseMatrix, normalMatrix, cos7, length, sin7, 25, greenColor, 255, 0.4999F, vLength);
-        vertex(consumer, poseMatrix, normalMatrix, cos7, 0.0F, sin7, 25, greenColor, 255, 0.4999F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, cos8, 0.0F, sin8, 25, greenColor, 255, 0.0F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, cos8, length, sin8, 25, greenColor, 255, 0.0F, vLength);
+        vertex(consumer, lastPose, cos7, length, sin7, 25, greenColor, 255, 0.4999F, vLength);
+        vertex(consumer, lastPose, cos7, 0.0F, sin7, 25, greenColor, 255, 0.4999F, vOffset);
+        vertex(consumer, lastPose, cos8, 0.0F, sin8, 25, greenColor, 255, 0.0F, vOffset);
+        vertex(consumer, lastPose, cos8, length, sin8, 25, greenColor, 255, 0.0F, vLength);
 
         float uvTickOffset = (entity.tickCount % 2 == 0) ? 0.5F : 0.0F;
 
-        vertex(consumer, poseMatrix, normalMatrix, cos1, length, sin1, 25, greenColor, 255, 0.5F, uvTickOffset + 0.5F);
-        vertex(consumer, poseMatrix, normalMatrix, cos2, length, sin2, 25, greenColor, 255, 1.0F, uvTickOffset + 0.5F);
-        vertex(consumer, poseMatrix, normalMatrix, cos4, length, sin4, 25, greenColor, 255, 1.0F, uvTickOffset);
-        vertex(consumer, poseMatrix, normalMatrix, cos3, length, sin3, 25, greenColor, 255, 0.5F, uvTickOffset);
+        vertex(consumer, lastPose, cos1, length, sin1, 25, greenColor, 255, 0.5F, uvTickOffset + 0.5F);
+        vertex(consumer, lastPose, cos2, length, sin2, 25, greenColor, 255, 1.0F, uvTickOffset + 0.5F);
+        vertex(consumer, lastPose, cos4, length, sin4, 25, greenColor, 255, 1.0F, uvTickOffset);
+        vertex(consumer, lastPose, cos3, length, sin3, 25, greenColor, 255, 0.5F, uvTickOffset);
 
         pPoseStack.popPose();
     }
@@ -119,14 +115,13 @@ public class RenderUtils {
         return new Vec3(pos.getX() + 0.5D, pos.getY() + yOffset, pos.getZ() + 0.5D);
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, float x, float y, float z, int r, int g, int b, float u, float v) {
-        consumer.vertex(pose, x, y, z)
-                .color(r, g, b, 200)
-                .uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY)
-                .uv2(15728880)
-                .normal(normal, 0.0F, 1.0F, 0.0F)
-                .endVertex();
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, int r, int g, int b, float u, float v) {
+        consumer.addVertex(pose, x, y, z)
+                .setColor(r, g, b, 200)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(15728880)
+                .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     public static void renderTongue(Mob entity, Player target, float pPartialTicks, PoseStack pPoseStack, MultiBufferSource pBuffer, RenderType type) {
@@ -156,20 +151,18 @@ public class RenderUtils {
 
         VertexConsumer consumer = pBuffer.getBuffer(type);
         PoseStack.Pose lastPose = pPoseStack.last();
-        Matrix4f poseMatrix = lastPose.pose();
-        Matrix3f normalMatrix = lastPose.normal();
 
         float w = 0.1F;
 
-        vertex(consumer, poseMatrix, normalMatrix, -w, length, -w, 255, 255, 255, 0.499F, vLength);
-        vertex(consumer, poseMatrix, normalMatrix, -w, 0.0F, -w, 255, 255, 255, 0.499F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, w, 0.0F, w, 255, 255, 255, 0.0F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, w, length, w, 255, 255, 255, 0.0F, vLength);
+        vertex(consumer, lastPose, -w, length, -w, 255, 255, 255, 0.499F, vLength);
+        vertex(consumer, lastPose, -w, 0.0F, -w, 255, 255, 255, 0.499F, vOffset);
+        vertex(consumer, lastPose, w, 0.0F, w, 255, 255, 255, 0.0F, vOffset);
+        vertex(consumer, lastPose, w, length, w, 255, 255, 255, 0.0F, vLength);
 
-        vertex(consumer, poseMatrix, normalMatrix, -w, length, w, 255, 255, 255, 0.499F, vLength);
-        vertex(consumer, poseMatrix, normalMatrix, -w, 0.0F, w, 255, 255, 255, 0.499F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, w, 0.0F, -w, 255, 255, 255, 0.0F, vOffset);
-        vertex(consumer, poseMatrix, normalMatrix, w, length, -w, 255, 255, 255, 0.0F, vLength);
+        vertex(consumer, lastPose, -w, length, w, 255, 255, 255, 0.499F, vLength);
+        vertex(consumer, lastPose, -w, 0.0F, w, 255, 255, 255, 0.499F, vOffset);
+        vertex(consumer, lastPose, w, 0.0F, -w, 255, 255, 255, 0.0F, vOffset);
+        vertex(consumer, lastPose, w, length, -w, 255, 255, 255, 0.0F, vLength);
 
         pPoseStack.popPose();
     }

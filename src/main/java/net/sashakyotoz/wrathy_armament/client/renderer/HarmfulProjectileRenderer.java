@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.sashakyotoz.anitexlib.api.common.AniTexLibRegs;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
@@ -16,9 +17,9 @@ import net.sashakyotoz.wrathy_armament.client.models.technical.*;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 
 public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileEntity> {
-    private final ResourceLocation AXE = WrathyArmament.makeId("textures/entity/projectile_like/axe_projectile.png");
-    private final ResourceLocation DAGGER = WrathyArmament.makeId("textures/entity/projectile_like/dagger_projectile.png");
-    private final ResourceLocation SWORD = WrathyArmament.makeId("textures/entity/projectile_like/huge_sword.png");
+    private final ResourceLocation AXE = WrathyArmament.MOD.makeID("textures/entity/projectile_like/axe_projectile.png");
+    private final ResourceLocation DAGGER = WrathyArmament.MOD.makeID("textures/entity/projectile_like/dagger_projectile.png");
+    private final ResourceLocation SWORD = WrathyArmament.MOD.makeID("textures/entity/projectile_like/huge_sword.png");
     private EntityModel<HarmfulProjectileEntity> model;
     private final DaggerProjectileModel<HarmfulProjectileEntity> daggerModel;
     private final HugeSwordModel<HarmfulProjectileEntity> swordModel;
@@ -63,8 +64,9 @@ public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileE
             poseStack.translate(0, -0.5, 0);
         this.model.setupAnim(entity, 0, 0.0F, this.getBob(entity, partialTicks), entity.getYRot(), entity.getXRot());
         VertexConsumer vertexconsumer = bufferSource.getBuffer(this.model.renderType(getTextureLocation(entity)));
+        int i = FastColor.ARGB32.color(Mth.floor((1.0F - entity.timeToVanish / 20f) * 255.0F), 255, 255, 255);
         if (entity.timeToVanish > 10)
-            this.model.renderToBuffer(poseStack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F - entity.timeToVanish / 20f);
+            this.model.renderToBuffer(poseStack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, i);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLightIn);
     }
@@ -79,7 +81,7 @@ public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileE
             case "axe", "knight_axe" -> AXE;
             case "huge_sword" -> SWORD;
             case "shield_dash" ->
-                    AniTexLibRegs.TEXTURE_ANIMATOR.get(WrathyArmament.makeId("textures/entity/particle_like/shield_dash/shield_dash0.png"));
+                    AniTexLibRegs.TEXTURE_ANIMATOR.get(WrathyArmament.MOD.makeID("textures/entity/particle_like/shield_dash/shield_dash0.png"));
             case "vertical_circle" -> ParticleLikeEntityRenderer.LIGHT_CIRCLE;
             default -> DAGGER;
         };

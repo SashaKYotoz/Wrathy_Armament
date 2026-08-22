@@ -5,6 +5,7 @@ import dev.kosmx.playerAnim.api.firstPerson.FirstPersonMode;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
@@ -22,7 +23,7 @@ public class PlayerAnimationCompat {
 
     public static void init() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                WrathyArmament.makeId("animation"),
+                WrathyArmament.MOD.makeID("animation"),
                 40,
                 PlayerAnimationCompat::registerPlayerAnimation
         );
@@ -35,12 +36,12 @@ public class PlayerAnimationCompat {
     @SuppressWarnings("unchecked")
     public static void playAnimation(Player player, String path, boolean showParticleTrail) {
         if (player instanceof AbstractClientPlayer clientPlayer) {
-            var animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(clientPlayer).get(WrathyArmament.makeId("animation"));
+            var animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData(clientPlayer).get(WrathyArmament.MOD.makeID("animation"));
             if (animation != null) {
                 if (showParticleTrail) {
                     animationPlayersMap.put(player.getUUID(), animation);
                 }
-                animation.setAnimation(new KeyframeAnimationPlayer(PlayerAnimationRegistry.getAnimation(WrathyArmament.makeId(path)))
+                animation.setAnimation(new KeyframeAnimationPlayer((KeyframeAnimation) PlayerAnimationRegistry.getAnimation(WrathyArmament.MOD.makeID(path)))
                         .setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL)
                         .setFirstPersonConfiguration(new FirstPersonConfiguration(true, true, true, true)));
             }

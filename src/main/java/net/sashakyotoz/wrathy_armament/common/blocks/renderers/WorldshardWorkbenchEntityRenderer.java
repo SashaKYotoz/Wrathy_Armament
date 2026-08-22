@@ -19,10 +19,10 @@ import net.sashakyotoz.wrathy_armament.mixin.accessor.ItemRendererAccessor;
 import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
 
 public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<WorldshardWorkbenchBlockEntity> {
-    public static ResourceLocation CHAOS_FORGE = new ResourceLocation(WrathyArmament.MOD_ID, "textures/block/chaos_forge.png");
-    public static ResourceLocation TECHNOLOGISTIC_FORGE = new ResourceLocation(WrathyArmament.MOD_ID, "textures/block/technologistic_forge.png");
-    public static ResourceLocation ELEMENTAL_ANVIL = new ResourceLocation(WrathyArmament.MOD_ID, "textures/block/elemental_anvil.png");
-    public static ResourceLocation MYTHRIL_ANVIL = new ResourceLocation(WrathyArmament.MOD_ID, "textures/block/mythril_anvil.png");
+    public static ResourceLocation CHAOS_FORGE = WrathyArmament.MOD.makeID( "textures/block/chaos_forge.png");
+    public static ResourceLocation TECHNOLOGISTIC_FORGE = WrathyArmament.MOD.makeID( "textures/block/technologistic_forge.png");
+    public static ResourceLocation ELEMENTAL_ANVIL = WrathyArmament.MOD.makeID( "textures/block/elemental_anvil.png");
+    public static ResourceLocation MYTHRIL_ANVIL = WrathyArmament.MOD.makeID( "textures/block/mythril_anvil.png");
     private final ForgeModel forgeModel;
     private final ItemRenderer itemRenderer;
 
@@ -48,7 +48,7 @@ public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<Wo
             poseStack.translate(0.5f, 1.6f, 0.5f);
             poseStack.mulPose(Axis.YP.rotation((gameTime % 360) * 0.05f));
             poseStack.scale(0.5f, -0.5f, 0.5f);
-            this.forgeModel.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucent(location)), packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 0.5f);
+            this.forgeModel.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityTranslucent(location)), packedLight, packedOverlay, 1);
             poseStack.popPose();
         } else if (!entity.stackToRender().isEmpty() || (entity.progress > 0 && stack.getItem() instanceof SwordLikeItem)) {
             poseStack.pushPose();
@@ -62,7 +62,7 @@ public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<Wo
                 poseStack.scale(1.0015f, 1.0015f, 1.0015f);
                 this.itemRenderer.renderModelLists(((ItemRendererAccessor) this.itemRenderer).getShaper().getItemModel(stack), stack, packedLight, OverlayTexture.NO_OVERLAY, poseStack,
                         buffer.getBuffer(RenderType.energySwirl(
-                                WrathyArmament.makeId("textures/item/materials/sparkle_blinking.png"),
+                                WrathyArmament.MOD.makeID("textures/item/materials/sparkle_blinking.png"),
                                 RenderUtils.getOscillatingValue(entity.progress, 10), 0)));
             }
             poseStack.popPose();

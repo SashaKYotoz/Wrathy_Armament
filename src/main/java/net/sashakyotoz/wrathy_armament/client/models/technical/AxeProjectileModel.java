@@ -11,7 +11,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 
 public class AxeProjectileModel <T extends HarmfulProjectileEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("axe_projectile_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("axe_projectile_model"), "main");
     private final ModelPart blade;
     private final ModelPart blade1;
     private final ModelPart stick;
@@ -86,9 +86,9 @@ public class AxeProjectileModel <T extends HarmfulProjectileEntity> extends Enti
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        blade1.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        stick.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        blade1.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        stick.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 }

@@ -1,11 +1,15 @@
 package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,12 +24,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.bosses.HabciakMovementGoal;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
+
+import java.util.function.IntFunction;
 
 public class Habciak extends BossLikePathfinderMob {
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("boss.wrathy_armament.habciak"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_6);
-    private static final EntityDataAccessor<HabciakPose> DATA_HABCIAK_POSE = SynchedEntityData.defineId(Habciak.class, WrathyArmamentMiscRegistries.HABCIAK_POSE.get());
+    private static final EntityDataAccessor<HabciakPose> DATA_HABCIAK_POSE = SynchedEntityData.defineId(Habciak.class, WrathyArmamentMiscRegs.HABCIAK_POSE.get());
     public final AnimationState death = new AnimationState();
     public final AnimationState jump = new AnimationState();
     public final AnimationState floorAttack = new AnimationState();
@@ -56,9 +62,9 @@ public class Habciak extends BossLikePathfinderMob {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_HABCIAK_POSE, HabciakPose.IDLING);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_HABCIAK_POSE, HabciakPose.IDLING);
+        super.defineSynchedData(builder);
     }
 
     private void setHabciakPose(HabciakPose knightPose) {
@@ -137,7 +143,7 @@ public class Habciak extends BossLikePathfinderMob {
                     this.floorAttack.start(this.tickCount);
                     queueServerWork(50, () -> {
                         if (this.getTarget() != null && this.getTarget().distanceToSqr(this) < 9)
-                            doEnchantDamageEffects(this, this.getTarget());
+                            doHurtTarget(this.getTarget());
                     });
                     queueServerWork(60, this::changePose);
                 }
@@ -254,13 +260,24 @@ public class Habciak extends BossLikePathfinderMob {
     }
 
     public enum HabciakPose {
-        DYING,
-        ATTACKING,
-        MIRROR_CASTING,
-        BACKFLIPPING,
-        BYPASSING,
-        JUMPING,
-        SPLASH,
-        IDLING
+        IDLING(0),
+        ATTACKING(1),
+        MIRROR_CASTING(2),
+        BACKFLIPPING(3),
+        BYPASSING(4),
+        JUMPING(5),
+        SPLASH(6),
+        DYING(7);
+        public static final IntFunction<HabciakPose> BY_ID = ByIdMap.continuous(HabciakPose::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, HabciakPose> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, HabciakPose::id);
+        private final int id;
+
+        HabciakPose(int id) {
+            this.id = id;
+        }
+
+        public int id() {
+            return this.id;
+        }
     }
 }

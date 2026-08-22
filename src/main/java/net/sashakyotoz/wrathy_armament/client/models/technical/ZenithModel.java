@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 
 public class ZenithModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("zenith_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("zenith_model"), "main");
 	private final ModelPart blade;
 	private final ModelPart handle;
 
@@ -104,8 +104,8 @@ public class ZenithModel<T extends Entity> extends EntityModel<T> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }

@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
 
 import java.util.ArrayList;
@@ -66,10 +67,10 @@ public class WeaponsOnBackLayer<T extends LivingEntity, M extends EntityModel<T>
                 || player.getItemInHand(InteractionHand.OFF_HAND).equals(stack))).toList();
         ArrayList<ItemStack> weaponsArray = new ArrayList<>(weapons);
         if (weaponsArray.size() > 5) {
-            weaponsArray.sort(Comparator.comparingInt(stack -> stack.getOrCreateTag().getInt("Sparkles")));
+            weaponsArray.sort(Comparator.comparingInt(stack -> stack.get(WrathyArmamentMiscRegs.WRATHY_SWORD_DATA.get()).sparkles()));
             weaponsArray = new ArrayList<>(weaponsArray.subList(weaponsArray.size() - 5, weaponsArray.size()));
         }
-        return Config.allWeaponsOnPlayerBack.get() ? weaponsArray : (weaponsArray.isEmpty() ? List.of(ItemStack.EMPTY) : List.of(weapons.get(0)));
+        return Config.allWeaponsOnPlayerBack.get() ? weaponsArray : (weaponsArray.isEmpty() ? List.of(ItemStack.EMPTY) : List.of(weapons.getFirst()));
     }
 
     private boolean wrathy_armament$checkWeapon(Player player) {

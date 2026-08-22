@@ -25,7 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.ResetAngerTargetGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.core.PersistentAngerMob;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -78,10 +78,10 @@ public abstract class BossLikePathfinderMob extends PathfinderMob implements Ene
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(ATTACKING, false);
-        this.entityData.define(DATA_REMAINING_ANGER_TIME, 0);
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(ATTACKING, false);
+        builder.define(DATA_REMAINING_ANGER_TIME, 0);
+        super.defineSynchedData(builder);
     }
 
     @Override
@@ -120,7 +120,7 @@ public abstract class BossLikePathfinderMob extends PathfinderMob implements Ene
     }
 
     public void spawnFrostParticle(Level level, double x, double y, double z, float modifier) {
-        spawnParticle(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), level, x, y, z, modifier);
+        spawnParticle(WrathyArmamentMiscRegs.FROST_SOUL_RAY.get(), level, x, y, z, modifier);
     }
 
     @Override

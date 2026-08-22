@@ -13,7 +13,7 @@ import net.sashakyotoz.wrathy_armament.client.models.technical.JohannesSpearsMod
 import net.sashakyotoz.wrathy_armament.common.entities.technical.JohannesSpearEntity;
 
 public class JohannesSpearRenderer extends EntityRenderer<JohannesSpearEntity> {
-    private static final ResourceLocation TEXTURE_LOCATION = WrathyArmament.makeId("textures/entity/projectile_like/johannes_spear.png");
+    private static final ResourceLocation TEXTURE_LOCATION = WrathyArmament.MOD.makeID("textures/entity/projectile_like/johannes_spear.png");
     private final JohannesSpearsModel<JohannesSpearEntity> model;
 
     public JohannesSpearRenderer(EntityRendererProvider.Context context) {
@@ -34,7 +34,7 @@ public class JohannesSpearRenderer extends EntityRenderer<JohannesSpearEntity> {
             poseStack.scale(0.5f,0.5f,0.5f);
             this.model.setupAnim(entity, f, 0.0F, 0.0F, entity.getYRot(), entity.getXRot());
             VertexConsumer vertexconsumer = multiBufferSource.getBuffer(this.model.renderType(TEXTURE_LOCATION));
-            this.model.renderToBuffer(poseStack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, -1);
             poseStack.popPose();
             super.render(entity, entityYaw, partialTicks, poseStack, multiBufferSource, packedLightIn);
         }

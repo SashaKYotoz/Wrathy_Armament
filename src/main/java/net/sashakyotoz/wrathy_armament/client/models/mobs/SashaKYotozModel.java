@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.animations.SashaKYotozAni
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.SashaKYotoz;
 
 public class SashaKYotozModel<T extends SashaKYotoz> extends HierarchicalModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("sashakyotoz_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("sashakyotoz_model"), "main");
     private final ModelPart generic;
     private final ModelPart head;
     private final ModelPart root;
@@ -219,7 +219,7 @@ public class SashaKYotozModel<T extends SashaKYotoz> extends HierarchicalModel<T
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        generic.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        generic.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 }

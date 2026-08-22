@@ -1,79 +1,59 @@
 package net.sashakyotoz.wrathy_armament.common.datagen.builders;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
-import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.recipes.CraftingRecipeBuilder;
-import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.ItemLike;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.recipes.WorldshardWorkbenchRecipe;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.function.Consumer;
 
-public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements RecipeBuilder {
+public class WorkbenchRecipeBuilder implements RecipeBuilder {
     private final Item result;
     private final int count;
-    private final List<String> rows = Lists.newArrayList();
-    private final Map<Character, Ingredient> key = Maps.newLinkedHashMap();
-    private final Advancement.Builder advancement = Advancement.Builder.recipeAdvancement();
-    private boolean showNotification = true;
+    private final List<String> rows = new ArrayList<>();
+    private final Map<Character, Ingredient> key = new LinkedHashMap<>();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+
+    private final RecipeCategory category = RecipeCategory.COMBAT;
 
     public WorkbenchRecipeBuilder(ItemLike pResult, int pCount) {
         this.result = pResult.asItem();
         this.count = pCount;
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
     public static WorkbenchRecipeBuilder shaped(ItemLike pResult) {
         return shaped(pResult, 1);
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
     public static WorkbenchRecipeBuilder shaped(ItemLike pResult, int pCount) {
         return new WorkbenchRecipeBuilder(pResult, pCount);
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
     public WorkbenchRecipeBuilder define(Character pSymbol, TagKey<Item> pTag) {
         return this.define(pSymbol, Ingredient.of(pTag));
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
     public WorkbenchRecipeBuilder define(Character pSymbol, ItemLike pItem) {
         return this.define(pSymbol, Ingredient.of(pItem));
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
     public WorkbenchRecipeBuilder define(Character pSymbol, Ingredient pIngredient) {
         if (this.key.containsKey(pSymbol)) {
             throw new IllegalArgumentException("Symbol '" + pSymbol + "' is already defined!");
@@ -85,11 +65,8 @@ public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements Rec
         }
     }
 
-    /**
-     * Adds a new entry to the patterns for this recipe.
-     */
     public WorkbenchRecipeBuilder pattern(String pPattern) {
-        if (!this.rows.isEmpty() && pPattern.length() != this.rows.get(0).length()) {
+        if (!this.rows.isEmpty() && pPattern.length() != this.rows.getFirst().length()) {
             throw new IllegalArgumentException("Pattern must be the same width on every line!");
         } else {
             this.rows.add(pPattern);
@@ -97,131 +74,73 @@ public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements Rec
         }
     }
 
-    public WorkbenchRecipeBuilder unlockedBy(String pCriterionName, CriterionTriggerInstance pCriterionTrigger) {
-        this.advancement.addCriterion(pCriterionName, pCriterionTrigger);
+    @Override
+    public WorkbenchRecipeBuilder unlockedBy(String pCriterionName, Criterion<?> pCriterionTrigger) {
+        this.criteria.put(pCriterionName, pCriterionTrigger);
         return this;
     }
 
-    public WorkbenchRecipeBuilder group(@javax.annotation.Nullable String pGroupName) {
+    @Override
+    public WorkbenchRecipeBuilder group(@Nullable String pGroupName) {
         return this;
     }
 
-    public WorkbenchRecipeBuilder showNotification(boolean pShowNotification) {
-        this.showNotification = pShowNotification;
-        return this;
-    }
-
+    @Override
     public Item getResult() {
         return this.result;
     }
 
-    public void save(Consumer<FinishedRecipe> pFinishedRecipeConsumer, ResourceLocation pRecipeId) {
+    @Override
+    public void save(RecipeOutput pRecipeOutput, ResourceLocation pRecipeId) {
         this.ensureValid(pRecipeId);
-        this.advancement.parent(ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(pRecipeId)).rewards(AdvancementRewards.Builder.recipe(pRecipeId)).requirements(RequirementsStrategy.OR);
-        pFinishedRecipeConsumer.accept(new WorkbenchRecipeBuilder.Result(pRecipeId, this.result, this.count, determineBookCategory(RecipeCategory.COMBAT), this.rows, this.key, this.advancement, pRecipeId.withPrefix("recipes/" + RecipeCategory.COMBAT.getFolderName() + "/"), this.showNotification));
+
+        Advancement.Builder advancementBuilder = pRecipeOutput.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(pRecipeId))
+                .rewards(AdvancementRewards.Builder.recipe(pRecipeId))
+                .requirements(AdvancementRequirements.Strategy.OR);
+
+        this.criteria.forEach(advancementBuilder::addCriterion);
+
+        ShapedRecipePattern pattern = ShapedRecipePattern.of(this.key, this.rows);
+
+        WorldshardWorkbenchRecipe recipe = new WorldshardWorkbenchRecipe(
+                CraftingBookCategory.MISC,
+                pattern,
+                new ItemStack(this.result, this.count),
+                true
+        );
+
+        pRecipeOutput.accept(
+                pRecipeId,
+                recipe,
+                advancementBuilder.build(pRecipeId.withPrefix("recipes/" + this.category.getFolderName() + "/"))
+        );
     }
 
-    /**
-     * Makes sure that this recipe is valid and obtainable.
-     */
     private void ensureValid(ResourceLocation pId) {
         if (this.rows.isEmpty()) {
             throw new IllegalStateException("No pattern is defined for shaped recipe " + pId + "!");
         } else {
-            Set<Character> set = Sets.newHashSet(this.key.keySet());
-            set.remove(' ');
+            List<Character> list = new ArrayList<>(this.key.keySet());
+            list.remove(Character.valueOf(' '));
 
-            for(String s : this.rows) {
-                for(int i = 0; i < s.length(); ++i) {
+            for (String s : this.rows) {
+                for (int i = 0; i < s.length(); ++i) {
                     char c0 = s.charAt(i);
                     if (!this.key.containsKey(c0) && c0 != ' ') {
                         throw new IllegalStateException("Pattern in recipe " + pId + " uses undefined symbol '" + c0 + "'");
                     }
-
-                    set.remove(c0);
+                    list.remove(Character.valueOf(c0));
                 }
             }
 
-            if (!set.isEmpty()) {
+            if (!list.isEmpty()) {
                 throw new IllegalStateException("Ingredients are defined but not used in pattern for recipe " + pId);
-            } else if (this.rows.size() == 1 && this.rows.get(0).length() == 1) {
+            } else if (this.rows.size() == 1 && this.rows.getFirst().length() == 1) {
                 throw new IllegalStateException("Shaped recipe " + pId + " only takes in a single item - should it be a shapeless recipe instead?");
-            } else if (this.advancement.getCriteria().isEmpty()) {
+            } else if (this.criteria.isEmpty()) {
                 throw new IllegalStateException("No way of obtaining recipe " + pId);
             }
-        }
-    }
-
-    public static class Result extends CraftingRecipeBuilder.CraftingResult {
-        private final ResourceLocation id;
-        private final Item result;
-        private final int count;
-        private final List<String> pattern;
-        private final Map<Character, Ingredient> key;
-        private final Advancement.Builder advancement;
-        private final ResourceLocation advancementId;
-        private final boolean showNotification;
-
-        public Result(ResourceLocation pId, Item pResult, int pCount, CraftingBookCategory pCategory, List<String> pPattern, Map<Character, Ingredient> pKey, Advancement.Builder pAdvancement, ResourceLocation pAdvancementId, boolean pShowNotification) {
-            super(pCategory);
-            this.id = pId;
-            this.result = pResult;
-            this.count = pCount;
-            this.pattern = pPattern;
-            this.key = pKey;
-            this.advancement = pAdvancement;
-            this.advancementId = pAdvancementId;
-            this.showNotification = pShowNotification;
-        }
-
-        public void serializeRecipeData(JsonObject pJson) {
-            super.serializeRecipeData(pJson);
-            JsonArray jsonarray = new JsonArray();
-
-            for(String s : this.pattern) {
-                jsonarray.add(s);
-            }
-
-            pJson.add("pattern", jsonarray);
-            JsonObject jsonobject = new JsonObject();
-
-            for(Map.Entry<Character, Ingredient> entry : this.key.entrySet()) {
-                jsonobject.add(String.valueOf(entry.getKey()), entry.getValue().toJson());
-            }
-
-            pJson.add("key", jsonobject);
-            JsonObject jsonobject1 = new JsonObject();
-            jsonobject1.addProperty("item", BuiltInRegistries.ITEM.getKey(this.result).toString());
-            if (this.count > 1) {
-                jsonobject1.addProperty("count", this.count);
-            }
-
-            pJson.add("result", jsonobject1);
-            pJson.addProperty("show_notification", this.showNotification);
-        }
-
-        public RecipeSerializer<?> getType() {
-            return WorldshardWorkbenchRecipe.Serializer.INSTANCE;
-        }
-
-        /**
-         * Gets the ID for the recipe.
-         */
-        public ResourceLocation getId() {
-            return this.id;
-        }
-
-        /**
-         * Gets the JSON for the advancement that unlocks this recipe. Null if there is no advancement.
-         */
-        @javax.annotation.Nullable
-        public JsonObject serializeAdvancement() {
-            return this.advancement.serializeToJson();
-        }
-
-        @Nullable
-        public ResourceLocation getAdvancementId() {
-            return this.advancementId;
         }
     }
 }

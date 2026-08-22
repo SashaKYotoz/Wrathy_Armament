@@ -39,41 +39,16 @@ public class CapturedSoulParticle extends TextureSheetParticle {
         }
     }
 
-    public void render(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks) {
-        float f = Mth.sin(((float) this.age + pPartialTicks - ((float) Math.PI * 2F)) * 0.05F) * 2.0F;
-        float f1 = Mth.lerp(pPartialTicks, this.rotO, this.rot);
-        float f2 = Mth.lerp(pPartialTicks, this.pitchO, this.pitch) + ((float) Math.PI / 2F);
-        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, (quaternionf) -> quaternionf.rotateY(f1).rotateX(-f2).rotateY(f));
-        this.renderSignal(pBuffer, pRenderInfo, pPartialTicks, (quaternionf) -> quaternionf.rotateY(-(float) Math.PI + f1).rotateX(f2).rotateY(f));
-    }
-
-    private void renderSignal(VertexConsumer pBuffer, Camera pRenderInfo, float pPartialTicks, Consumer<Quaternionf> pQuaternionConsumer) {
-        Vec3 vec3 = pRenderInfo.getPosition();
-        float f = (float) (Mth.lerp(pPartialTicks, this.xo, this.x) - vec3.x());
-        float f1 = (float) (Mth.lerp(pPartialTicks, this.yo, this.y) - vec3.y());
-        float f2 = (float) (Mth.lerp(pPartialTicks, this.zo, this.z) - vec3.z());
-        Vector3f vector3f = (new Vector3f(0.5F, 0.5F, 0.5F)).normalize();
-        Quaternionf quaternionf = (new Quaternionf()).setAngleAxis(0.0F, vector3f.x(), vector3f.y(), vector3f.z());
-        pQuaternionConsumer.accept(quaternionf);
-        Vector3f[] avector3f = new Vector3f[]{new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)};
-        float f3 = this.getQuadSize(pPartialTicks);
-
-        for (int i = 0; i < 4; ++i) {
-            Vector3f vector3f1 = avector3f[i];
-            vector3f1.rotate(quaternionf);
-            vector3f1.mul(f3);
-            vector3f1.add(f, f1, f2);
-        }
-
-        float f6 = this.getU0();
-        float f7 = this.getU1();
-        float f4 = this.getV0();
-        float f5 = this.getV1();
-        int j = this.getLightColor(pPartialTicks);
-        pBuffer.vertex(avector3f[0].x(), avector3f[0].y(), avector3f[0].z()).uv(f7, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex(avector3f[1].x(), avector3f[1].y(), avector3f[1].z()).uv(f7, f4).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex(avector3f[2].x(), avector3f[2].y(), avector3f[2].z()).uv(f6, f4).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
-        pBuffer.vertex(avector3f[3].x(), avector3f[3].y(), avector3f[3].z()).uv(f6, f5).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(j).endVertex();
+    @Override
+    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+        float f = Mth.sin(((float) this.age + partialTicks - ((float) Math.PI * 2F)) * 0.05F) * 2.0F;
+        float f1 = Mth.lerp(partialTicks, this.rotO, this.rot);
+        float f2 = Mth.lerp(partialTicks, this.pitchO, this.pitch) + ((float) Math.PI / 2F);
+        Quaternionf quaternionf = new Quaternionf();
+        quaternionf.rotationY(f1).rotateX(-f2).rotateY(f);
+        this.renderRotatedQuad(buffer, renderInfo, quaternionf, partialTicks);
+        quaternionf.rotationY(-(float) Math.PI + f1).rotateX(f2).rotateY(f);
+        this.renderRotatedQuad(buffer, renderInfo, quaternionf, partialTicks);
     }
 
     public void tick() {

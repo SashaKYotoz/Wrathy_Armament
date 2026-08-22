@@ -15,13 +15,13 @@ public class LichMyrmidonRenderer extends FixedDeathAnimationMobRenderer<LichMyr
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderType.eyes(WrathyArmament.makeId("textures/entity/layers/lich_myrmidon_glowing_eyes.png"));
+                return RenderType.eyes(WrathyArmament.MOD.makeID("textures/entity/layers/lich_myrmidon_glowing_eyes.png"));
             }
         });
     }
 
     @Override
     public ResourceLocation getTextureLocation(LichMyrmidon pEntity) {
-        return WrathyArmament.makeId("textures/entity/lich_myrmidon.png");
+        return WrathyArmament.MOD.makeID("textures/entity/lich_myrmidon.png");
     }
 }

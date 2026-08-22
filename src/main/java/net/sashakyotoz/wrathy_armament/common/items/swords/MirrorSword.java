@@ -1,7 +1,5 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
@@ -14,21 +12,22 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegs;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
@@ -43,9 +42,11 @@ public class MirrorSword extends SwordLikeItem {
 
     @Override
     public void leftClickAttack(Player player, ItemStack stack) {
-
     }
-
+    @Override
+    public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
+        return new SwingParticleHolder(ParticleTypes.CLOUD,1.8f);
+    }
     @Override
     public void rightClick(Player player, ItemStack stack) {
 
@@ -106,18 +107,13 @@ public class MirrorSword extends SwordLikeItem {
     }
 
     @Override
-    public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.CLOUD,1.4f);
-    }
-
-    @Override
-    public int getUseDuration(ItemStack itemstack) {
+    public int getUseDuration(ItemStack itemstack, LivingEntity entity) {
         return 72000;
     }
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        int i = this.getUseDuration(stack) - timeLeft;
+        int i = this.getUseDuration(stack, entity) - timeLeft;
         if (i < 0)
             return;
         var f = OnActionsTrigger.getPowerOverTime(i);
@@ -153,15 +149,12 @@ public class MirrorSword extends SwordLikeItem {
                 List<LivingEntity> entityList = level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(2), e -> true).stream().sorted(Comparator.comparingDouble(entity1 -> entity1.distanceToSqr(center))).toList();
                 for (LivingEntity entityIterator : entityList) {
                     if (!(entityIterator == entity)) {
-                        float damage = SwordsData.getDamageKeep(stack);
+                        float damage = getDamageData(stack);
                         entityIterator.hurt(entity.damageSources().generic(), damage);
                         if (entity instanceof Player player)
                             player.getCooldowns().addCooldown(stack.getItem(), Mth.randomBetweenInclusive(RandomSource.create(), 50, 100));
                     }
-                    if (stack.hurt(1, RandomSource.create(), null)) {
-                        stack.shrink(1);
-                        stack.setDamageValue(0);
-                    }
+                    stack.hurtAndBreak(1, entity, entity.getEquipmentSlotForItem(stack));
                 }
             }
             if (entity instanceof Player player && player.getCooldowns().isOnCooldown(stack.getItem()))
@@ -172,14 +165,15 @@ public class MirrorSword extends SwordLikeItem {
     @Override
     public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
         if (pLivingEntity.tickCount % 12 == 0 && pLivingEntity instanceof Player player)
-            playAnimAndEffects(pLevel, player, "mirror_sword_wind_swinging", WrathyArmamentSounds.LIGHT_SWING,null,true);
+            playAnimAndEffects(pLevel, player, "mirror_sword_wind_swinging", WrathyArmamentSounds.LIGHT_SWING.get(),null,true);
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendHoverText(ItemStack itemstack, TooltipContext context, List<Component> list, TooltipFlag flag) {
+        super.appendHoverText(itemstack, context, list, flag);
         MutableComponent charge = Component.translatable("item.wrathy_armament.mirror_sword_charge");
         charge.withStyle(WrathyArmamentItems.TITLE_FORMAT);
-        charge.append(CommonComponents.SPACE).append(Component.translatable("" + itemstack.getOrCreateTag().getFloat("damageKeep")));
+        charge.append(CommonComponents.SPACE).append(Component.translatable("" + getDamageData(itemstack)));
         list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
         list.add(Component.translatable("item.wrathy_armament.left_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
         list.add(CommonComponents.EMPTY);
@@ -189,31 +183,32 @@ public class MirrorSword extends SwordLikeItem {
     }
 
     public void addDamageToKeep(float damage, ItemStack stack) {
-        if (SwordsData.getDamageKeep(stack) < 18 * ((getCurrentSparkles(stack) +1) / 2f))
-            SwordsData.setDamageKeep(stack, SwordsData.getDamageKeep(stack) + damage);
+        if (getDamageData(stack) < 20 * ((getSparkles(stack) / 2f) + 1))
+            stack.set(WrathyArmamentMiscRegs.MIRROR_SWORD_DAMAGE_DATA.get(), getDamageData(stack) + damage);
+    }
+
+    public float getDamageData(ItemStack stack) {
+        if (stack.get(WrathyArmamentMiscRegs.MIRROR_SWORD_DAMAGE_DATA.get()) == null)
+            stack.set(WrathyArmamentMiscRegs.MIRROR_SWORD_DAMAGE_DATA.get(), 0f);
+        return stack.get(WrathyArmamentMiscRegs.MIRROR_SWORD_DAMAGE_DATA.get());
     }
 
     public void clearDamageThatKeeps(ItemStack stack) {
-        SwordsData.setDamageKeep(stack, 0);
+        stack.set(WrathyArmamentMiscRegs.MIRROR_SWORD_DAMAGE_DATA.get(), 0f);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand hand) {
         ItemStack stack = pPlayer.getItemInHand(hand);
-        if (SwordsData.getDamageKeep(stack) > 0)
+        if (getDamageData(stack) > 0)
             pPlayer.startUsingItem(hand);
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, pPlayer.getItemInHand(hand));
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getAttributeModifiers(slot, stack));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 9, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.4, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getAttributeModifiers(slot, stack);
+    public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+        return super.getDefaultAttributeModifiers(stack)
+                .withModifierAdded(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 9 + getSparkles(stack) / 2f, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.4, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
     }
 }

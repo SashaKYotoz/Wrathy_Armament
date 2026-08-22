@@ -1,8 +1,7 @@
 package net.sashakyotoz.wrathy_armament.common.blocks;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.WorldshardWorkbenchBlockEntity;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlockEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlocks;
@@ -29,8 +27,15 @@ import java.util.Collections;
 import java.util.List;
 
 public class WorldshardWorkbench extends BaseEntityBlock {
+    public static final MapCodec<WorldshardWorkbench> CODEC = simpleCodec(WorldshardWorkbench::new);
+
     public WorldshardWorkbench(Properties pProperties) {
         super(pProperties);
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     @Nullable
@@ -57,19 +62,28 @@ public class WorldshardWorkbench extends BaseEntityBlock {
                 block.drops();
             }
         }
+        pLevel.invalidateCapabilities(pPos);
         super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
     }
 
     @Override
-    public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
-        if (!pLevel.isClientSide()) {
-            BlockEntity entity = pLevel.getBlockEntity(pPos);
-            if (entity instanceof WorldshardWorkbenchBlockEntity block)
-                NetworkHooks.openScreen(((ServerPlayer) pPlayer), block, pPos);
-            else
-                throw new IllegalStateException("Container provider is missing!");
-        }
-        return InteractionResult.sidedSuccess(pLevel.isClientSide());
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        level.invalidateCapabilities(pos);
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+    }
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult hitResult) {
+        if (!pLevel.isClientSide())
+            this.openScreen(pLevel, pPos, pPlayer);
+        return super.useWithoutItem(state, pLevel, pPos, pPlayer, hitResult);
+    }
+
+    private void openScreen(Level level, BlockPos pos, Player player) {
+        BlockEntity blockentity = level.getBlockEntity(pos);
+        if (blockentity instanceof WorldshardWorkbenchBlockEntity block)
+            player.openMenu(block);
+        else
+            throw new IllegalStateException("Container provider is missing!");
     }
 
     @Nullable

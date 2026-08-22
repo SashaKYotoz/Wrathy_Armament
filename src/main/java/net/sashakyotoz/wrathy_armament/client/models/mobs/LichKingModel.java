@@ -15,7 +15,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.animations.LichKingAnimat
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.LichKing;
 
 public class LichKingModel<T extends LichKing> extends HierarchicalModel<T> implements ArmedModel {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("lich_king_model"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("lich_king_model"), "main");
     private final ModelPart body;
     private final ModelPart head;
     private final ModelPart rightArm;
@@ -170,10 +170,10 @@ public class LichKingModel<T extends LichKing> extends HierarchicalModel<T> impl
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-        left_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        body.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+        left_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 
     @Override

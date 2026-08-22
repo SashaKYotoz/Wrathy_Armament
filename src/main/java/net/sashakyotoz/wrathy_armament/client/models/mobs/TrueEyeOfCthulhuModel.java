@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
 import net.sashakyotoz.wrathy_armament.common.entities.animations.TrueEyeOfCthulhuAnimations;
 
 public class TrueEyeOfCthulhuModel <T extends TrueEyeOfCthulhu> extends HierarchicalModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("true_eye_of_cthulhu"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("true_eye_of_cthulhu"), "main");
     private final ModelPart root;
     private final ModelPart head;
 
@@ -76,8 +76,8 @@ public class TrueEyeOfCthulhuModel <T extends TrueEyeOfCthulhu> extends Hierarch
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 
     @Override

@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.sashakyotoz.anitexlib.AniTexLib;
 import net.sashakyotoz.anitexlib.Constants;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
@@ -28,11 +29,11 @@ public class WorldshardWorkbenchScreen extends AbstractContainerScreen<Worldshar
         this.imageWidth = 176;
         this.imageHeight = 197;
     }
-    public static final ResourceLocation BACKGROUND_LOCATION = new ResourceLocation(WrathyArmament.MOD_ID,"textures/gui/blocks/worldshard_workbench_bg.png");
+    public static final ResourceLocation BACKGROUND_LOCATION = WrathyArmament.MOD.makeID("textures/gui/blocks/worldshard_workbench_bg.png");
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(guiGraphics);
+        this.renderBackground(guiGraphics,mouseX,mouseY,partialTicks);
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
@@ -104,7 +105,7 @@ public class WorldshardWorkbenchScreen extends AbstractContainerScreen<Worldshar
             pGuiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(tickCount * (isReverse ? -0.2F : 0.2F)));
             pGuiGraphics.pose().translate(xOff, yOff, 0);
             pGuiGraphics.pose().scale(scale, scale, scale);
-            pGuiGraphics.blit(Constants.makeId("textures/particle/sparkle.png"), (int) xOff, (int) yOff, 0, 0, 16, 16);
+            pGuiGraphics.blit(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID,"textures/particle/sparkle.png"), (int) xOff, (int) yOff, 0, 0, 16, 16);
             pGuiGraphics.pose().popPose();
             pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.disableBlend();

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.Guide;
 
@@ -34,7 +35,7 @@ public class GuideRenderer extends LivingEntityRenderer<Guide, PlayerModel<Guide
 
     @Override
     public ResourceLocation getTextureLocation(Guide pEntity) {
-        return WrathyArmament.makeId("textures/entity/the_guide.png");
+        return WrathyArmament.MOD.makeID("textures/entity/the_guide.png");
     }
 
     @Override
@@ -60,7 +61,7 @@ public class GuideRenderer extends LivingEntityRenderer<Guide, PlayerModel<Guide
     }
 
     @Override
-    public void setupRotations(Guide pEntityLiving, PoseStack pPoseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks) {
+    public void setupRotations(Guide pEntityLiving, PoseStack pPoseStack, float pAgeInTicks, float pRotationYaw, float pPartialTicks, float pScale) {
         if (this.isShaking(pEntityLiving)) {
             pRotationYaw += (float) (Math.cos((double) pEntityLiving.tickCount * 3.25D) * Math.PI * (double) 0.4F);
         }
@@ -111,7 +112,7 @@ public class GuideRenderer extends LivingEntityRenderer<Guide, PlayerModel<Guide
                 return HumanoidModel.ArmPose.CROSSBOW_HOLD;
             }
 
-            HumanoidModel.ArmPose forgeArmPose = net.minecraftforge.client.extensions.common.IClientItemExtensions.of(itemstack).getArmPose(pPlayer, pHand, itemstack);
+            HumanoidModel.ArmPose forgeArmPose = IClientItemExtensions.of(itemstack).getArmPose(pPlayer, pHand, itemstack);
             if (forgeArmPose != null) return forgeArmPose;
 
             return HumanoidModel.ArmPose.ITEM;

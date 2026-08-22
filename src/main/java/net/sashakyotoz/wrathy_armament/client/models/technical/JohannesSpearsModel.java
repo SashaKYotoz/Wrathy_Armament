@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Entity;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 
 public class JohannesSpearsModel<T extends Entity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("johannes_spear_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("johannes_spear_model"), "main");
 	private final ModelPart bone;
 	private final ModelPart bone2;
 
@@ -45,8 +45,8 @@ public class JohannesSpearsModel<T extends Entity> extends EntityModel<T> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		bone2.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		bone2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }

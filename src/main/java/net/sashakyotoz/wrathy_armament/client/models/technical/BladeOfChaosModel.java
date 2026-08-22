@@ -12,7 +12,7 @@ import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
 
 public class BladeOfChaosModel<T extends BladeOfChaosEntity> extends EntityModel<T> {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.makeId("blade_of_chaos_model"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(WrathyArmament.MOD.makeID("blade_of_chaos_model"), "main");
 	private final ModelPart blade;
 	private final ModelPart handle;
 	private final ModelPart chain;
@@ -104,9 +104,9 @@ public class BladeOfChaosModel<T extends BladeOfChaosEntity> extends EntityModel
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		chain.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+		blade.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		handle.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		chain.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }
