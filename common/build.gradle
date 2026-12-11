@@ -1,0 +1,39 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+legacyForge {
+    mcpVersion = minecraft_version
+    accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+}
+
+dependencies {
+    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    modCompileOnly "maven.modrinth:sollib:${sollib_version}"
+    modCompileOnly "maven.modrinth:anitexlib:${anitexlib_version}"
+    modCompileOnly "dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}"
+    modCompileOnly "maven.modrinth:better-combat:${bettercombat_version}"
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+}
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}

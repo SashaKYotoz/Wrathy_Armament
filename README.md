@@ -1,4 +1,7 @@
-[![](https://img.shields.io/badge/All--Rights--Reserved-blue)](https://github.com/SashaKYotoz/wrathy_armament/blob/master/LICENSE)[![](https://img.shields.io/discord/1155188824360624148?color=Green&label=Discord&logo=Discord&style=flat-square)](https://discord.gg/vjyzphNywy)
+[![](https://img.shields.io/badge/AGNYA-blue)](https://github.com/SashaKYotoz/wrathy_armament/blob/master/LICENSE)[![](https://img.shields.io/discord/1155188824360624148?color=Green&label=Discord&logo=Discord&style=flat-square)](https://discord.gg/vjyzphNywy)
+<br>
+[![Modrinth](https://img.shields.io/modrinth/dt/wrathy-armament?style=for-the-badge&color=CCFFCC&logo=modrinth)](https://modrinth.com/mod/wrathy-armament)
+[![CurseForge](https://cf.way2muchnoise.eu/short_wrathy-armament_downloads.svg?badge_style=for_the_badge)](https://www.curseforge.com/minecraft/mc-mods/wrathy-armament)
 
 Status: **Stable**
 

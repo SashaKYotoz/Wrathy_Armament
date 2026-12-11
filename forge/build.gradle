@@ -1,0 +1,70 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+mixin {
+    add(sourceSets.main, "${mod_id}.refmap.json")
+    config("${mod_id}.mixins.json")
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    accessTransformers = [rootProject.file("common/src/main/resources/META-INF/accesstransformer.cfg").absolutePath]
+
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument('--nogui')
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', rootProject.file('common/src/main/generated/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath(),
+                    '--existing', rootProject.file('common/src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources {
+    srcDir rootProject.file('common/src/main/generated')
+    exclude '.cache'
+}
+
+dependencies {
+    compileOnly project(':common')
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    modImplementation "maven.modrinth:sollib:${sollib_version}"
+    modImplementation "maven.modrinth:anitexlib:${anitexlib_version}"
+
+    modCompileOnly "dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}"
+    modCompileOnly "maven.modrinth:better-combat:${bettercombat_version}"
+
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    modCompileOnly "mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"
+    modRuntimeOnly "mezz.jei:jei-${minecraft_version}-forge:${jei_version}"
+}
+
+jar {
+    finalizedBy('reobfJar')
+    manifest.attributes([
+            "MixinConfigs": "${mod_id}.mixins.json"
+    ])
+}
