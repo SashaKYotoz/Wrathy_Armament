@@ -234,7 +234,7 @@ public class OnActionsTrigger {
     }
 
     public static boolean isPlayerAnimatorIn() {
-        return Services.PLATFORM.isModLoaded("playeranimator");
+        return Services.PLATFORM.isModLoaded("playeranimator") || Services.PLATFORM.isModLoaded("player-animator");
     }
     public static boolean isEpicFightIn() {
         return Services.PLATFORM.isModLoaded("epicfight");

@@ -13,6 +13,7 @@
   ],
   "client": [
     "BlockEntityWithoutLevelRendererMixin",
+    "EntityRenderDispatcherMixin",
     "FogRendererMixin",
     "GuiGraphicsMixin",
     "ItemInHandLayerMixin",

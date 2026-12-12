@@ -29,6 +29,15 @@ public final class WANetwork {
     private WANetwork() {
     }
 
+    @SuppressWarnings("unchecked")
+    public static <T extends WAPacket> PacketType<T> typeOf(T packet) {
+        for (PacketType<?> type : TYPES) {
+            if (type.type() == packet.getClass())
+                return (PacketType<T>) type;
+        }
+        throw new IllegalArgumentException("Unregistered packet " + packet.getClass().getName());
+    }
+
     public static void sendToServer(WAPacket packet) {
         WAPlatform.INSTANCE.sendToServer(packet);
     }

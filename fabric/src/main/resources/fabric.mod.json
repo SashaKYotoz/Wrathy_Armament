@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/wrathy-armament",
+    "sources": "https://github.com/SashaKYotoz/Wrathy_Armament"
+  },
+  "license": "${license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.sashakyotoz.wrathy_armament.fabric.WrathyArmamentFabric"
+    ],
+    "client": [
+      "net.sashakyotoz.wrathy_armament.fabric.client.WrathyArmamentFabricClient"
+    ],
+    "jei_mod_plugin": [
+      "net.sashakyotoz.wrathy_armament.common.blocks.gui.api.WrathyArmamentJeiPlugin"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json",
+    "${mod_id}.fabric.mixins.json"
+  ],
+  "accessWidener": "${mod_id}.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.14",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "sollib": ">=2.1",
+    "anitexlib": ">=1.0.0"
+  },
+  "suggests": {
+    "player-animator": "*",
+    "bettercombat": "*",
+    "jei": "*"
+  }
+}

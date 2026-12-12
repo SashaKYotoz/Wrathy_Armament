@@ -1,5 +1,9 @@
 package net.sashakyotoz.wrathy_armament.common.items;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import com.google.common.collect.Multimap;
 import net.sashakyotoz.wrathy_armament.common.items.data.ModRarity;
 import net.lcc.sollib.api.client.render.item.IAddedBarItem;
 import net.minecraft.ChatFormatting;
@@ -94,6 +98,21 @@ public abstract class SwordLikeItem extends Item implements Vanishable, IEntityT
 
     public int getStoredXP(ItemStack stack) {
         return stack.getOrCreateTag().getInt("CombatExperience");
+    }
+
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+        return this.getDefaultAttributeModifiers(slot);
+    }
+
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(ItemStack stack, EquipmentSlot slot) {
+        return this.getAttributeModifiers(slot, stack);
+    }
+
+    public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        return false;
+    }
+
+    public void onStopUsing(ItemStack stack, LivingEntity entity, int count) {
     }
 
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {

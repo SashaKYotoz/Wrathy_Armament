@@ -27,3 +27,4 @@ plugins {
 rootProject.name = 'Wrathy_Armament'
 include("common")
 include("forge")
+include("fabric")
