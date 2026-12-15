@@ -92,7 +92,10 @@ public class JohannesKnight extends BossLikePathfinderMob {
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> pKey) {
         if (IS_IN_SECOND_PHASE.equals(pKey)) this.refreshDimensions();
 
-        if (DATA_KNIGHT_POSE.equals(pKey)) this.updateAnimationStates();
+        if (DATA_KNIGHT_POSE.equals(pKey)) {
+            this.markClientPoseStart();
+            this.updateAnimationStates();
+        }
 
         if (ATTACKING.equals(pKey)) {
             if (this.isAttacking()) {

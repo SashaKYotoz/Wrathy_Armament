@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,34 +15,48 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.CthulhuRangedAttackGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.MobCopyOwnerTargetGoal;
-import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.TrueEyeMeleeGoal;
+import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.TrueEyeCombatGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.MoonLord;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.OwnerableMob;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 
-import java.util.List;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
 
-public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
-    private final CthulhuRangedAttackGoal rangedAttackGoal = new CthulhuRangedAttackGoal(this);
-    private final TrueEyeMeleeGoal meleeGoal = new TrueEyeMeleeGoal(this);
+public class TrueEyeOfCthulhu extends OwnerableMob {
+    public static final byte EVENT_CHARGE = 70;
+    public static final byte EVENT_FIRE = 71;
+    public static final byte EVENT_DASH_WINDUP = 72;
+    public static final int CHARGE_TICKS = 20;
+    public static final int AIM_LOCK_TICKS = 10;
+    public static final int DASH_WINDUP_TICKS = 14;
+    public static final int DASH_LOCK_TICKS = 8;
+    public static final int DASH_MAX_TICKS = 16;
+    public static final double DASH_SPEED = 1.1D;
+    public static final double BEAM_RANGE = 32.0D;
+    public static final double BEAM_STEP = 0.5D;
+    public static final double BEAM_HALF_WIDTH = 1.0D;
+    public static final float BEAM_DAMAGE = 8.0F;
+    public static final double OWNER_SEARCH_RADIUS = 48.0D;
     private static final EntityDataAccessor<Boolean> IS_IN_ANGRY_MODE = SynchedEntityData.defineId(TrueEyeOfCthulhu.class, EntityDataSerializers.BOOLEAN);
     public final AnimationState interactive = new AnimationState();
+    private boolean aimLocked;
+    private int clientChargeTick = -1;
+    private int clientFireTick = -1;
+    private int clientDashTick = -1;
 
     public TrueEyeOfCthulhu(EntityType<? extends OwnerableMob> pEntityType, Level pLevel) {
         super(pEntityType, pLevel);
         this.xpReward = XP_REWARD_MEDIUM;
         this.navigation = new FlyingPathNavigation(this, this.level());
         this.moveControl = new FlyingMoveControl(this, 20, true);
-
-        this.changeGoal();
     }
 
     @Override
@@ -53,21 +66,11 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(2, new MobCopyOwnerTargetGoal(this));
+        this.goalSelector.addGoal(1, new TrueEyeCombatGoal(this));
         this.goalSelector.addGoal(3, new WaterAvoidingRandomFlyingGoal(this, 0.9f));
-        this.goalSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(1, new MobCopyOwnerTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         super.registerGoals();
-    }
-
-    private void changeGoal() {
-        if (this.getHealth() <= this.getMaxHealth() / 2f) {
-            this.goalSelector.removeGoal(rangedAttackGoal);
-            this.goalSelector.addGoal(1, meleeGoal);
-            this.setIsInAngryMode(true);
-        } else {
-            this.goalSelector.removeGoal(meleeGoal);
-            this.goalSelector.addGoal(1, rangedAttackGoal);
-        }
     }
 
     public void travel(Vec3 pTravelVector) {
@@ -92,8 +95,14 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide() && this.tickCount % 20 == 0) {
+            if (this.getOwner() == null || !this.getOwner().isAlive())
+                this.findOwner();
+            if (!this.isInAngryMode() && this.getHealth() <= this.getMaxHealth() / 2f)
+                this.setIsInAngryMode(true);
+        }
         LivingEntity target = this.getTarget();
-        if (target != null && target.isAlive()) {
+        if (!this.aimLocked && target != null && target.isAlive()) {
             double dx = target.getX() - this.getX();
             double dy = target.getEyeY() - this.getEyeY();
             double dz = target.getZ() - this.getZ();
@@ -107,6 +116,78 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
             this.setYHeadRot(yaw);
             this.setXRot(pitch);
         }
+    }
+
+    private void findOwner() {
+        this.level().getEntitiesOfClass(MoonLord.class, this.getBoundingBox().inflate(OWNER_SEARCH_RADIUS), LivingEntity::isAlive).stream()
+                .min(Comparator.comparingDouble(this::distanceToSqr))
+                .ifPresent(this::setOwner);
+    }
+
+    public void setAimLocked(boolean locked) {
+        this.aimLocked = locked;
+    }
+
+    public boolean isFriendly(Entity entity) {
+        return entity == this || entity == this.getOwner() || this.isAlliedTo(entity);
+    }
+
+    public void onAttackStarted(boolean beam) {
+        if (beam)
+            this.playSound(SoundEvents.GUARDIAN_ATTACK, 1.0F, 1.8F);
+        else
+            this.playSound(SoundEvents.PHANTOM_SWOOP, 1.0F, 0.6F);
+    }
+
+    public Vec3 beamEnd(Vec3 start, Vec3 direction) {
+        return this.level().clip(new ClipContext(start, start.add(direction.scale(BEAM_RANGE)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getLocation();
+    }
+
+    public void fireBeam() {
+        Vec3 start = this.getEyePosition();
+        Vec3 direction = this.getViewVector(1.0F);
+        double range = start.distanceTo(this.beamEnd(start, direction));
+        Set<LivingEntity> victims = new HashSet<>();
+        for (double d = 0.0D; d < range; d += BEAM_STEP) {
+            Vec3 point = start.add(direction.scale(d));
+            AABB damageArea = new AABB(point, point).inflate(BEAM_HALF_WIDTH);
+            victims.addAll(this.level().getEntitiesOfClass(LivingEntity.class, damageArea, entity -> entity.isAlive() && !this.isFriendly(entity)));
+        }
+        for (LivingEntity victim : victims)
+            victim.hurt(this.damageSources().mobAttack(this), BEAM_DAMAGE);
+        this.level().broadcastEntityEvent(this, EVENT_FIRE);
+        this.playSound(SoundEvents.BEACON_DEACTIVATE, 1.2F, 1.6F);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        switch (id) {
+            case EVENT_CHARGE -> {
+                this.clientChargeTick = this.tickCount;
+                this.interactive.start(this.tickCount);
+            }
+            case EVENT_FIRE -> {
+                this.clientFireTick = this.tickCount;
+                this.clientChargeTick = -1;
+            }
+            case EVENT_DASH_WINDUP -> {
+                this.clientDashTick = this.tickCount;
+                this.interactive.start(this.tickCount);
+            }
+            default -> super.handleEntityEvent(id);
+        }
+    }
+
+    public float clientTicksSinceCharge(float partialTick) {
+        return this.clientChargeTick < 0 ? -1.0F : this.tickCount - this.clientChargeTick + partialTick;
+    }
+
+    public float clientTicksSinceFire(float partialTick) {
+        return this.clientFireTick < 0 ? -1.0F : this.tickCount - this.clientFireTick + partialTick;
+    }
+
+    public float clientTicksSinceDashWindup(float partialTick) {
+        return this.clientDashTick < 0 ? -1.0F : this.tickCount - this.clientDashTick + partialTick;
     }
 
     @Override
@@ -145,40 +226,16 @@ public class TrueEyeOfCthulhu extends OwnerableMob implements RangedAttackMob {
 
     @Override
     public boolean hurt(DamageSource pSource, float pAmount) {
-        if (pSource.is(DamageTypes.EXPLOSION))
+        if (pSource.is(DamageTypes.EXPLOSION) || (pSource.getEntity() != null && this.isFriendly(pSource.getEntity())))
             return false;
-        this.changeGoal();
-        return super.hurt(pSource, pAmount);
+        boolean hurt = super.hurt(pSource, pAmount);
+        if (!this.level().isClientSide() && !this.isInAngryMode() && this.getHealth() <= this.getMaxHealth() / 2f)
+            this.setIsInAngryMode(true);
+        return hurt;
     }
 
     @Override
     public boolean isAlliedTo(Entity pEntity) {
-        return pEntity instanceof TrueEyeOfCthulhu || pEntity instanceof MoonLord;
-    }
-
-    @Override
-    public void performRangedAttack(LivingEntity target, float distanceFactor) {
-        Vec3 start = this.position().add(0.0, this.getEyeHeight(), 0.0);
-        Vec3 direction = target.getEyePosition().subtract(start).normalize();
-        double range = 32.0D;
-
-        for (double d = 0.0D; d < range; d += 0.5D) {
-            Vec3 point = start.add(direction.scale(d));
-            if (this.level() instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(
-                        WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(),
-                        point.x, point.y, point.z,
-                        3, 0.1, 0.1, 0.1, 0.05
-                );
-
-                AABB damageArea = new AABB(point.x - 1.0D, point.y - 1.0D, point.z - 1.0D, point.x + 1.0D, point.y + 1.0D, point.z + 1.0D);
-                List<LivingEntity> victims = this.level().getEntitiesOfClass(LivingEntity.class, damageArea,
-                        entity -> entity != this && entity != this.getOwner());
-                for (LivingEntity victim : victims) {
-                    victim.hurt(this.damageSources().mobAttack(this), 8.0F);
-                }
-            }
-        }
-        this.playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0F, 0.5F);
+        return pEntity instanceof TrueEyeOfCthulhu || pEntity instanceof MoonLord || super.isAlliedTo(pEntity);
     }
 }

@@ -36,6 +36,8 @@ public interface IWAPlatform {
 
     void sendToPlayer(ServerPlayer player, WAPacket packet);
 
+    void sendToPlayersTracking(ServerPlayer player, WAPacket packet);
+
     void sendToPlayersTrackingAndSelf(ServerPlayer player, WAPacket packet);
 
     void sendToAll(MinecraftServer server, WAPacket packet);

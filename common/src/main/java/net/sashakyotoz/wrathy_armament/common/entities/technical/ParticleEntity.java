@@ -28,9 +28,11 @@ public class ParticleEntity extends VanishableEntity {
     private static final EntityDataAccessor<String> PARTICLE_TYPE = SynchedEntityData.defineId(ParticleEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<ParticleOptions> TAIL_PARTICLE = SynchedEntityData.defineId(ParticleEntity.class, EntityDataSerializers.PARTICLE);
 
-    private ZenithEntity zenith;
+    public static final String PLAYER_RAIN = "rain";
+    public static final String LICH_RAIN = "lich_rain";
+
     private LichKing lich;
-    
+
     public ParticleEntity(EntityType<?> type, Level level, float size, boolean modifySize, boolean turnParticle, int idOfColor, ParticleOptions particleOptions, String particleType) {
         super(type, level);
         this.setStandardSize(size);
@@ -47,7 +49,7 @@ public class ParticleEntity extends VanishableEntity {
         this.setStandardSize(1);
         this.entityData.set(ID_OF_COLOR, 3);
         this.setToModifySize(true);
-        this.setParticleType("cycle");
+        this.setParticleType(PLAYER_RAIN);
         this.noPhysics = true;
     }
 
@@ -56,11 +58,11 @@ public class ParticleEntity extends VanishableEntity {
         this.entityData.define(TO_MODIFY_SIZE, false);
         this.entityData.define(TURN_PARTICLE, false);
         this.entityData.define(SIZE, 1f);
-        this.entityData.define(PARTICLE_TYPE, "cycle");
+        this.entityData.define(PARTICLE_TYPE, PLAYER_RAIN);
         this.entityData.define(TAIL_PARTICLE, ParticleTypes.ASH);
         this.entityData.define(ID_OF_COLOR, 0);
     }
-    
+
     public float getSize() {
         return this.entityData.get(SIZE);
     }
@@ -84,7 +86,7 @@ public class ParticleEntity extends VanishableEntity {
     private ParticleOptions tailParticle() {
         return this.entityData.get(TAIL_PARTICLE);
     }
-    
+
     private void setToModifySize(boolean b) {
         this.entityData.set(TO_MODIFY_SIZE, b);
     }
@@ -104,35 +106,17 @@ public class ParticleEntity extends VanishableEntity {
     private void setTailParticle(ParticleOptions particle) {
         this.entityData.set(TAIL_PARTICLE, particle);
     }
-    
+
     @Override
     public void baseTick() {
         super.baseTick();
         if (toModifySize() && this.getSize() < 3)
             this.setStandardSize(this.getSize() + 0.1f);
-        if (this.timeToVanish < 20 && this.getParticleType().equals("cycle"))
-            this.timeToVanish++;
-        else if (this.timeToVanish < 50 && (this.getParticleType().equals("semicircle") || this.getParticleType().equals("zenith_semicircle")))
-            this.timeToVanish++;
-        else if (this.timeToVanish < 100 && (this.getParticleType().equals("rain") || this.getParticleType().equals("lich_rain")))
+        if (this.timeToVanish < 100)
             this.timeToVanish++;
         else
             this.discard();
-        if (this.getParticleType().equals("semicircle") && this.owner != null) {
-            if (this.tailParticle() != ParticleTypes.ASH && this.level().isClientSide()) {
-                this.level().addParticle(this.tailParticle(), this.getX(), this.getY(), this.getZ(), this.getXVector(owner.getYRot()), this.getYVector(owner.getXRot()), this.getZVector(owner.getYRot()));
-            }
-            this.setDeltaMovement(new Vec3(this.getXVector(owner.getYRot()) * 2, this.getYVector(owner.getXRot()), this.getZVector(owner.getYRot()) * 2));
-            this.move(MoverType.SELF, this.getDeltaMovement());
-        }
-        if (this.getParticleType().equals("zenith_semicircle") && this.zenith != null) {
-            if (this.tailParticle() != ParticleTypes.ASH && this.level().isClientSide()) {
-                this.level().addParticle(this.tailParticle(), this.getX(), this.getY(), this.getZ(), this.getXVector(zenith.getYRot()), this.getYVector(zenith.getXRot()), this.getZVector(zenith.getYRot()));
-            }
-            this.setDeltaMovement(new Vec3(this.getXVector(zenith.getYRot()) * 3, this.getYVector(zenith.getXRot()), this.getZVector(zenith.getYRot()) * 3));
-            this.move(MoverType.SELF, this.getDeltaMovement());
-        }
-        if (this.getParticleType().equals("rain") && this.level() instanceof ServerLevel level && this.owner != null) {
+        if (this.getParticleType().equals(PLAYER_RAIN) && this.level() instanceof ServerLevel level && this.owner != null) {
             level.sendParticles(this.tailParticle(), this.getX() + getXVector(this.getYRot()), this.getY() - 1, this.getZ() + getZVector(this.getYRot()), 21, 1 + getXVector(this.getYRot()), -1, 1 + getZVector(this.getYRot()), 1);
             if (this.tickCount % 10 == 0) {
                 this.setDeltaMovement(new Vec3(this.getXVector(owner.getYRot()) * 4, this.getYVector(owner.getXRot()), this.getZVector(owner.getYRot()) * 4));
@@ -150,11 +134,12 @@ public class ParticleEntity extends VanishableEntity {
                 }
             }
         }
-        if (this.level() instanceof ServerLevel level && this.getParticleType().equals("lich_rain") && this.lich != null) {
+        if (this.level() instanceof ServerLevel level && this.getParticleType().equals(LICH_RAIN) && this.lich != null) {
             level.sendParticles(this.tailParticle(), this.getX() + getXVector(this.getYRot()), this.getY() - 1, this.getZ() + getZVector(this.getYRot()), 21, 1 + getXVector(this.getYRot()), -1, 1 + getZVector(this.getYRot()), 1);
             if (this.tickCount % 10 == 0) {
                 this.setDeltaMovement(new Vec3(this.getXVector(lich.getYRot()) * 4, this.getYVector(lich.getXRot()), this.getZVector(lich.getYRot()) * 4));
                 this.move(MoverType.SELF, this.getDeltaMovement());
+                this.hasImpulse = true;
                 final Vec3 center = new Vec3(
                         this.getX(), this.getY() - 1, this.getZ());
                 List<Entity> entityList = level.getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(5), e -> true).stream().sorted(Comparator.comparingDouble(entity1 -> entity1.distanceToSqr(center))).toList();
@@ -171,22 +156,9 @@ public class ParticleEntity extends VanishableEntity {
         if (toTurnParticle() && this.owner == null) {
             this.owner = getNearestPlayer();
         }
-        if (this.getParticleType().equals("zenith_semicircle") && this.zenith == null) {
-            this.zenith = getNearestZenith();
-        }
-        if (this.getParticleType().equals("lich_rain") && this.lich == null) {
+        if (this.getParticleType().equals(LICH_RAIN) && this.lich == null) {
             this.lich = getNearestLich();
         }
-    }
-
-    private ZenithEntity getNearestZenith() {
-        final Vec3 _center = new Vec3(this.getX(), this.getY(), this.getZ());
-        List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(_center, _center).inflate(16), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(_center))).toList();
-        for (Entity entityiterator : entityList) {
-            if (entityiterator instanceof ZenithEntity entity)
-                return entity;
-        }
-        return null;
     }
 
     private LichKing getNearestLich() {
@@ -201,11 +173,13 @@ public class ParticleEntity extends VanishableEntity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setStandardSize(tag.getInt("actualSize"));
+        super.readAdditionalSaveData(tag);
+        this.setStandardSize(tag.getFloat("actualSize"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
         tag.putFloat("actualSize", this.getSize());
     }
 

@@ -24,7 +24,6 @@ public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileE
     private final HugeSwordModel<HarmfulProjectileEntity> swordModel;
     private final ShieldDashModel<HarmfulProjectileEntity> shieldModel;
     private final AxeProjectileModel<HarmfulProjectileEntity> axeModel;
-    private final ParticleLikeEntityModel<HarmfulProjectileEntity> circleModel;
 
     public HarmfulProjectileRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -33,19 +32,15 @@ public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileE
         this.axeModel = new AxeProjectileModel<>(context.bakeLayer(AxeProjectileModel.LAYER_LOCATION));
         this.swordModel = new HugeSwordModel<>(context.bakeLayer(HugeSwordModel.LAYER_LOCATION));
         this.shieldModel = new ShieldDashModel<>(context.bakeLayer(ShieldDashModel.LAYER_LOCATION));
-        this.circleModel = new ParticleLikeEntityModel<>(context.bakeLayer(ParticleLikeEntityModel.LAYER_LOCATION));
     }
 
     @Override
     public void render(HarmfulProjectileEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLightIn) {
+        if (entity.getProjectileType().equals("vertical_circle"))
+            return;
         poseStack.pushPose();
         if (entity.rotationRelativelyToY() != 0 && !entity.getProjectileType().equals("huge_sword")) {
             poseStack.mulPose(Axis.YP.rotationDegrees(180 - entity.rotationRelativelyToY()));
-        }
-        if (entity.getProjectileType().equals("vertical_circle")) {
-            poseStack.scale(0.75f, 0.75f, 0.75f);
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(entity.tickCount % 360));
         }
         if (entity.getProjectileType().equals("axe"))
             poseStack.mulPose(Axis.XP.rotation(Mth.TWO_PI * entity.tickCount * 0.125f));
@@ -53,7 +48,6 @@ public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileE
             case "axe", "knight_axe" -> this.model = axeModel;
             case "huge_sword" -> this.model = swordModel;
             case "shield_dash" -> this.model = shieldModel;
-            case "vertical_circle" -> this.model = circleModel;
             default -> this.model = daggerModel;
         }
         if (entity.getProjectileType().equals("shield_dash")) {
@@ -80,7 +74,6 @@ public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileE
             case "huge_sword" -> SWORD;
             case "shield_dash" ->
                     AniTexLibRegs.TEXTURE_ANIMATOR.get(WrathyArmament.makeId("textures/entity/particle_like/shield_dash/shield_dash0.png"));
-            case "vertical_circle" -> ParticleLikeEntityRenderer.LIGHT_CIRCLE;
             default -> DAGGER;
         };
     }

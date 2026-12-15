@@ -41,9 +41,10 @@ public class Zenith extends SwordLikeItem {
     public void rightClick(Player player, ItemStack stack) {
         if (player.level() instanceof ServerLevel serverLevel && !player.getCooldowns().isOnCooldown(stack.getItem())) {
             if (stack.getOrCreateTag().getInt("ZenithIndex") > 2) {
+                zenithAbility(player, stack, serverLevel);
                 stack.getOrCreateTag().putDouble("CustomModelData", 0);
                 stack.getOrCreateTag().putInt("ZenithIndex", 0);
-                player.getCooldowns().addCooldown(stack.getItem(), 60);
+                player.getCooldowns().addCooldown(stack.getItem(), 30);
             } else {
                 zenithAbility(player, stack, serverLevel);
                 stack.getOrCreateTag().putDouble("CustomModelData", 1);
@@ -79,7 +80,6 @@ public class Zenith extends SwordLikeItem {
     }
 
     private void zenithAbility(Player player, ItemStack stack, ServerLevel level) {
-//        WrathyArmament.LOGGER.debug("Zenith index: {} \r", stack.getOrCreateTag().getInt("ZenithIndex"));
         ZenithEntity zenith = new ZenithEntity(level, player, stack.getOrCreateTag().getInt("ZenithIndex"));
         zenith.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 3.0F, 1.0F);
         level.addFreshEntity(zenith);

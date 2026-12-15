@@ -71,7 +71,10 @@ public class LichKing extends BossLikePathfinderMob {
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
-        if (DATA_KING_POSE.equals(dataAccessor)) this.updateAnimationStates();
+        if (DATA_KING_POSE.equals(dataAccessor)) {
+            this.markClientPoseStart();
+            this.updateAnimationStates();
+        }
 
         if (ATTACKING.equals(dataAccessor)) {
             if (this.isAttacking())
@@ -249,7 +252,7 @@ public class LichKing extends BossLikePathfinderMob {
         if (this.level() instanceof ServerLevel serverLevel) {
             for (int i = 1; i < 4; i++) {
                 LichMyrmidon lichMyrmidon = new LichMyrmidon(WrathyArmamentEntities.LICH_MYRMIDON.get(), serverLevel);
-                lichMyrmidon.moveTo(this.getX() + this.getZVector(i, this.getYRot()),
+                lichMyrmidon.moveTo(this.getX() + this.getXVector(i, this.getYRot()),
                         this.getY() + 1,
                         this.getZ() + this.getZVector(i, this.getYRot()));
                 lichMyrmidon.setOwner(LichKing.this);
@@ -268,7 +271,7 @@ public class LichKing extends BossLikePathfinderMob {
         if (this.level() instanceof ServerLevel level) {
             queueServerWork(20, () -> {
                 ParticleEntity particleEntity = new ParticleEntity(WrathyArmamentEntities.PARTICLE_ENTITY.get(), level, 1f, true, true, 4,
-                        ParticleTypes.SOUL, "lich_rain");
+                        ParticleTypes.SOUL, ParticleEntity.LICH_RAIN);
                 particleEntity.moveTo(new Vec3(this.getX(), this.getY() + 1f, this.getZ()));
                 level.addFreshEntity(particleEntity);
             });

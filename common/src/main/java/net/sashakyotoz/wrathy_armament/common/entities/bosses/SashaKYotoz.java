@@ -32,6 +32,7 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 
 public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
@@ -62,6 +63,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> pKey) {
         if (DATA_SASHAKYOTOZ_PHASE.equals(pKey)) {
+            this.markClientPoseStart();
             if (!isInPhase(SashaKYotozPhase.FLYING)) {
                 this.navigation = groundPathNavigation;
                 this.flying.stop();
@@ -85,6 +87,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
                                 this.getZVector(-1, this.getYRot()));
                         this.rayAttack();
                     });
+                    queueClientWork(10, this::rayAttackParticles);
                 }
                 case MELEE_ATTACKING -> {
                     this.attackByBlade.start(this.tickCount);
@@ -105,8 +108,8 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
                 case MELEE_CIRCLE_ATTACKING -> {
                     this.attackCircleOfPhantoms.start(this.tickCount);
                     this.setDeltaMovement(new Vec3(0, -1, 0));
+                    this.queueClientWork(30, () -> this.spawnParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), this.level(), this.getX(), this.getY() + 1, this.getZ(), 2));
                     this.queueServerWork(30, () -> {
-                        this.spawnParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), this.level(), this.getX(), this.getY() + 1, this.getZ(), 2);
                         this.playSound(SoundEvents.PHANTOM_SWOOP, 1.5f, 1.6f);
                         this.hitNearbyMobs(Component.translatable("death.attack.wrathy_armament.phantom_shock_message"), 12, 7);
                     });
@@ -173,19 +176,10 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
         this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() - (double) f2, this.getY() + (double) f4 + 0.5f, this.getZ() - (double) f3, 0.0D, 0.0D, 0.0D);
     }
 
-    // ray attack
     public void rayAttack() {
         this.playSound(SoundEvents.PHANTOM_SWOOP);
-        double d0 = getZVector(1, this.getYRot());
-        double d1 = getXVector(1, this.getYRot());
-        float scaling = 0;
-        for (int i1 = 0; i1 < 16; i1++) {
-            BlockPos pos = this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos();
-            if (!this.level().getBlockState(new BlockPos(pos.getX(), pos.getY(), pos.getZ())).canOcclude())
-                scaling = scaling + 1;
-            BlockPos pos1 = this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos();
-            this.level().addParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1);
-            final Vec3 center = new Vec3(pos1.getX(), pos1.getY(), pos1.getZ());
+        for (BlockPos pos : this.rayAttackPositions()) {
+            final Vec3 center = new Vec3(pos.getX(), pos.getY(), pos.getZ());
             List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(4), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
             for (Entity entityIterator : entityList) {
                 if (!(entityIterator == this)) {
@@ -204,6 +198,25 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
                 }
             }
         }
+    }
+
+    public void rayAttackParticles() {
+        double d0 = getZVector(1, this.getYRot());
+        double d1 = getXVector(1, this.getYRot());
+        for (BlockPos pos : this.rayAttackPositions())
+            this.level().addParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), pos.getX(), pos.getY(), pos.getZ(), d0, 0.1, d1);
+    }
+
+    public List<BlockPos> rayAttackPositions() {
+        List<BlockPos> positions = new ArrayList<>(16);
+        float scaling = 0;
+        for (int i1 = 0; i1 < 16; i1++) {
+            BlockPos pos = this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos();
+            if (!this.level().getBlockState(new BlockPos(pos.getX(), pos.getY(), pos.getZ())).canOcclude())
+                scaling = scaling + 1;
+            positions.add(this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos());
+        }
+        return positions;
     }
 
     @Override

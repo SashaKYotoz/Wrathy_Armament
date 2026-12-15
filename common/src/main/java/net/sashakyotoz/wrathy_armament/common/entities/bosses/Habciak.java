@@ -112,6 +112,7 @@ public class Habciak extends BossLikePathfinderMob {
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
         if (DATA_HABCIAK_POSE.equals(dataAccessor)) {
+            this.markClientPoseStart();
             if (!this.isInPose(HabciakPose.MIRROR_CASTING))
                 this.mirrorCasting.stop();
             if (!this.isInPose(HabciakPose.JUMPING))
@@ -137,7 +138,7 @@ public class Habciak extends BossLikePathfinderMob {
                     this.floorAttack.start(this.tickCount);
                     queueServerWork(50, () -> {
                         if (this.getTarget() != null && this.getTarget().distanceToSqr(this) < 9)
-                            doEnchantDamageEffects(this, this.getTarget());
+                            this.doHurtTarget(this.getTarget());
                     });
                     queueServerWork(60, this::changePose);
                 }
@@ -148,6 +149,7 @@ public class Habciak extends BossLikePathfinderMob {
                 }
                 case MIRROR_CASTING -> {
                     this.mirrorCasting.start(this.tickCount);
+                    queueClientWork(50, this::mirrorCloudLine);
                     queueServerWork(50, () -> {
                         shootTakenDamage();
                         changePose();
@@ -183,6 +185,11 @@ public class Habciak extends BossLikePathfinderMob {
     }
 
     private void shootTakenDamage() {
+        if (this.isInPose(HabciakPose.MIRROR_CASTING))
+            this.hitNearbyMobs(12, 9);
+    }
+
+    private void mirrorCloudLine() {
         if (this.isInPose(HabciakPose.MIRROR_CASTING)) {
             Vec3 eyePos = this.getEyePosition();
             Vec3 lookVec = this.getViewVector(1.0F);
@@ -207,7 +214,6 @@ public class Habciak extends BossLikePathfinderMob {
                     );
                 }
             }
-            this.hitNearbyMobs(12, 9);
         }
     }
 

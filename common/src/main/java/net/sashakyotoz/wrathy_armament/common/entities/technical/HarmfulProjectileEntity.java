@@ -118,7 +118,7 @@ public class HarmfulProjectileEntity extends VanishableEntity {
             case "axe" -> 80;
             case "dagger", "knight_dagger" -> 100;
             case "knight_axe" -> 90;
-            case "huge_sword" -> 200;
+            case "huge_sword" -> 180;
             case "shield_dash" -> 30;
             case "vertical_circle" -> 50;
             default -> 20;
@@ -226,10 +226,8 @@ public class HarmfulProjectileEntity extends VanishableEntity {
                 }
                 case "huge_sword" -> this.setDeltaMovement(0, 0.15, 0);
                 case "vertical_circle" -> {
-                    if (this.tickCount % 2 == 0) {
+                    if (this.tickCount % 2 == 0)
                         this.addDeltaMovement(new Vec3(0, -0.04f, 0));
-                        this.level().addParticle(WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(), this.getX(), this.getY(), this.getZ(), 0, 0.25f, 0);
-                    }
                 }
             }
         }

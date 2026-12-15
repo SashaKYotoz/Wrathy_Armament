@@ -1,33 +1,37 @@
 package net.sashakyotoz.wrathy_armament.client;
 
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import net.lcc.sollib.api.client.SolClientRegistries;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.sashakyotoz.wrathy_armament.client.renderer.layers.HumanoidLayer;
-import net.sashakyotoz.wrathy_armament.client.renderer.layers.WeaponsOnBackLayer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.sashakyotoz.anitexlib.api.client.render.layer.OutlineLayer;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
+import net.sashakyotoz.wrathy_armament.client.fx.PlayerAbilityOutline;
+import net.sashakyotoz.wrathy_armament.client.fx.WAFx;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.*;
 import net.sashakyotoz.wrathy_armament.client.models.technical.*;
 import net.sashakyotoz.wrathy_armament.client.particles.*;
 import net.sashakyotoz.wrathy_armament.client.renderer.*;
 import net.sashakyotoz.wrathy_armament.client.renderer.bosses.*;
+import net.sashakyotoz.wrathy_armament.client.renderer.layers.WeaponsOnBackLayer;
 import net.sashakyotoz.wrathy_armament.client.renderer.livings.GuideRenderer;
 import net.sashakyotoz.wrathy_armament.client.renderer.livings.LichMyrmidonRenderer;
 import net.sashakyotoz.wrathy_armament.client.renderer.livings.TrueEyeOfCthulhuRenderer;
@@ -39,8 +43,6 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
-import java.util.function.BiConsumer;
-import java.util.function.Supplier;
 
 public class WrathyArmamentClient {
     private static final ResourceLocation GUI_BARS_LOCATION = new ResourceLocation("textures/gui/bars.png");
@@ -81,6 +83,7 @@ public class WrathyArmamentClient {
 
         if (OnActionsTrigger.isPlayerAnimatorIn())
             PlayerAnimationCompat.init();
+        WAFx.init();
     }
 
     public static void registerEntityRenderers(EntityRendererRegistrar entities) {
@@ -125,7 +128,6 @@ public class WrathyArmamentClient {
         layers.accept(DaggerProjectileModel.LAYER_LOCATION, DaggerProjectileModel::createBodyLayer);
         layers.accept(HugeSwordModel.LAYER_LOCATION, HugeSwordModel::createBodyLayer);
         layers.accept(ShieldDashModel.LAYER_LOCATION, ShieldDashModel::createBodyLayer);
-        layers.accept(TransparentHumanoidLayerModel.LAYER_LOCATION, TransparentHumanoidLayerModel::createBodyLayer);
         layers.accept(ForgeModel.LAYER_LOCATION, ForgeModel::createBodyLayer);
         layers.accept(BlackrazorModel.LAYER_LOCATION, BlackrazorModel::createBodyLayer);
     }
@@ -154,7 +156,7 @@ public class WrathyArmamentClient {
     }
 
     public static void addPlayerLayers(PlayerRenderer playerRenderer, EntityModelSet modelSet, EntityRendererProvider.Context context) {
-        playerRenderer.addLayer(new HumanoidLayer<>(playerRenderer, modelSet));
+        playerRenderer.addLayer(new OutlineLayer<>(playerRenderer, PlayerAbilityOutline::shouldRender, PlayerAbilityOutline::color));
         playerRenderer.addLayer(new WeaponsOnBackLayer<>(playerRenderer, context));
     }
 

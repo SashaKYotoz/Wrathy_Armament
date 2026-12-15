@@ -16,7 +16,7 @@ import net.sashakyotoz.wrathy_armament.client.models.technical.ForgeModel;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.WorldshardWorkbenchBlockEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.mixin.accessor.ItemRendererAccessor;
-import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
+import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 
 public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<WorldshardWorkbenchBlockEntity> {
     public static ResourceLocation CHAOS_FORGE = new ResourceLocation(WrathyArmament.MOD_ID, "textures/block/chaos_forge.png");
@@ -63,7 +63,7 @@ public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<Wo
                 this.itemRenderer.renderModelLists(((ItemRendererAccessor) this.itemRenderer).getShaper().getItemModel(stack), stack, packedLight, OverlayTexture.NO_OVERLAY, poseStack,
                         buffer.getBuffer(RenderType.energySwirl(
                                 WrathyArmament.makeId("textures/item/materials/sparkle_blinking.png"),
-                                RenderUtils.getOscillatingValue(entity.progress, 10), 0)));
+                                MathUtils.oscillate(entity.progress, 10), 0)));
             }
             poseStack.popPose();
         }

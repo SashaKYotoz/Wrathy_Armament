@@ -8,7 +8,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,22 +19,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 import net.lcc.sollib.platform.Services;
 import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOption;
-import net.sashakyotoz.wrathy_armament.common.entities.technical.ParticleEntity;
+import net.sashakyotoz.anitexlib.api.common.particle.ParticleShapes;
+import net.sashakyotoz.wrathy_armament.client.fx.PlayerAbilityFx;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class MistsplitterReforged extends SwordLikeItem {
+
     public MistsplitterReforged(Properties properties) {
         super(properties);
     }
@@ -107,12 +105,10 @@ public class MistsplitterReforged extends SwordLikeItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int i1, boolean isSelected) {
         if (entity instanceof Player player && player.getMainHandItem().is(stack.getItem())) {
             if (SwordsData.getRestPower(stack) < 5 && player.tickCount % 100 == 0) {
-                if (entity.level() instanceof ServerLevel serverLevel) {
-                    ParticleEntity particleEntity = new ParticleEntity(WrathyArmamentEntities.PARTICLE_ENTITY.get(), serverLevel, 0.8f, true, false, 3, WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), "cycle");
-                    particleEntity.moveTo(new Vec3(entity.getX(), entity.getY() + 1, entity.getZ()));
-                    entity.level().addFreshEntity(particleEntity);
+                if (level.isClientSide()) {
+                    ParticleShapes.converge(level, player.getRandom(), new ColorableParticleOption("sparkle", 0.5f, 0.25f, 1f), player.position().add(0, 1, 0), 2.0, 14);
+                    PlayerAbilityFx.mistsplitterRecharge(player);
                 }
-                OnActionsTrigger.addParticles(new ColorableParticleOption("sparkle", 0.5f, 0.25f, 1f), level, player.getX(), player.getY() + 1, player.getZ(), 2f);
                 SwordsData.setRestPower(stack, SwordsData.getRestPower(stack) + 1);
             }
         }

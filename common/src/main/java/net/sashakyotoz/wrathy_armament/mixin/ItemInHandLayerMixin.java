@@ -5,6 +5,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +16,6 @@ import net.sashakyotoz.wrathy_armament.client.compat.BetterCombatCompat;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.wrathy_armament.common.network.WANetwork;
-import net.sashakyotoz.wrathy_armament.common.network.packets.UpdateParticlePacket;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.joml.Matrix4f;
@@ -79,7 +78,8 @@ public class ItemInHandLayerMixin {
                     wrathy_lastSwingPositions.put(player.getUUID(), new Vector3d(positions.x(), positions.y(), positions.z()));
                 }
 
-                WANetwork.sendToServer(new UpdateParticlePacket(swingContainer.particleType(), positions.x(), positions.y(), positions.z(), xS, yS, zS));
+                if (swingContainer.particleType() instanceof ParticleOptions options)
+                    player.level().addAlwaysVisibleParticle(options, true, positions.x(), positions.y(), positions.z(), xS, yS, zS);
             }
         }
     }

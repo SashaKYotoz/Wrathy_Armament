@@ -1,5 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.entities.ai_goals;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.OwnerableMob;
@@ -13,7 +14,11 @@ public class MobCopyOwnerTargetGoal extends TargetGoal {
         this.mob = mob;
     }
     public boolean canUse() {
-        return this.mob.getOwner() != null && this.mob.getOwner().getLastHurtByMob() != null && this.canAttack(this.mob.getOwner().getLastHurtByMob(), this.copyOwnerTargeting);
+        LivingEntity owner = this.mob.getOwner();
+        if (owner == null)
+            return false;
+        LivingEntity attacker = owner.getLastHurtByMob();
+        return attacker != null && attacker != owner && attacker != this.mob && !this.mob.isAlliedTo(attacker) && !owner.isAlliedTo(attacker) && this.canAttack(attacker, this.copyOwnerTargeting);
     }
 
     public void start() {

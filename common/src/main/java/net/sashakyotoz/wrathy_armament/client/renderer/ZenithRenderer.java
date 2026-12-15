@@ -37,35 +37,32 @@ public class ZenithRenderer extends AdvancedEntityRenderer<ZenithEntity, EntityM
 
     @Override
     public void render(ZenithEntity zenithEntity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferIn, int packedLightIn) {
+        this.model = this.modelFor(zenithEntity.getIndex());
         VertexConsumer vb = bufferIn.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(zenithEntity)));
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(zenithEntity.getYRot()));
         poseStack.mulPose(Axis.XP.rotationDegrees(zenithEntity.tickCount % 360));
-        if (this.model != null)
-            this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 0.5f);
-        else
-            this.zenith.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1f);
+        this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1, 1, 1, 0.5f);
         poseStack.popPose();
-        switch (zenithEntity.getIndex()) {
-            case 1 -> this.model = this.terrablade;
-            case 2 -> this.model = this.meowmere;
-            case 3 -> this.model = this.zenith;
-            default -> this.model = this.copperSword;
-        }
         super.render(zenithEntity, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
+    }
+
+    private EntityModel<ZenithEntity> modelFor(int index) {
+        return switch (index) {
+            case 1 -> this.terrablade;
+            case 2 -> this.meowmere;
+            case 3 -> this.zenith;
+            default -> this.copperSword;
+        };
     }
 
     @Override
     public ResourceLocation getTextureLocation(ZenithEntity entity) {
-        if (this.model == null)
-            return copperSwordTexture;
-        if (this.model.equals(this.terrablade))
-            return terrabladeTexture;
-        else if (this.model.equals(this.meowmere))
-            return meowmereTexture;
-        else if (this.model.equals(this.zenith))
-            return zenithTexture;
-        else
-            return copperSwordTexture;
+        return switch (entity.getIndex()) {
+            case 1 -> terrabladeTexture;
+            case 2 -> meowmereTexture;
+            case 3 -> zenithTexture;
+            default -> copperSwordTexture;
+        };
     }
 }

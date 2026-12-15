@@ -22,7 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.sashakyotoz.wrathy_armament.client.particles.options.FireSphereParticleOption;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
@@ -35,6 +34,7 @@ import java.util.Comparator;
 import java.util.List;
 
 public class BladeOfChaos extends SwordLikeItem {
+
     public BladeOfChaos(Properties properties) {
         super(properties);
     }
@@ -123,8 +123,6 @@ public class BladeOfChaos extends SwordLikeItem {
             var f = OnActionsTrigger.getPowerOverTime(i);
             if (f > 0.9 && pLivingEntity.getMainHandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get()) &&
                     pLivingEntity.getOffhandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get()) && pLivingEntity instanceof Player player) {
-                pLevel.addParticle(new FireSphereParticleOption(3 * f, true, false, 1, 1, 0.25f),
-                        player.getX() + OnActionsTrigger.getXVector(0.4f, player.getYRot()), player.getY() - 0.5f, player.getZ() + OnActionsTrigger.getZVector(0.4f, player.getYRot()), 0, 0, 0);
                 OnActionsTrigger.queueServerWork(10, () -> {
                     player.setDeltaMovement(0, 0.5f, 0);
                     spawnLavaEffect(pLevel, player.getX(), player.getY(), player.getZ());
@@ -173,8 +171,6 @@ public class BladeOfChaos extends SwordLikeItem {
             }
             if (pLivingEntity.tickCount % 10 == 0 && pLivingEntity.getMainHandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get()) &&
                     pLivingEntity.getOffhandItem().is(WrathyArmamentItems.BLADE_OF_CHAOS.get())) {
-                pLevel.addParticle(new FireSphereParticleOption(1.5f, true, false, 1, 1, 0.25f),
-                        pLivingEntity.getX(), pLivingEntity.getY() + 1f, pLivingEntity.getZ(), 0, 0, 0);
                 pLivingEntity.setDeltaMovement(OnActionsTrigger.getXVector(0.4f, pLivingEntity.getYRot()), 0.4f, OnActionsTrigger.getZVector(0.4f, pLivingEntity.getYRot()));
             }
         }

@@ -19,6 +19,7 @@ public class JohannesSpearEntity extends Entity implements TraceableEntity {
     private boolean sentSpikeEvent;
     public int lifeTicks = 22;
     private boolean clientSideAttackStarted;
+    private int clientSpikeTick = -1;
     @Nullable
     private LivingEntity owner;
     @Nullable
@@ -123,9 +124,14 @@ public class JohannesSpearEntity extends Entity implements TraceableEntity {
         super.handleEntityEvent(bytes);
         if (bytes == 4) {
             this.clientSideAttackStarted = true;
+            this.clientSpikeTick = this.tickCount;
             if (!this.isSilent())
                 this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.IRON_DOOR_CLOSE, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.2F + 0.85F, false);
         }
+    }
+
+    public float clientTicksSinceSpike(float partialTick) {
+        return this.clientSpikeTick < 0 ? -1.0F : this.tickCount - this.clientSpikeTick + partialTick;
     }
 
     public float getAnimationProgress(float j) {

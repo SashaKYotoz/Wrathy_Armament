@@ -309,6 +309,7 @@ public class MoonLord extends BossLikePathfinderMob {
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> dataAccessor) {
         if (DATA_LORD_POSE.equals(dataAccessor)) {
+            this.markClientPoseStart();
             if (!(getLordPose() == LordPose.IDLING || getLordPose() == LordPose.LASERING)) {
                 this.interactive.stop();
             }

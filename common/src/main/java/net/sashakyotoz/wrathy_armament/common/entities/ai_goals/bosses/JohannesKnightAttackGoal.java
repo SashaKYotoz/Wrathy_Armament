@@ -123,26 +123,14 @@ public class JohannesKnightAttackGoal extends Goal {
 
         if (this.knight.isInSecondPhase()) {
             switch (attackType) {
-                case 0 -> {
-                    this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE2_KNIVES_ATTACK);
-                    this.knight.fountainHugeSwordKnivesAttack();
-                }
-                case 1 -> {
-                    this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE2_DAGGERS_ATTACK);
-                    this.knight.fountainSpearsAttack();
-                }
+                case 0 -> this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE2_KNIVES_ATTACK);
+                case 1 -> this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE2_DAGGERS_ATTACK);
                 default -> this.knight.setKnightPose(JohannesKnight.KnightPose.MELEE_ATTACK);
             }
         } else {
             switch (attackType) {
-                case 0 -> {
-                    this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE1_JUMP_AXES);
-                    this.knight.knightJumpAxeAttack();
-                }
-                case 1 -> {
-                    this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE1_THROW_DAGGERS);
-                    this.knight.knightDaggerThrow();
-                }
+                case 0 -> this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE1_JUMP_AXES);
+                case 1 -> this.knight.setKnightPose(JohannesKnight.KnightPose.PHASE1_THROW_DAGGERS);
                 default -> this.knight.setKnightPose(JohannesKnight.KnightPose.MELEE_ATTACK);
             }
         }

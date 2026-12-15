@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.wrathy_armament.utils.RenderUtils;
+import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -46,7 +46,7 @@ public class WeaponsOnBackLayer<T extends LivingEntity, M extends EntityModel<T>
                     weaponsLocation.put(4, new Pair<>(0f, -1f));
                     weaponsToShow.forEach(stack -> {
                         int stackIndex = weaponsToShow.indexOf(stack);
-                        float offsetY = (RenderUtils.getOscillatingWithNegativeValue(player.tickCount, 6)) / 4;
+                        float offsetY = (MathUtils.oscillateSigned(player.tickCount, 6)) / 4;
                         pPoseStack.pushPose();
                         pPoseStack.scale(0.75f, 0.75f, 0.75f);
                         pPoseStack.mulPose(Axis.ZP.rotationDegrees(135));

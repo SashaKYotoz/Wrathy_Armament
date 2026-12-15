@@ -35,7 +35,7 @@
     "minecraft": "~${minecraft_version}",
     "java": ">=${java_version}",
     "sollib": ">=2.1",
-    "anitexlib": ">=1.0.0"
+    "anitexlib": ">=1.1.0"
   },
   "suggests": {
     "player-animator": "*",

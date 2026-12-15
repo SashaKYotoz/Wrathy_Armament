@@ -25,6 +25,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.ResetAngerTargetGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.core.PersistentAngerMob;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.OwnerableMob;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,6 +42,7 @@ public abstract class BossLikePathfinderMob extends PathfinderMob implements Ene
     public final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(36000, 1080000);
 
     public int stateTicks = 0;
+    private int clientPoseStartTick = -1;
 
     private record ScheduledTask(int executeAtTick, Runnable action) implements Comparable<ScheduledTask> {
         @Override
@@ -57,7 +59,22 @@ public abstract class BossLikePathfinderMob extends PathfinderMob implements Ene
     }
 
     public void queueServerWork(int tickDelay, Runnable action) {
-        this.incomingQueue.add(new ScheduledTask(this.tickCount + tickDelay, action));
+        if (!this.level().isClientSide())
+            this.incomingQueue.add(new ScheduledTask(this.tickCount + tickDelay, action));
+    }
+
+    public void queueClientWork(int tickDelay, Runnable action) {
+        if (this.level().isClientSide())
+            this.incomingQueue.add(new ScheduledTask(this.tickCount + tickDelay, action));
+    }
+
+    public void markClientPoseStart() {
+        if (this.level().isClientSide())
+            this.clientPoseStartTick = this.tickCount == 0 ? -1 : this.tickCount;
+    }
+
+    public float clientPoseTicks(float partialTick) {
+        return this.clientPoseStartTick < 0 ? -1.0F : this.tickCount - this.clientPoseStartTick + partialTick;
     }
 
     @Override
@@ -160,30 +177,49 @@ public abstract class BossLikePathfinderMob extends PathfinderMob implements Ene
     }
 
     public void hitNearbyMobs(Component customDeathName, float damage, int radius) {
-        List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(centerOfMob(), centerOfMob()).inflate(radius), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(centerOfMob()))).toList();
-        for (Entity entityIterator : entityList) {
-            if (!(entityIterator == this)) {
-                if (entityIterator instanceof LivingEntity livingEntity) {
-                    livingEntity.hurt(new DamageSource(livingEntity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
-                        @Override
-                        public Component getLocalizedDeathMessage(@NotNull LivingEntity _msgEntity) {
-                            return customDeathName;
-                        }
-                    }, damage);
-                    break;
+        LivingEntity victim = this.findAreaVictim(radius);
+        if (victim != null) {
+            victim.hurt(new DamageSource(victim.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
+                @Override
+                public Component getLocalizedDeathMessage(@NotNull LivingEntity _msgEntity) {
+                    return customDeathName;
                 }
-            }
+            }, damage);
         }
     }
 
     public void hitNearbyMobs(float damage, int radius) {
-        List<LivingEntity> entityList = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(centerOfMob(), centerOfMob()).inflate(radius), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(centerOfMob()))).toList();
-        for (LivingEntity entityIterator : entityList) {
-            if (entityIterator != this) {
-                entityIterator.hurt(getDefaultAreaDamageSource(), damage);
-                break;
+        LivingEntity victim = this.findAreaVictim(radius);
+        if (victim != null)
+            victim.hurt(getDefaultAreaDamageSource(), damage);
+    }
+
+    @Nullable
+    public LivingEntity findAreaVictim(double radius) {
+        Vec3 center = centerOfMob();
+        double radiusSqr = radius * radius;
+        LivingEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius), this::canBeHitByArea)) {
+            double dx = entity.getX() - center.x;
+            double dz = entity.getZ() - center.z;
+            if (dx * dx + dz * dz > radiusSqr)
+                continue;
+            double distance = entity.distanceToSqr(center);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = entity;
             }
         }
+        return nearest;
+    }
+
+    public boolean canBeHitByArea(LivingEntity entity) {
+        if (entity == this || !entity.isAlive() || entity.isSpectator())
+            return false;
+        if (entity instanceof Player player && player.isCreative())
+            return false;
+        return !(entity instanceof OwnerableMob minion && minion.getOwner() == this);
     }
 
     public DamageSource getDefaultAreaDamageSource() {

@@ -1,12 +1,15 @@
 package net.sashakyotoz.wrathy_armament.utils;
 
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import net.lcc.sollib.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -20,24 +23,24 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.lcc.sollib.platform.Services;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
+import net.sashakyotoz.wrathy_armament.client.fx.WeaponTrailHooks;
 import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulParticleOption;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
+import net.sashakyotoz.wrathy_armament.common.network.WANetwork;
+import net.sashakyotoz.wrathy_armament.common.network.packets.AbilityStartedPacket;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentTags;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 public class OnActionsTrigger {
 
@@ -229,8 +232,13 @@ public class OnActionsTrigger {
     }
 
     public static void playPlayerAnimation(Level level, Player player, String path, boolean showParticleTrail) {
-        if (level.isClientSide() && isPlayerAnimatorIn())
-            PlayerAnimationCompat.playAnimation(player, path, showParticleTrail);
+        if (level.isClientSide()) {
+            WeaponTrailHooks.play(player, path);
+            if (isPlayerAnimatorIn())
+                PlayerAnimationCompat.playAnimation(player, path, showParticleTrail);
+        } else if (player instanceof ServerPlayer serverPlayer) {
+            WANetwork.sendToPlayersTracking(serverPlayer, new AbilityStartedPacket(serverPlayer.getId(), path));
+        }
     }
 
     public static boolean isPlayerAnimatorIn() {

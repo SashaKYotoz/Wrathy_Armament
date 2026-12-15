@@ -115,15 +115,15 @@ public class Frostmourne extends SwordLikeItem {
                 pLivingEntity.playSound(SoundEvents.SOUL_ESCAPE, 1.5f, 1.5f);
                 if (level instanceof ServerLevel serverLevel) {
                     ParticleEntity particleEntity = new ParticleEntity(WrathyArmamentEntities.PARTICLE_ENTITY.get(), serverLevel, 0.6f, true, false, 4,
-                            ParticleTypes.SOUL, "rain");
+                            ParticleTypes.SOUL, ParticleEntity.PLAYER_RAIN);
                     particleEntity.setOwner(pLivingEntity);
                     particleEntity.moveTo(new Vec3(pLivingEntity.getX(), pLivingEntity.getY() + 1.5f, pLivingEntity.getZ()));
                     level.addFreshEntity(particleEntity);
                 }
             } else {
                 if (pLivingEntity instanceof Player player && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+                    playAnimAndEffects(player.level(), player, "frostmourne_somersault", SoundEvents.GOAT_LONG_JUMP, null, true);
                     if (OnActionsTrigger.isPlayerAnimatorIn()) {
-                        playAnimAndEffects(player.level(), player, "frostmourne_somersault", SoundEvents.GOAT_LONG_JUMP, null, true);
                         OnClientActionsTrigger.playerCameraData.computeIfAbsent(player.getStringUUID(), k -> new Triple<>(0, 0, 0));
                         OnClientActionsTrigger.playerCameraData.put(player.getStringUUID(), new Triple<>(
                                 OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).a,

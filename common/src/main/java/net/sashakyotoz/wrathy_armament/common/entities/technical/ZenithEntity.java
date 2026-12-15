@@ -15,34 +15,43 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
-import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
+import java.util.HashSet;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 public class ZenithEntity extends AbstractArrow {
     private static final EntityDataAccessor<Byte> RETURNING_SPEED = SynchedEntityData.defineId(ZenithEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> INDEX = SynchedEntityData.defineId(ZenithEntity.class, EntityDataSerializers.INT);
 
+    public static final int LIFETIME = 120;
+    public static final int RETURN_START = 100;
+    public static final double OWNER_CATCH_MARGIN = 0.5D;
+    public static final double PATH_HIT_MARGIN = 0.3D;
+
     public int timer;
     private boolean dealtDamage;
+    private final Set<Integer> hitThisLeg = new HashSet<>();
 
     public ZenithEntity(Level level, LivingEntity livingEntity, int Index) {
         super(WrathyArmamentEntities.ZENITH.get(), livingEntity, level);
         this.entityData.set(RETURNING_SPEED, (byte) 4);
         this.entityData.set(INDEX, Index);
         this.setNoGravity(true);
-        timer = 120;
+        this.setPierceLevel(Byte.MAX_VALUE);
+        timer = LIFETIME;
     }
 
     public ZenithEntity(EntityType<ZenithEntity> type, Level level) {
         super(type, level);
-        timer = 120;
+        timer = LIFETIME;
         this.setNoGravity(true);
+        this.setPierceLevel(Byte.MAX_VALUE);
     }
 
     public int getIndex() {
@@ -59,13 +68,14 @@ public class ZenithEntity extends AbstractArrow {
         }
         Entity entity = this.getOwner();
         int i = this.entityData.get(RETURNING_SPEED);
-        if (timer > 40) {
-            float speed = 1f;
-            this.level().addParticle(WrathyArmamentMiscRegistries.ZENITH_WAY.get(), this.getX(), this.getY(), this.getZ(), OnActionsTrigger.getXVector(speed, this.getYRot()), OnActionsTrigger.getYVector(speed, this.getXRot()), OnActionsTrigger.getZVector(speed, this.getYRot()));
-        }
-        if (entity != null && timer < 100) {
+        if (timer == RETURN_START - 1)
+            this.hitThisLeg.clear();
+        if (entity != null && timer < RETURN_START) {
             if (!this.isAcceptableReturnOwner()) {
                 this.discard();
+            } else if (!this.level().isClientSide() && this.reachedOwner(entity)) {
+                this.discard();
+                return;
             } else {
                 this.setNoPhysics(true);
                 Vec3 vec3 = entity.getEyePosition().subtract(this.position());
@@ -77,7 +87,27 @@ public class ZenithEntity extends AbstractArrow {
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(vec3.normalize().scale(d0)));
             }
         }
+        if (!this.level().isClientSide() && this.isNoPhysics() && !this.isRemoved())
+            this.hitAlongPath();
         super.tick();
+    }
+
+    private void hitAlongPath() {
+        AABB sweep = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(PATH_HIT_MARGIN);
+        for (Entity target : this.level().getEntities(this, sweep, this::canHitEntity))
+            this.onHitEntity(new EntityHitResult(target));
+    }
+
+    private boolean reachedOwner(Entity owner) {
+        AABB catchBox = owner.getBoundingBox().inflate(OWNER_CATCH_MARGIN);
+        Vec3 from = this.position();
+        Vec3 to = from.add(this.getDeltaMovement());
+        return catchBox.contains(from) || catchBox.clip(from, to).isPresent();
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        return entity != this.getOwner() && !this.hitThisLeg.contains(entity.getId()) && super.canHitEntity(entity);
     }
 
     private boolean isAcceptableReturnOwner() {
@@ -87,7 +117,7 @@ public class ZenithEntity extends AbstractArrow {
 
     @Nullable
     protected EntityHitResult findHitEntity(Vec3 vec3, Vec3 vec31) {
-        return this.dealtDamage ? null : super.findHitEntity(vec3, vec31);
+        return this.dealtDamage || this.isNoPhysics() ? null : super.findHitEntity(vec3, vec31);
     }
 
     @Override
@@ -107,7 +137,7 @@ public class ZenithEntity extends AbstractArrow {
         float f = 15f + getIndex();
         Entity owner = this.getOwner();
         DamageSource damagesource = this.damageSources().thrown(this, owner == null ? this : owner);
-        this.dealtDamage = true;
+        this.hitThisLeg.add(entity.getId());
         if (entity.hurt(damagesource, f)) {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
@@ -118,7 +148,6 @@ public class ZenithEntity extends AbstractArrow {
                 this.doPostHurtEffects(livingEntity);
             }
         }
-        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01D, -0.1D, -0.01D));
     }
 
     @Override

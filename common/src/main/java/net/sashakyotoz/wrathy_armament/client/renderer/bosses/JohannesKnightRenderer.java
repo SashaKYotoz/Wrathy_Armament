@@ -7,12 +7,12 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.sashakyotoz.anitexlib.api.client.render.layer.GlowingPartsLayer;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.JohannesFountainModel;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.JohannesKnightModel;
 import net.sashakyotoz.wrathy_armament.client.models.mobs.JohannesModel;
 import net.sashakyotoz.wrathy_armament.client.renderer.layers.BossHandItemLayer;
-import net.sashakyotoz.wrathy_armament.client.renderer.layers.GlowingPartsLayer;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 

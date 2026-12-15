@@ -112,6 +112,14 @@ public class FabricWAPlatform implements IWAPlatform {
     }
 
     @Override
+    public void sendToPlayersTracking(ServerPlayer player, WAPacket packet) {
+        for (ServerPlayer tracking : PlayerLookup.tracking(player)) {
+            if (tracking != player)
+                this.sendToPlayer(tracking, packet);
+        }
+    }
+
+    @Override
     public void sendToPlayersTrackingAndSelf(ServerPlayer player, WAPacket packet) {
         for (ServerPlayer tracking : PlayerLookup.tracking(player)) {
             if (tracking != player)
