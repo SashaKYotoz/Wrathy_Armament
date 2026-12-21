@@ -39,7 +39,10 @@ public class Zenith extends SwordLikeItem {
 
     @Override
     public void rightClick(Player player, ItemStack stack) {
-        if (player.level() instanceof ServerLevel serverLevel && !player.getCooldowns().isOnCooldown(stack.getItem())) {
+        if (player.getCooldowns().isOnCooldown(stack.getItem()))
+            return;
+        playAnimAndEffects(player.level(), player, "zenith_in_hand_rolling", SoundEvents.BEACON_POWER_SELECT, null, true);
+        if (player.level() instanceof ServerLevel serverLevel) {
             if (stack.getOrCreateTag().getInt("ZenithIndex") > 2) {
                 zenithAbility(player, stack, serverLevel);
                 stack.getOrCreateTag().putDouble("CustomModelData", 0);
@@ -53,7 +56,6 @@ public class Zenith extends SwordLikeItem {
                 player.getCooldowns().addCooldown(stack.getItem(), 10);
             }
         }
-        playAnimAndEffects(player.level(), player, "zenith_in_hand_rolling",SoundEvents.BEACON_POWER_SELECT,null,true);
     }
 
     @Override
@@ -76,7 +78,7 @@ public class Zenith extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(WrathyArmamentMiscRegistries.ZENITH_WAY.get(), 1.6f);
+        return SwingParticleHolder.ribbon(0x604CBD, true, 1.96F, WrathyArmamentMiscRegistries.ZENITH_WAY.get(), 1.0F, 2).streaked();
     }
 
     private void zenithAbility(Player player, ItemStack stack, ServerLevel level) {

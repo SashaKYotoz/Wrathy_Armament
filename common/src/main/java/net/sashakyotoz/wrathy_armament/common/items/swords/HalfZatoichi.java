@@ -80,7 +80,7 @@ public class HalfZatoichi extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.ELECTRIC_SPARK, 1.6f);
+        return SwingParticleHolder.ribbon(0xF0E68C, true, 1.9F, ParticleTypes.ELECTRIC_SPARK, 1.0F, 1);
     }
 
     @Override

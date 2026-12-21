@@ -30,6 +30,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class JohannesSword extends SwordLikeItem {
+    public static final int DASH_DELAY = 10;
+
     public JohannesSword(Properties properties) {
         super(properties);
     }
@@ -45,7 +47,7 @@ public class JohannesSword extends SwordLikeItem {
         double Yaw = player.getYRot();
         player.setDeltaMovement(0, 0.375, 0);
         for (int j = 0; j < 15; j++) {
-            OnActionsTrigger.queueServerWork(5 * j, () -> {
+            OnActionsTrigger.queueWork(player.level(), 5 * j, () -> {
                 Vec3 vec31 = player.getDeltaMovement();
                 player.level().addParticle(ParticleTypes.END_ROD, player.getX() - vec31.x, player.getY() - vec31.y + 0.5D, player.getZ() - vec31.z, 0.0D, 0.0D, 0.0D);
             });
@@ -64,7 +66,7 @@ public class JohannesSword extends SwordLikeItem {
                 level.addFreshEntity(projectile);
             }
         }
-        OnActionsTrigger.queueServerWork(10, () -> player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, Yaw), OnActionsTrigger.getYVector(1.5, player.getXRot()) - player.getXRot() > -30 ? 0.25f : 0, OnActionsTrigger.getZVector(speed, Yaw))));
+        OnActionsTrigger.queueWork(player.level(), DASH_DELAY, () -> player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, Yaw), OnActionsTrigger.getYVector(1.5, player.getXRot()) - player.getXRot() > -30 ? 0.25f : 0, OnActionsTrigger.getZVector(speed, Yaw))));
     }
 
     @Override
@@ -73,7 +75,7 @@ public class JohannesSword extends SwordLikeItem {
         player.getCooldowns().addCooldown(stack.getItem(), 70);
         double speed = 2;
         double Yaw = player.getYRot();
-        playAnimAndEffects(player.level(), player, "johannes_sword_knockback", SoundEvents.GOAT_LONG_JUMP, null, true);
+        playAnimAndEffects(player.level(), player, "johannes_sword_backstep", SoundEvents.GOAT_LONG_JUMP, null, true);
         if (player.level() instanceof ServerLevel level) {
             for (int i = 0; i < 4; i++) {
                 HarmfulProjectileEntity projectile = new HarmfulProjectileEntity(WrathyArmamentEntities.HARMFUL_PROJECTILE_ENTITY.get(), level, 7 + getCurrentSparkles(stack), "dagger");
@@ -86,12 +88,12 @@ public class JohannesSword extends SwordLikeItem {
                 level.addFreshEntity(projectile);
             }
         }
-        OnActionsTrigger.queueServerWork(10, () -> player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, -Yaw), 0.325, -OnActionsTrigger.getZVector(speed, Yaw))));
+        OnActionsTrigger.queueWork(player.level(), DASH_DELAY, () -> player.setDeltaMovement(new Vec3(OnActionsTrigger.getXVector(speed, -Yaw), 0.325, -OnActionsTrigger.getZVector(speed, Yaw))));
     }
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.SMOKE, 1.3f);
+        return SwingParticleHolder.ribbon(0x8B0000, false, 1.76F, ParticleTypes.SMOKE, 1.0F, 2);
     }
 
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {

@@ -44,6 +44,16 @@ public class Config {
                 .comment("Client side. Determines whether other players' weapon abilities draw swing trails")
                 .add("other_player_trails", true)
                 .bind(fxOtherPlayerTrails)
+        ).addObject("compat", compat -> compat
+                .comment("Client side. Determines whether your weapon abilities play their Player Animator animations")
+                .add("player_animator_abilities", true)
+                .bind(compatPlayerAnimatorAbilities)
+                .comment("Client side. Determines whether other players' weapon abilities play their Player Animator animations")
+                .add("player_animator_other_players", true)
+                .bind(compatPlayerAnimatorOtherPlayers)
+                .comment("Client side. Determines whether weapon ability animations play over Better Combat swings")
+                .add("ability_over_better_combat", true)
+                .bind(compatAbilityOverBetterCombat)
         );
     }
 
@@ -62,4 +72,8 @@ public class Config {
     public static ConfigEntry<Boolean> fxBossDecoration = new ConfigEntry<>(true);
     public static ConfigEntry<Boolean> fxWeaponTrails = new ConfigEntry<>(true);
     public static ConfigEntry<Boolean> fxOtherPlayerTrails = new ConfigEntry<>(true);
+
+    public static ConfigEntry<Boolean> compatPlayerAnimatorAbilities = new ConfigEntry<>(true);
+    public static ConfigEntry<Boolean> compatPlayerAnimatorOtherPlayers = new ConfigEntry<>(true);
+    public static ConfigEntry<Boolean> compatAbilityOverBetterCombat = new ConfigEntry<>(true);
 }

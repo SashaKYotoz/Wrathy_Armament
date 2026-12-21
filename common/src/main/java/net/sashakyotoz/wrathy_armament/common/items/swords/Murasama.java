@@ -27,6 +27,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.lcc.sollib.platform.Services;
+import net.sashakyotoz.wrathy_armament.Config;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
@@ -34,7 +36,6 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
-import net.sashakyotoz.wrathy_armament.utils.Triple;
 
 import java.util.Comparator;
 import java.util.List;
@@ -42,6 +43,8 @@ import java.util.UUID;
 
 public class Murasama extends SwordLikeItem {
     public static final UUID SWIFTNESS = UUID.fromString("91AEAA56-376B-4498-935B-2F7F68070635");
+    public static final int SPIN_TICKS = 10;
+    public static final int[] CAMERA_SPIN_STARTS = {4, 18, 32, 46};
 
     public Murasama(Properties properties) {
         super(properties);
@@ -49,7 +52,7 @@ public class Murasama extends SwordLikeItem {
 
     @Override
     public SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.ENCHANTED_HIT, 1.4f);
+        return SwingParticleHolder.ribbon(0xC8102E, false, 2.04F);
     }
 
     @Override
@@ -65,7 +68,7 @@ public class Murasama extends SwordLikeItem {
                     scaling++;
                 BlockPos pos1 = level.clip(new ClipContext(player.getEyePosition(1f), player.getEyePosition(1f).add(player.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)).getBlockPos();
                 if (!Services.PLATFORM.isModLoaded("physicsmod"))
-                    OnActionsTrigger.queueServerWork(20, () -> level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1));
+                    OnActionsTrigger.queueWork(level, 20, () -> level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1));
                 final Vec3 center = new Vec3(pos1.getX(), pos1.getY(), pos1.getZ());
                 List<LivingEntity> entityList = level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(3d), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
                 for (LivingEntity entity : entityList) {
@@ -88,16 +91,9 @@ public class Murasama extends SwordLikeItem {
     @Override
     public void rightClick(Player player, ItemStack stack) {
         if (!player.getCooldowns().isOnCooldown(stack.getItem())) {
-            playAnimAndEffects(player.level(), player, "zenith_turn", SoundEvents.IRON_GOLEM_ATTACK, null, true);
-            if (OnActionsTrigger.isPlayerAnimatorIn()) {
-                OnActionsTrigger.queueServerWork(20, () -> {
-                    OnClientActionsTrigger.playerCameraData.computeIfAbsent(player.getStringUUID(), k -> new Triple<>(0, 0, 0));
-                    OnClientActionsTrigger.playerCameraData.put(player.getStringUUID(), new Triple<>(
-                            OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).a,
-                            OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).b,
-                            OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).c + 360
-                    ));
-                });
+            playAnimAndEffects(player.level(), player, "murasama_ripper_whirlwind", SoundEvents.IRON_GOLEM_ATTACK, null, true);
+            if (player.level().isClientSide() && OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player)) {
+                OnClientActionsTrigger.playCameraSpins(player, CAMERA_SPIN_STARTS, SPIN_TICKS, 360.0F, 0.0F);
             }
             double playerX = player.getX();
             double playerY = player.getY();
@@ -106,12 +102,14 @@ public class Murasama extends SwordLikeItem {
             final Vec3 center = new Vec3(playerX, playerY, playerZ);
             List<LivingEntity> entityList = player.level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(5d), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
             for (int i = 0; i < 4; i++) {
-                for (LivingEntity entity : entityList) {
-                    if (entity != player)
-                        OnActionsTrigger.queueServerWork(14 * (i + 1), () -> entity.hurt(player.damageSources().mobAttack(player), 6 + getCurrentSparkles(stack)));
+                if (!player.level().isClientSide()) {
+                    for (LivingEntity entity : entityList) {
+                        if (entity != player)
+                            OnActionsTrigger.queueServerWork(14 * (i + 1), () -> entity.hurt(player.damageSources().mobAttack(player), 6 + getCurrentSparkles(stack)));
+                    }
                 }
                 int finalI = i;
-                OnActionsTrigger.queueServerWork(14 * (i + 1), () -> player.playSound(WrathyArmamentSounds.KATANA_SWING.get(), 1.25f - (finalI / 10f), 0.75f));
+                OnActionsTrigger.queueWork(player.level(), 14 * (i + 1), () -> player.playSound(WrathyArmamentSounds.KATANA_SWING.get(), 1.25f - (finalI / 10f), 0.75f));
             }
             player.getCooldowns().addCooldown(stack.getItem(), 45);
         }

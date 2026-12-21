@@ -11,9 +11,9 @@ import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
 @Mod.EventBusSubscriber(modid = WrathyArmament.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ForgeClientEvents {
     @SubscribeEvent
-    public static void onClientPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.side.isClient())
-            OnClientActionsTrigger.onClientPlayerTick();
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END)
+            OnClientActionsTrigger.onClientTick();
     }
 
     @SubscribeEvent

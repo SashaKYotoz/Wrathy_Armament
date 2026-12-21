@@ -19,6 +19,11 @@ dependencies {
 
     modCompileOnly "dev.kosmx.player-anim:player-animation-lib-fabric:${playeranimator_version}"
     modCompileOnly "maven.modrinth:better-combat:${bettercombat_fabric_version}"
+    if (project.findProperty('withBetterCombat')?.toString()?.toBoolean()) {
+        modRuntimeOnly "dev.kosmx.player-anim:player-animation-lib-fabric:${playeranimator_version}"
+        modRuntimeOnly "maven.modrinth:cloth-config:${cloth_fabric_version}"
+        modRuntimeOnly "maven.modrinth:better-combat:${bettercombat_fabric_version}"
+    }
 
     modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     modCompileOnly "mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}"

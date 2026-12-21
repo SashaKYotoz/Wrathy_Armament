@@ -1,12 +1,14 @@
 package net.sashakyotoz.wrathy_armament.client.fx;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.sashakyotoz.anitexlib.api.client.fx.trail.EntityTrails;
 import net.sashakyotoz.anitexlib.api.client.fx.trail.SwingArc;
 import net.sashakyotoz.anitexlib.api.client.fx.trail.SwingArcs;
 import net.sashakyotoz.anitexlib.api.client.fx.trail.TrailStyle;
 import net.sashakyotoz.wrathy_armament.Config;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -35,24 +37,43 @@ public class WeaponTrailHooks {
     public static final float MURASAMA_REACH = 5.0F;
     public static final SwingArc MURASAMA_SPIN = SwingArcs.SPIN_CCW.withRadii(1.0F, MURASAMA_REACH);
 
+    public static final int COMPAT_THROW_RELEASE = 10;
+    public static final int COMPAT_JOHANNES_CHOP_END = 13;
+
     private static final Map<String, Entry> TRAILS = new LinkedHashMap<>();
+    private static final Map<String, Entry> COMPAT_TRAILS = new LinkedHashMap<>();
 
     static {
-        add("zenith_turn", player -> MURASAMA_SPIN, TrailStyle.tint(MURASAMA_CRIMSON), false, false, murasamaDelays());
-        add("zenith_in_hand_rolling", WeaponTrailHooks::zenithWheel, TrailStyle.tint(ZENITH_BLUE), false, false);
+        add("murasama_ripper_whirlwind", player -> MURASAMA_SPIN, TrailStyle.tint(MURASAMA_CRIMSON), false, false, murasamaDelays());
+        add("zenith_in_hand_rolling", WeaponTrailHooks::zenithWheel, TrailStyle.tint(ZENITH_BLUE), false, false, new int[]{2});
         add("right_handed_circular_swing", SwingArcs.CIRCULAR, TrailStyle.tint(MASTER_SWORD_CIRCULAR), false, false);
-        add("left_handed_circular_swing", SwingArcs.CIRCULAR, TrailStyle.tint(MASTER_SWORD_CIRCULAR), true, false);
         add("right_handed_wind_swing", SwingArcs.HORIZONTAL, TrailStyle.tint(MASTER_SWORD_WIND), false, false);
-        add("left_handed_wind_swing", SwingArcs.HORIZONTAL, TrailStyle.tint(MASTER_SWORD_WIND), true, false);
         add("right_arm_mirror_swing", SwingArcs.HORIZONTAL, TrailStyle.tint(MIRROR_SWORD_WHITE), false, false);
-        add("left_arm_mirror_swing", SwingArcs.HORIZONTAL, TrailStyle.tint(MIRROR_SWORD_WHITE), true, false);
         add("mirror_sword_wind_swinging", SwingArcs.HORIZONTAL, TrailStyle.tint(MIRROR_SWORD_WHITE), false, false);
-        add("frostmourne_somersault", SOMERSAULT_FACING, TrailStyle.tint(FROSTMOURNE_FROST), false, false);
-        add("johannes_sword_knockback", OVERHEAD_FACING, TrailStyle.tint(JOHANNES_SWORD_DARK_RED), false, false);
-        add("nemean_crush", OVERHEAD_FACING, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true);
-        add("cyclone_ability", SwingArcs.CYCLONE, TrailStyle.tint(BLADE_OF_CHAOS_CYCLONE), false, false);
-        add("crooked_throw_of_blades", SwingArcs.HORIZONTAL, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true);
-        add("phantom_lancer_swinging", SwingArcs.THRUST, TrailStyle.tint(PHANTOM_LANCER_BLUE), false, false);
+        add("frostmourne_somersault", player -> SOMERSAULT_FACING, TrailStyle.tint(FROSTMOURNE_FROST), false, false, new int[]{8});
+        add("johannes_sword_knockback", player -> OVERHEAD_FACING, TrailStyle.tint(JOHANNES_SWORD_DARK_RED), false, false, new int[]{3});
+        add("johannes_sword_backstep", player -> SwingArcs.BACKHAND, TrailStyle.tint(JOHANNES_SWORD_DARK_RED), false, false, new int[]{0});
+        add("nemean_crush", player -> OVERHEAD_FACING, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true, new int[]{3});
+        add("cyclone_ability", player -> SwingArcs.CYCLONE, TrailStyle.tint(BLADE_OF_CHAOS_CYCLONE), false, false, new int[]{10});
+        add("crooked_throw_of_blades", player -> SwingArcs.HORIZONTAL, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true, new int[]{4});
+        add("blade_of_chaos_wrath_throw", player -> SwingArcs.BACKHAND, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true, new int[]{4});
+        add("phantom_lancer_thrust", SwingArcs.THRUST, TrailStyle.tint(PHANTOM_LANCER_BLUE), false, false);
+
+        addCompat("right_handed_wind_swing", player -> SwingArcs.OVERHEAD, TrailStyle.tint(MASTER_SWORD_WIND), false, false, new int[]{0});
+        addCompat("mirror_sword_wind_swinging", player -> SwingArcs.HORIZONTAL, TrailStyle.tint(MIRROR_SWORD_WHITE), false, false, new int[0]);
+        addCompat("johannes_sword_knockback", player -> OVERHEAD_FACING, TrailStyle.tint(JOHANNES_SWORD_DARK_RED), false, false, new int[]{COMPAT_JOHANNES_CHOP_END - OVERHEAD_FACING.durationTicks()});
+        addCompat("johannes_sword_backstep", player -> SwingArcs.BACKHAND, TrailStyle.tint(JOHANNES_SWORD_DARK_RED), false, false, new int[0]);
+        addCompat("blade_of_chaos_wrath_throw", player -> SwingArcs.HORIZONTAL, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true, new int[]{COMPAT_THROW_RELEASE - SwingArcs.HORIZONTAL.durationTicks()});
+    }
+
+    public static void addCompat(String animation, Function<Player, SwingArc> arc, TrailStyle style, boolean mirrored, boolean bothArms, int[] delays) {
+        COMPAT_TRAILS.put(animation, new Entry(arc, style, mirrored, bothArms, delays));
+    }
+
+    public static Entry entryFor(Player player, String animation) {
+        if (WACompatHooks.isCompatAnimating(player) && COMPAT_TRAILS.containsKey(animation))
+            return COMPAT_TRAILS.get(animation);
+        return TRAILS.get(animation);
     }
 
     public static void add(String animation, SwingArc arc, TrailStyle style, boolean mirrored, boolean bothArms) {
@@ -96,15 +117,16 @@ public class WeaponTrailHooks {
     }
 
     private static void start(Player player, String animation) {
-        Entry entry = TRAILS.get(animation);
+        Entry entry = entryFor(player, animation);
         if (entry == null)
             return;
         SwingArc arc = entry.arc().apply(player);
         SwingArc otherArm = otherArm(arc);
+        boolean mirrored = entry.mirrored() != (player.getMainArm() == HumanoidArm.LEFT);
         for (int delay : entry.delays()) {
-            EntityTrails.play(player, arc, entry.style(), entry.mirrored(), delay);
+            EntityTrails.play(player, arc, entry.style(), mirrored, delay);
             if (entry.bothArms())
-                EntityTrails.play(player, otherArm, entry.style(), !entry.mirrored(), delay);
+                EntityTrails.play(player, otherArm, entry.style(), !mirrored, delay);
         }
     }
 

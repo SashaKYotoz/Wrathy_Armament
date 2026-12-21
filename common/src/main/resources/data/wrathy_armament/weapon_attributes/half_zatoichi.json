@@ -1,16 +1,16 @@
 {
   "attributes": {
     "attack_range": 4,
-    "pose": "bettercombat:pose_two_handed_sword",
+    "pose": "bettercombat:pose_two_handed_katana",
     "two_handed": true,
-    "category": "rapier",
+    "category": "katana",
     "attacks": [
       {
         "hitbox": "HORIZONTAL_PLANE",
         "damage_multiplier": 1,
         "angle": 90,
         "upswing": 0.5,
-        "animation": "bettercombat:one_handed_swipe_horizontal_right",
+        "animation": "bettercombat:two_handed_slash_horizontal_right",
         "swing_sound": {
           "id": "bettercombat:katana_slash"
         }

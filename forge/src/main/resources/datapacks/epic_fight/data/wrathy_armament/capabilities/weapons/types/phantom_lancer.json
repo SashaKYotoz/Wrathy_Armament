@@ -1,0 +1,62 @@
+{
+  "category": "spear",
+  "usable_in_offhand": false,
+  "collider": {
+    "number": 3,
+    "size": [0.6, 0.6, 1.25],
+    "center": [0.0, 0.0, -1.25]
+  },
+  "hit_particle": "epicfight:hit_blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh_rod",
+  "hit_sound": "epicfight:entity.hit.blade",
+  "styles": {
+    "default": "two_hand",
+    "cases": [
+      {
+        "style": "one_hand",
+        "conditions": [
+          {
+            "predicate": "epicfight:offhand_item_category",
+            "category": "shield"
+          }
+        ]
+      }
+    ]
+  },
+  "combos": {
+    "one_hand": [
+      "epicfight:biped/combat/spear_onehand_auto",
+      "epicfight:biped/combat/spear_dash",
+      "epicfight:biped/combat/spear_onehand_airslash"
+    ],
+    "two_hand": [
+      "epicfight:biped/combat/spear_twohand_auto1",
+      "epicfight:biped/combat/spear_twohand_auto2",
+      "epicfight:biped/combat/spear_dash",
+      "epicfight:biped/combat/spear_twohand_airslash"
+    ],
+    "mount": [
+      "epicfight:biped/combat/spear_mount_attack"
+    ]
+  },
+  "innate_skills": {
+    "one_hand": "wrathy_armament:phantom_lancer_phantom_shock",
+    "two_hand": "wrathy_armament:phantom_lancer_phantom_shock"
+  },
+  "livingmotion_modifier": {
+    "one_hand": {
+      "run": "epicfight:biped/living/run_spear"
+    },
+    "two_hand": {
+      "idle": "epicfight:biped/living/hold_spear",
+      "walk": "epicfight:biped/living/walk_spear",
+      "chase": "epicfight:biped/living/walk_spear",
+      "run": "epicfight:biped/living/run_spear",
+      "swim": "epicfight:biped/living/hold_spear",
+      "block": "epicfight:biped/skill/guard_spear"
+    }
+  },
+  "custom_tags": [
+    "epicfight:spear"
+  ]
+}

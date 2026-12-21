@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.lcc.sollib.platform.Services;
+import net.sashakyotoz.wrathy_armament.Config;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.ParticleEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
@@ -38,13 +40,16 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
-import net.sashakyotoz.wrathy_armament.utils.Triple;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.List;
 
 public class Frostmourne extends SwordLikeItem {
+    public static final int RAIN_CASTING_TICK = 19;
+    public static final int SOMERSAULT_FLIP_TICKS = 9;
+    public static final int[] SOMERSAULT_FLIP_STARTS = {8};
+
     public Frostmourne(Properties properties) {
         super(properties);
     }
@@ -72,7 +77,7 @@ public class Frostmourne extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), 1f);
+        return SwingParticleHolder.ribbon(0x70F0F0, true, 2.0F, WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), 1.0F, 2);
     }
 
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
@@ -106,7 +111,10 @@ public class Frostmourne extends SwordLikeItem {
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity pLivingEntity, int timeLeft) {
-        int i = this.getUseDuration(stack) - timeLeft;
+        releaseCharge(stack, level, pLivingEntity, this.getUseDuration(stack) - timeLeft);
+    }
+
+    public void releaseCharge(ItemStack stack, Level level, LivingEntity pLivingEntity, int i) {
         if (i < 0)
             return;
         var f = OnActionsTrigger.getPowerOverTime(i);
@@ -123,15 +131,9 @@ public class Frostmourne extends SwordLikeItem {
             } else {
                 if (pLivingEntity instanceof Player player && !player.getCooldowns().isOnCooldown(stack.getItem())) {
                     playAnimAndEffects(player.level(), player, "frostmourne_somersault", SoundEvents.GOAT_LONG_JUMP, null, true);
-                    if (OnActionsTrigger.isPlayerAnimatorIn()) {
-                        OnClientActionsTrigger.playerCameraData.computeIfAbsent(player.getStringUUID(), k -> new Triple<>(0, 0, 0));
-                        OnClientActionsTrigger.playerCameraData.put(player.getStringUUID(), new Triple<>(
-                                OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).a,
-                                OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).b + 180,
-                                OnClientActionsTrigger.playerCameraData.get(player.getStringUUID()).c
-                        ));
-                    }
-                    OnActionsTrigger.queueServerWork(8, () -> player.setDeltaMovement(0f, 0.5f, 0f));
+                    if (level.isClientSide() && OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player))
+                        OnClientActionsTrigger.playCameraSpins(player, SOMERSAULT_FLIP_STARTS, SOMERSAULT_FLIP_TICKS, 0.0F, -360.0F);
+                    OnActionsTrigger.queueWork(level, 8, () -> player.setDeltaMovement(0f, 0.5f, 0f));
                     OnActionsTrigger.queueServerWork(20, () -> {
                         float scaling = 0;
                         double d0 = -Mth.sin(player.getYRot() * ((float) Math.PI / 180F));
@@ -174,6 +176,8 @@ public class Frostmourne extends SwordLikeItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
+        if (WACompatHooks.isAbilityInputTakenOver(entity))
+            return InteractionResultHolder.pass(entity.getItemInHand(hand));
         entity.startUsingItem(hand);
         return new InteractionResultHolder(InteractionResult.SUCCESS, entity.getItemInHand(hand));
     }
@@ -192,14 +196,12 @@ public class Frostmourne extends SwordLikeItem {
                     0.5f
             );
         }
-        if (entity instanceof Player player && player.tickCount % 20 == 0) {
-            player.playSound(SoundEvents.SOUL_ESCAPE, 1.8f, 1);
+        if (entity instanceof Player player) {
+            if (player.tickCount % 20 == 0)
+                player.playSound(SoundEvents.SOUL_ESCAPE, 1.8f, 1);
             int i = this.getUseDuration(stack) - pRemainingUseDuration;
-            var f = OnActionsTrigger.getPowerOverTime(i);
-            if (!entity.isShiftKeyDown()) {
-                if (f > 0.9D)
-                    playAnimAndEffects(player.level(), player, "rain_casting", SoundEvents.SOUL_ESCAPE, null, false);
-            }
+            if (i == RAIN_CASTING_TICK && !entity.isShiftKeyDown() && (!level.isClientSide() || player.isLocalPlayer()))
+                OnActionsTrigger.playPlayerAnimation(level, player, "rain_casting", false);
         }
         super.onUseTick(level, entity, stack, pRemainingUseDuration);
     }

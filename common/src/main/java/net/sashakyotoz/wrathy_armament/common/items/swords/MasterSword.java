@@ -30,7 +30,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOption;
+import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
@@ -38,12 +40,16 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentTags;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
+import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.List;
 
 public class MasterSword extends SwordLikeItem {
+    public static final int RECALL_DELAY = 20;
+    public static final int CIRCULAR_SPIN_TICKS = 8;
+    public static final int[] CIRCULAR_SPIN_STARTS = {0};
 
     public MasterSword(Properties properties) {
         super(properties);
@@ -79,14 +85,16 @@ public class MasterSword extends SwordLikeItem {
     public void rightClick(Player player, ItemStack stack) {
         OnActionsTrigger.addParticles(ParticleTypes.END_ROD, player.level(), player.getX(), player.getY(), player.getZ(), 4);
         CompoundTag tag = stack.getOrCreateTag();
-        playAnimAndEffects(player.level(), player,
-                player.getItemInHand(InteractionHand.MAIN_HAND).is(stack.getItem())
-                        ? "right_handed_circular_swing" : "left_handed_circular_swing",
-                WrathyArmamentSounds.LIGHT_SWING.get(), null, true);
-        OnActionsTrigger.queueServerWork(20, () -> {
-            if (tag.getDouble("playerX") != 0 && tag.getDouble("playerZ") != 0)
-                player.teleportTo(tag.getDouble("playerX"), tag.getDouble("playerY"), tag.getDouble("playerZ"));
-        });
+        playAnimAndEffects(player.level(), player, "right_handed_circular_swing", WrathyArmamentSounds.LIGHT_SWING.get(), null, true);
+        if (player.level().isClientSide()) {
+            if (OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player))
+                OnClientActionsTrigger.playCameraSpins(player, CIRCULAR_SPIN_STARTS, CIRCULAR_SPIN_TICKS, 360.0F, 0.0F, true);
+        } else {
+            OnActionsTrigger.queueServerWork(RECALL_DELAY, () -> {
+                if (tag.getDouble("playerX") != 0 && tag.getDouble("playerZ") != 0)
+                    player.teleportTo(tag.getDouble("playerX"), tag.getDouble("playerY"), tag.getDouble("playerZ"));
+            });
+        }
         player.getCooldowns().addCooldown(stack.getItem(), 20);
     }
 
@@ -99,10 +107,7 @@ public class MasterSword extends SwordLikeItem {
                 entity.setOwner(player);
                 level.addFreshEntity(entity);
             }
-            playAnimAndEffects(player.level(), player,
-                    player.getItemInHand(InteractionHand.MAIN_HAND).is(stack.getItem())
-                            ? "right_handed_wind_swing" : "left_handed_wind_swing",
-                    SoundEvents.BEACON_DEACTIVATE, new ColorableParticleOption("sparkle", 0, 0.5f, 1), true);
+            playAnimAndEffects(player.level(), player, "right_handed_wind_swing", SoundEvents.BEACON_DEACTIVATE, new ColorableParticleOption("sparkle", 0, 0.5f, 1), true);
             player.setDeltaMovement(-OnActionsTrigger.getXVector(1.25f, player.getYRot()), -OnActionsTrigger.getYVector(0.675f, player.getXRot()) + 0.25f, -OnActionsTrigger.getZVector(1.25f, player.getYRot()));
             player.getCooldowns().addCooldown(stack.getItem(), 50);
         }
@@ -110,7 +115,7 @@ public class MasterSword extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.BUBBLE_POP, 1.8f);
+        return SwingParticleHolder.ribbon(0xB0E0E0, false, 1.64F);
     }
 
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
@@ -140,6 +145,8 @@ public class MasterSword extends SwordLikeItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
+        if (WACompatHooks.isAbilityInputTakenOver(entity))
+            return InteractionResultHolder.pass(entity.getItemInHand(hand));
         entity.startUsingItem(hand);
         return new InteractionResultHolder(InteractionResult.SUCCESS, entity.getItemInHand(hand));
     }

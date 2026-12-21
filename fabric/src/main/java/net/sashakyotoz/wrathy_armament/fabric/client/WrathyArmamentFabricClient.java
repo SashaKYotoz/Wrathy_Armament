@@ -1,6 +1,7 @@
 package net.sashakyotoz.wrathy_armament.fabric.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -21,11 +22,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.sashakyotoz.wrathy_armament.client.WrathyArmamentClient;
 import net.sashakyotoz.wrathy_armament.common.blocks.gui.WorldshardWorkbenchScreen;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
 
 public class WrathyArmamentFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricClientNetworking.registerClientReceivers();
+        ClientTickEvents.END_CLIENT_TICK.register(client -> OnClientActionsTrigger.onClientTick());
 
         WrathyArmamentClient.registerEntityRenderers(new WrathyArmamentClient.EntityRendererRegistrar() {
             @Override

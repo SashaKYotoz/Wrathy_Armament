@@ -43,7 +43,7 @@ public class WrathyArmamentFabric implements ModInitializer {
 
         UseItemCallback.EVENT.register((player, level, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
-            if (!player.isSpectator())
+            if (!player.isSpectator() && !player.getCooldowns().isOnCooldown(stack.getItem()))
                 OnActionsTrigger.onRightClickItem(player, hand, stack);
             return InteractionResultHolder.pass(stack);
         });

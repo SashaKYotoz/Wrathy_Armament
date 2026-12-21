@@ -29,6 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.Config;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
@@ -63,7 +64,7 @@ public class PhantomLancer extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), 0.9f);
+        return SwingParticleHolder.ribbon(0x405088, true, 2.5F, WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), 1.0F, 3);
     }
 
     @Override
@@ -73,11 +74,16 @@ public class PhantomLancer extends SwordLikeItem {
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        int i = this.getUseDuration(stack) - timeLeft;
+        releaseCharge(stack, level, entity, this.getUseDuration(stack) - timeLeft);
+    }
+
+    public void releaseCharge(ItemStack stack, Level level, LivingEntity entity, int i) {
         if (i < 0)
             return;
         var f = OnActionsTrigger.getPowerOverTime(i);
         if (!((double) f < 0.75D)) {
+            if (entity instanceof Player player)
+                OnActionsTrigger.playPlayerAnimation(level, player, "phantom_lancer_thrust", true);
             entity.playSound(SoundEvents.PHANTOM_SWOOP);
             double d0 = -Mth.sin(entity.getYRot() * ((float) Math.PI / 180F));
             double d1 = Mth.cos(entity.getYRot() * ((float) Math.PI / 180F));
@@ -137,11 +143,10 @@ public class PhantomLancer extends SwordLikeItem {
 
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int pRemainingUseDuration) {
-        if (entity instanceof Player player && player.tickCount % 15 == 0) {
+        if (entity instanceof Player player) {
             int i = this.getUseDuration(stack) - pRemainingUseDuration;
-            var f = OnActionsTrigger.getPowerOverTime(i);
-            if (f < 0.75D)
-                OnActionsTrigger.playPlayerAnimation(player.level(), player, "phantom_lancer_swinging", true);
+            if (i == 0 && (!level.isClientSide() || player.isLocalPlayer()))
+                OnActionsTrigger.playPlayerAnimation(level, player, "phantom_lancer_swinging", false);
         }
         super.onUseTick(level, entity, stack, pRemainingUseDuration);
     }
@@ -173,6 +178,8 @@ public class PhantomLancer extends SwordLikeItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (WACompatHooks.isAbilityInputTakenOver(player))
+            return InteractionResultHolder.pass(player.getItemInHand(hand));
         player.startUsingItem(hand);
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand));
     }

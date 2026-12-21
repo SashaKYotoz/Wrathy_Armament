@@ -28,3 +28,21 @@ mandatory = true
 versionRange = "${sollib_version_range}"
 ordering = "AFTER"
 side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "playeranimator"
+mandatory = false
+versionRange = "${playeranimator_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "bettercombat"
+mandatory = false
+versionRange = "${bettercombat_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "epicfight"
+mandatory = false
+versionRange = "${epicfight_version_range}"
+ordering = "AFTER"
+side = "BOTH"

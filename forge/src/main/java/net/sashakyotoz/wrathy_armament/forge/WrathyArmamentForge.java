@@ -5,6 +5,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
+import net.sashakyotoz.wrathy_armament.common.compat.epicfight.WAEpicFightCompat;
+import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 @Mod(WrathyArmament.MOD_ID)
 public class WrathyArmamentForge {
@@ -16,5 +18,8 @@ public class WrathyArmamentForge {
         ForgeWAPlatform.register(modEventBus);
         WAForgeLootModifiers.register(modEventBus);
         modEventBus.addListener((FMLCommonSetupEvent event) -> ForgeWAPlatform.registerPackets());
+
+        if (OnActionsTrigger.isEpicFightIn())
+            WAEpicFightCompat.init(modEventBus);
     }
 }

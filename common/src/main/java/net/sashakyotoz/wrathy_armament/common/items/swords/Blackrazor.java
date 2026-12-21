@@ -60,7 +60,7 @@ public class Blackrazor extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.SOUL, 1.8f);
+        return SwingParticleHolder.ribbon(0x4B2A6B, false, 2.26F, ParticleTypes.SOUL, 1.0F, 4);
     }
 
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {

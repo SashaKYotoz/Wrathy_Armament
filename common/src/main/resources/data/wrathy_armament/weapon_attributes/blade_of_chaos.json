@@ -5,24 +5,33 @@
     "two_handed": false,
     "attacks": [
       {
-        "hitbox": "FORWARD_BOX",
+        "hitbox": "HORIZONTAL_PLANE",
+        "damage_multiplier": 1,
+        "angle": 120,
+        "upswing": 0.5,
+        "animation": "bettercombat:one_handed_slash_horizontal_right",
+        "swing_sound": {
+          "id": "bettercombat:sword_slash"
+        }
+      },
+      {
+        "hitbox": "HORIZONTAL_PLANE",
+        "damage_multiplier": 1,
+        "angle": 120,
+        "upswing": 0.5,
+        "animation": "bettercombat:one_handed_slash_horizontal_left",
+        "swing_sound": {
+          "id": "bettercombat:sword_slash"
+        }
+      },
+      {
+        "hitbox": "HORIZONTAL_PLANE",
         "damage_multiplier": 1.5,
         "angle": 360,
         "upswing": 0.5,
         "animation": "wrathy_armament:blade_of_chaos_cyclon",
         "swing_sound": {
           "id": "bettercombat:glaive_slash_slow"
-        }
-      },
-      {
-        "hitbox": "HORIZONTAL_PLANE",
-        "damage_multiplier": 1,
-        "angle": 360,
-        "upswing": 0.5,
-        "animation": "bettercombat:two_handed_spin",
-        "swing_sound": {
-          "id": "bettercombat:double_axe_swing",
-          "pitch": 1.25
         }
       }
     ]

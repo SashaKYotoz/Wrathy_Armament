@@ -58,6 +58,9 @@ dependencies {
 
     modCompileOnly "dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}"
     modCompileOnly "maven.modrinth:better-combat:${bettercombat_version}"
+    modCompileOnly "maven.modrinth:epic-fight:${epicfight_version}"
+    if (project.findProperty('withEpicFight')?.toString()?.toBoolean())
+        modRuntimeOnly "maven.modrinth:epic-fight:${epicfight_version}"
 
     modCompileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     modCompileOnly "mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}"

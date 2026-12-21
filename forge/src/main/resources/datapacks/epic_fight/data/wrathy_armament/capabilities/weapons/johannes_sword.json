@@ -1,0 +1,15 @@
+{
+  "type": "wrathy_armament:johannes_sword",
+  "collider": {
+    "number": 3,
+    "size": [0.5, 0.8, 0.88],
+    "center": [0.0, 0.0, -0.88]
+  },
+  "attributes": {
+    "common": {
+      "armor_negation": 20.0,
+      "impact": 4.4,
+      "max_strikes": 4
+    }
+  }
+}

@@ -123,6 +123,8 @@
   "jei.wrathy_armament.murasama": "Потужна катаноподібна зброя з серій Metal Gear \nдодано у мод згідно оригінальним зовнішнім виглядом в Metal Gear. \nАтаки й здібності додані згідно опису \nїх на вікіпедії Metal Gear. \nВеликодка: переназвіть лезо у Muramasa й воно зміниться",
   "jei.wrathy_armament.phantom_lancer": "Найперша зброя, що була додана в мод. \nЯвляє собою суміш коси та глефу з Minecraft Dungeons. \nУ моді можна отримати шляхом перемоги над SashaKYotoz у фантомній \nброні, що з'являється щочетвертої ночі, яку гравець не проспить",
   "pack.wrathy_armament": "Wrathly Armament Піксельні мечі",
+  "pack.wrathy_armament.epic_fight": "Wrathy Armament: набори рухів Epic Fight",
+  "pack.wrathy_armament.epic_fight.description": "Набори рухів і здібності Epic Fight для зброї Wrathy Armament",
   "structure.wrathy_armament.protection": "Структура, посилена магією, зупиняє цю дію",
   "subtitles.entity.moon_lord_hurt": "Місячний Лорд поранений",
   "subtitles.item.katana_swing": "Змах катани",

@@ -17,6 +17,7 @@
     "FogRendererMixin",
     "GuiGraphicsMixin",
     "ItemInHandLayerMixin",
+    "LivingEntityRendererMixin",
     "accessor.EntityModelSetAccessor",
     "accessor.ItemRendererAccessor"
   ],

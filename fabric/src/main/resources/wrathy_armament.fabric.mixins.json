@@ -8,8 +8,7 @@
     "FabricAnvilMenuMixin",
     "FabricEnchantmentHelperMixin",
     "FabricEnchantmentMixin",
-    "FabricLivingEntityMixin",
-    "FabricPlayerMixin"
+    "FabricLivingEntityMixin"
   ],
   "client": [
     "client.CameraInvoker",

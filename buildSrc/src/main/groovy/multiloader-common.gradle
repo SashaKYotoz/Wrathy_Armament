@@ -105,6 +105,9 @@ processResources {
             'forge_loader_version_range': forge_loader_version_range,
             'sollib_version_range'      : sollib_version_range,
             'anitexlib_version_range'   : anitexlib_version_range,
+            'playeranimator_version_range': playeranimator_version_range,
+            'bettercombat_version_range': bettercombat_version_range,
+            'epicfight_version_range'   : epicfight_version_range,
             'java_version'              : java_version
     ]
 

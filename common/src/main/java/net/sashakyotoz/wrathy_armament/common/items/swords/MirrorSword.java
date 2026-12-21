@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -25,8 +26,10 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
+import net.sashakyotoz.wrathy_armament.client.fx.WeaponTrailHooks;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
@@ -37,6 +40,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public class MirrorSword extends SwordLikeItem {
+    public static final int WIND_CYCLE_TICKS = 12;
+
     public MirrorSword(Properties properties) {
         super(properties);
     }
@@ -76,13 +81,8 @@ public class MirrorSword extends SwordLikeItem {
 
     @Override
     public void rightClickOnShiftClick(Player player, ItemStack stack) {
-        if (player.getMainHandItem().getItem() instanceof MirrorSword) {
-            spawnArcParticles(player, 21, true);
-            playAnimAndEffects(player.level(), player, "right_arm_mirror_swing", SoundEvents.FOX_SNIFF,ParticleTypes.CLOUD,true);
-        } else {
-            spawnArcParticles(player, 21, false);
-            playAnimAndEffects(player.level(), player, "left_arm_mirror_swing", SoundEvents.FOX_SNIFF,ParticleTypes.CLOUD,true);
-        }
+        spawnArcParticles(player, 21, player.getMainArm() == HumanoidArm.RIGHT);
+        playAnimAndEffects(player.level(), player, "right_arm_mirror_swing", SoundEvents.FOX_SNIFF, ParticleTypes.CLOUD, true);
         List<Entity> entities = player.level().getEntitiesOfClass(Entity.class, player.getBoundingBox().inflate(7));
         for (Entity entity : entities) {
             if (entity != player) {
@@ -107,7 +107,7 @@ public class MirrorSword extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.CLOUD,1.4f);
+        return SwingParticleHolder.ribbon(0xF0F0F0, true, 2.0F);
     }
 
     @Override
@@ -117,7 +117,10 @@ public class MirrorSword extends SwordLikeItem {
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-        int i = this.getUseDuration(stack) - timeLeft;
+        releaseCharge(stack, level, entity, this.getUseDuration(stack) - timeLeft);
+    }
+
+    public void releaseCharge(ItemStack stack, Level level, LivingEntity entity, int i) {
         if (i < 0)
             return;
         var f = OnActionsTrigger.getPowerOverTime(i);
@@ -171,8 +174,21 @@ public class MirrorSword extends SwordLikeItem {
 
     @Override
     public void onUseTick(Level pLevel, LivingEntity pLivingEntity, ItemStack pStack, int pRemainingUseDuration) {
-        if (pLivingEntity.tickCount % 12 == 0 && pLivingEntity instanceof Player player)
-            playAnimAndEffects(pLevel, player, "mirror_sword_wind_swinging", WrathyArmamentSounds.LIGHT_SWING.get(),null,true);
+        if (!(pLivingEntity instanceof Player player))
+            return;
+        int i = this.getUseDuration(pStack) - pRemainingUseDuration;
+        if (i % WIND_CYCLE_TICKS != 0)
+            return;
+        player.playSound(WrathyArmamentSounds.LIGHT_SWING.get());
+        if (i == 0) {
+            if (!pLevel.isClientSide() || player.isLocalPlayer())
+                OnActionsTrigger.playPlayerAnimation(pLevel, player, "mirror_sword_wind_swinging", true);
+        } else if (pLevel.isClientSide() && !WACompatHooks.isCompatAnimating(player)) {
+            if (player.isLocalPlayer())
+                WeaponTrailHooks.play(player, "mirror_sword_wind_swinging");
+            else
+                WeaponTrailHooks.playForOtherPlayer(player, "mirror_sword_wind_swinging");
+        }
     }
 
     @Override
@@ -200,6 +216,8 @@ public class MirrorSword extends SwordLikeItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand hand) {
         ItemStack stack = pPlayer.getItemInHand(hand);
+        if (WACompatHooks.isAbilityInputTakenOver(pPlayer))
+            return InteractionResultHolder.pass(stack);
         if (SwordsData.getDamageKeep(stack) > 0)
             pPlayer.startUsingItem(hand);
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);

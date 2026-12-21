@@ -28,11 +28,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
+import net.sashakyotoz.wrathy_armament.client.compat.BetterCombatCompat;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
 import net.sashakyotoz.wrathy_armament.client.fx.WeaponTrailHooks;
 import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulParticleOption;
-import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
 import net.sashakyotoz.wrathy_armament.common.network.WANetwork;
@@ -50,6 +52,13 @@ public class OnActionsTrigger {
         workQueue.add(new AbstractMap.SimpleEntry<>(action, tick));
     }
 
+    public static void queueWork(Level level, int tick, Runnable action) {
+        if (level.isClientSide())
+            OnClientActionsTrigger.queueClientWork(tick, action);
+        else
+            queueServerWork(tick, action);
+    }
+
     public static void onServerTickEnd() {
         List<AbstractMap.SimpleEntry<Runnable, Integer>> actions = new ArrayList<>();
         workQueue.forEach(work -> {
@@ -63,7 +72,7 @@ public class OnActionsTrigger {
 
     public static void onAttackEntity(Player player, Entity targetEntity) {
         ItemStack stack = player.getMainHandItem();
-        if (stack.getItem() instanceof SwordLikeItem swordLikeItem)
+        if (stack.getItem() instanceof SwordLikeItem swordLikeItem && !WACompatHooks.isCompatDrivenAttack(player))
             swordLikeItem.leftClickAttack(player, stack);
         if (stack.is(WrathyArmamentItems.MISTSPLITTER_REFORGED.get())) {
             if (player.isAlive() && targetEntity instanceof LivingEntity target) {
@@ -87,7 +96,7 @@ public class OnActionsTrigger {
     }
 
     public static void onLeftClickEmpty(Player player, ItemStack stack) {
-        if (stack.getItem() instanceof SwordLikeItem item)
+        if (stack.getItem() instanceof SwordLikeItem item && !WACompatHooks.isCompatDrivenAttack(player))
             item.leftClickAttack(player, stack);
     }
 
@@ -121,24 +130,17 @@ public class OnActionsTrigger {
 
     public static void onRightClickItem(Player player, InteractionHand hand, ItemStack stack) {
         if (hand != InteractionHand.MAIN_HAND) return;
+        if (WACompatHooks.isAbilityInputTakenOver(player)) return;
 
+        performRightClickAbility(player, stack, player.isCrouching());
+    }
+
+    public static void performRightClickAbility(Player player, ItemStack stack, boolean sneaking) {
         if (stack.getItem() instanceof SwordLikeItem swordLikeItem) {
-            if (!player.isCrouching())
+            if (!sneaking)
                 swordLikeItem.rightClick(player, stack);
             else
                 swordLikeItem.rightClickOnShiftClick(player, stack);
-        }
-        if (stack.is(WrathyArmamentItems.BLADE_OF_CHAOS.get())) {
-            if (player.isCrouching()) {
-                playPlayerAnimation(player.level(), player, "blade_ability_switch", true);
-                player.setPose(Pose.FALL_FLYING);
-            } else {
-                String behavior = BladeOfChaosEntity.PossibleBehavior.values()[stack.getOrCreateTag().getInt("StateIndex")].behaviorName;
-                if (behavior.equals(BladeOfChaosEntity.PossibleBehavior.CRUSH.behaviorName))
-                    playPlayerAnimation(player.level(), player, "nemean_crush", true);
-                else if (behavior.equals(BladeOfChaosEntity.PossibleBehavior.CYCLONE.behaviorName))
-                    playPlayerAnimation(player.level(), player, "crooked_throw_of_blades", true);
-            }
         }
     }
 
@@ -226,7 +228,7 @@ public class OnActionsTrigger {
         for (int i = 0; i < 360; i++) {
             if (i % 20 == 0) {
                 int finalI = i;
-                queueServerWork(finalI * 5 + delay, () -> level.addParticle(type, x + 0.25, y, z + 0.25, Math.cos(finalI) * 0.25d * modifier, 0.2d, Math.sin(finalI) * 0.25d * modifier));
+                queueWork(level, finalI * 5 + delay, () -> level.addParticle(type, x + 0.25, y, z + 0.25, Math.cos(finalI) * 0.25d * modifier, 0.2d, Math.sin(finalI) * 0.25d * modifier));
             }
         }
     }
@@ -234,7 +236,9 @@ public class OnActionsTrigger {
     public static void playPlayerAnimation(Level level, Player player, String path, boolean showParticleTrail) {
         if (level.isClientSide()) {
             WeaponTrailHooks.play(player, path);
-            if (isPlayerAnimatorIn())
+            if (useBetterCombatHooks())
+                BetterCombatCompat.cancelUpswing(player);
+            if (isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player))
                 PlayerAnimationCompat.playAnimation(player, path, showParticleTrail);
         } else if (player instanceof ServerPlayer serverPlayer) {
             WANetwork.sendToPlayersTracking(serverPlayer, new AbilityStartedPacket(serverPlayer.getId(), path));
@@ -249,6 +253,10 @@ public class OnActionsTrigger {
     }
     public static boolean isBetterCombatIn() {
         return Services.PLATFORM.isModLoaded("bettercombat");
+    }
+
+    public static boolean useBetterCombatHooks() {
+        return isBetterCombatIn() && !isEpicFightIn();
     }
 
     public static boolean isOculusIn() {

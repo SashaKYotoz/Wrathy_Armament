@@ -71,12 +71,23 @@ public class MistsplitterReforged extends SwordLikeItem {
         OnActionsTrigger.addParticles(option, player.level(),
                 player.getX(), player.getY() + 1, player.getZ(), 2);
         SwordsData.setDefenseMode(stack, !SwordsData.isDefenseModeOn(stack));
+        OnActionsTrigger.playPlayerAnimation(player.level(), player, "mistsplitter_defense", false);
         player.getCooldowns().addCooldown(stack.getItem(), 200);
     }
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return new SwingParticleHolder(ParticleTypes.END_ROD, 1.6f);
+        return SwingParticleHolder.ribbon(elementColor(SwordsData.getDefenceType(stack)), true, 2.0F);
+    }
+
+    public static int elementColor(String element) {
+        return switch (element) {
+            case "fire" -> 0xFF7A2A;
+            case "water" -> 0x3A8CFF;
+            case "earth" -> 0x8B5A2B;
+            case "elemental" -> 0xA855F7;
+            default -> 0xE8F4FF;
+        };
     }
 
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
