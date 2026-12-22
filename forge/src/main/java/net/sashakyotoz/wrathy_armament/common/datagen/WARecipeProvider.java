@@ -102,5 +102,16 @@ public class WARecipeProvider extends RecipeProvider implements IConditionBuilde
                 .pattern("ESs")
                 .unlockedBy("has_item", has(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE))
                 .save(recipeConsumer);
+        WorkbenchRecipeBuilder.shaped(WrathyArmamentItems.PURE_NAIL.get())
+                .define('W', Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE)
+                .define('C', WrathyArmamentItems.CRACKED_NAIL.get())
+                .define('E', Items.ECHO_SHARD)
+                .define('M', WrathyArmamentItems.SHARD_OF_CLEAR_MYTHRIL.get())
+                .define('N', Items.NETHERITE_INGOT)
+                .pattern("WEM")
+                .pattern("ECE")
+                .pattern("NEN")
+                .unlockedBy("has_item", has(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE))
+                .save(recipeConsumer);
     }
 }

@@ -86,7 +86,7 @@ public class PhantomLancer extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, null, "left_hand");
         addAbility(list, "phantom_lancer_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "phantom_lancer_circular_attack");
         list.add(CommonComponents.EMPTY);

@@ -28,14 +28,18 @@ public class WrathyArmamentItems {
     public static final ItemHolder HALF_ZATOICHI = WARegistryHelper.item("half_zatoichi", () -> new HalfZatoichi(new Item.Properties().rarity(ModRarity.LEGENDARY).stacksTo(1).durability(3200).fireResistant()));
     public static final ItemHolder MIRROR_SWORD = WARegistryHelper.item("mirror_sword", () -> new MirrorSword(new Item.Properties().rarity(ModRarity.LEGENDARY).stacksTo(1).durability(3200).fireResistant()));
     public static final ItemHolder BLACKRAZOR = WARegistryHelper.item("blackrazor", () -> new Blackrazor(new Item.Properties().rarity(ModRarity.LEGENDARY).stacksTo(1).durability(3200).fireResistant()));
+    public static final ItemHolder PURE_NAIL = WARegistryHelper.item("pure_nail", () -> new PureNail(new Item.Properties().rarity(ModRarity.LEGENDARY).stacksTo(1).durability(3200).fireResistant()));
 
     public static final ItemHolder COPPER_SWORD = WARegistryHelper.item("copper_sword", () -> new ItemWithDescription(new Item.Properties().stacksTo(1), "item.wrathy_armament.material"));
     public static final ItemHolder MEOWMERE = WARegistryHelper.item("meowmere", () -> new ItemWithDescription(new Item.Properties().stacksTo(1), "item.wrathy_armament.material"));
+    public static final ItemHolder CRACKED_NAIL = WARegistryHelper.item("cracked_nail", () -> new ItemWithDescription(new Item.Properties().stacksTo(1), "item.wrathy_armament.material"));
     public static final ItemHolder MYTHRIL_INGOT = WARegistryHelper.item("mythril_ingot", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
     public static final ItemHolder SHARD_OF_CLEAR_MYTHRIL = WARegistryHelper.item("shard_of_clear_mythril", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
     public static final ItemHolder SHARD_OF_ORICHALCUM = WARegistryHelper.item("shard_of_orichalcum", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
     public static final ItemHolder SHARD_OF_MECHANVIL = WARegistryHelper.item("shard_of_mechanvil", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
     public static final ItemHolder SHARD_OF_NETHERNESS = WARegistryHelper.item("shard_of_netherness", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
+
+    public static final ItemHolder MERIDIA_BEACON = WARegistryHelper.item("meridia_beacon", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
 
     public static final ItemHolder LUNAR_VOODOO_DOLL = WARegistryHelper.item("lunar_voodoo_doll", () -> new LunarVoodooDollItem(new Item.Properties(), "item.wrathy_armament.action_item"));
 

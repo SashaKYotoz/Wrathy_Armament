@@ -110,7 +110,7 @@ public class HalfZatoichi extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack stack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, "half_zatoichi", "right_hand");
         addAbility(list, "half_zatoichi_hint", WrathyArmamentItems.GOLD_TITLE_FORMAT, "half_zatoichi_attack");
         list.add(counter("half_zatoichi_charge", SwordsData.getCharge(stack)));

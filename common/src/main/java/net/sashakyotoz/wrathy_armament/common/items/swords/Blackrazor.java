@@ -66,7 +66,7 @@ public class Blackrazor extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack stack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, "blackrazor", "left_hand");
         addAbility(list, "blackrazor_hint", WrathyArmamentItems.PURPLE_TITLE_FORMAT, "blackrazor_attack");
         list.add(counter("frostmourne_charge", SwordsData.getCharge(stack)));

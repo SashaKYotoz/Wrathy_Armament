@@ -60,7 +60,7 @@ public class Frostmourne extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack stack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, "frostmourne", "right_hand");
         addAbility(list, "frostmourne_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "frostmourne_attack");
         list.add(CommonComponents.EMPTY);

@@ -188,7 +188,7 @@ public class BladeOfChaos extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, "blade_of_chaos", "right_hand");
         addAbility(list, "blade_of_chaos_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "blade_of_chaos_attack");
         list.add(CommonComponents.EMPTY);

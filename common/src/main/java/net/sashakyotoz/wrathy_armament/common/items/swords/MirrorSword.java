@@ -169,7 +169,7 @@ public class MirrorSword extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, null, "left_hand");
         addAbility(list, "mirror_sword_hint", WrathyArmamentItems.GOLD_TITLE_FORMAT, "mirror_sword_mirroring");
         list.add(counter("mirror_sword_charge", itemstack.getOrCreateTag().getFloat("damageKeep")));

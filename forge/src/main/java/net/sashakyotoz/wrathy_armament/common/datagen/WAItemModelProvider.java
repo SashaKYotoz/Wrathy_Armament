@@ -20,6 +20,7 @@ public class WAItemModelProvider extends ItemModelProvider {
         simpleMaterialItem(WrathyArmamentItems.SHARD_OF_MECHANVIL);
         simpleMaterialItem(WrathyArmamentItems.SHARD_OF_ORICHALCUM);
         simpleMaterialItem(WrathyArmamentItems.SHARD_OF_NETHERNESS);
+        simpleMaterialItem(WrathyArmamentItems.MERIDIA_BEACON);
         simpleMaterialItem(WrathyArmamentItems.LUNAR_VOODOO_DOLL);
     }
     private ItemModelBuilder simpleMaterialItem(ItemHolder item) {

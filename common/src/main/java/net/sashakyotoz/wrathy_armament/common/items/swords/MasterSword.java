@@ -103,7 +103,7 @@ public class MasterSword extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, "master_sword", "right_hand");
         addAbility(list, "master_sword_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "master_sword_attack");
         list.add(CommonComponents.EMPTY);

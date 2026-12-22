@@ -114,7 +114,7 @@ public class Murasama extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, itemstack.getHoverName().getString().contains("Blue") ? "zenith" : "murasama", "right_hand");
         addAbility(list, "murasama_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "murasama_attack");
     }

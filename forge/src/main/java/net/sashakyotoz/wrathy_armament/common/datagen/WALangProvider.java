@@ -121,6 +121,13 @@ public class WALangProvider extends LanguageProvider {
         add("item.wrathy_armament.blackrazor_hint", "Soul Hunter");
         add("item.wrathy_armament.blackrazor_attack", "Force and convert target's life into healing energy and a temporary boost of speed and strength for the wielder");
         add("item.wrathy_armament.blackrazor_hungry_timer", "Require new souls in: ");
+        add("item.wrathy_armament.pure_nail_hint", "Falling Strike");
+        add("item.wrathy_armament.pure_nail_falling_strike", "Strike an enemy below you while falling to bounce off it unharmed");
+        add("item.wrathy_armament.pure_nail_hint1", "Pale Arc");
+        add("item.wrathy_armament.pure_nail_pale_arc", "Hold and release to cut a wide arc that throws enemies back");
+        add("item.wrathy_armament.pure_nail_hint2", "Mend");
+        add("item.wrathy_armament.pure_nail_mend", "Sneak and hold while standing still to turn 3 charges into health");
+        add("item.wrathy_armament.pure_nail_charge", "Charges: ");
         add("item.wrathy_armament.game.master_sword", "-Original from The Legend of Zelda series");
         add("item.wrathy_armament.game.johannes_sword", "-Original from Rogue Legacy I");
         add("item.wrathy_armament.game.zenith", "-Original from Terraria");
@@ -130,7 +137,7 @@ public class WALangProvider extends LanguageProvider {
         add("item.wrathy_armament.game.mistsplitter", "-Original from Genshin Impact");
         add("item.wrathy_armament.game.half_zatoichi", "-Original from Team Fortress 2");
         add("item.wrathy_armament.game.blackrazor", "-Original from D&D");
-
+        add("item.wrathy_armament.game.pure_nail", "-Original from Hollow Knight");
 
         add("jei.wrathy_armament.phantom_lancer", """
                 First weapon that was added to the mod. \

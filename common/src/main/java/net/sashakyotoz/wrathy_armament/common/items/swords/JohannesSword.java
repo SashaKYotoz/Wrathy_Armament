@@ -85,7 +85,7 @@ public class JohannesSword extends SwordLikeItem {
     }
 
     @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
+    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
         addAbilityHeader(list, "johannes_sword", "right_hand");
         addAbility(list, "johannes_sword_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "johannes_sword_dash");
         list.add(CommonComponents.EMPTY);
