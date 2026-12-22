@@ -1,29 +1,20 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.BladeOfChaosEntity;
-import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
@@ -31,18 +22,12 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
 import java.util.List;
 
 public class BladeOfChaos extends SwordLikeItem {
 
     public BladeOfChaos(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void leftClickAttack(Player player, ItemStack stack) {
-
+        super(properties, 14, -2.8);
     }
 
     @Override
@@ -65,6 +50,8 @@ public class BladeOfChaos extends SwordLikeItem {
             BladeOfChaosEntity blade1 = new BladeOfChaosEntity(player.level(), stackInOffHand, player, behavior);
             player.getCooldowns().addCooldown(stack.getItem(), 10);
             OnActionsTrigger.queueServerWork(10, () -> {
+                if (!canThrow(player, blade, stackInMainHand, stackInOffHand))
+                    return;
                 switch (behavior) {
                     case "NEMEAN_CRUSH" -> {
                         blade.setDeltaMovement(OnActionsTrigger.getXVector(4, player.getYRot() - 10), OnActionsTrigger.getYVector(2, player.getXRot()),
@@ -86,10 +73,25 @@ public class BladeOfChaos extends SwordLikeItem {
                 }
                 player.level().addFreshEntity(blade);
                 player.level().addFreshEntity(blade1);
-                player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                player.getInventory().removeItem(stackInMainHand);
+                player.getInventory().removeItem(stackInOffHand);
             });
         }
+    }
+
+    private static boolean canThrow(Player player, BladeOfChaosEntity blade, ItemStack mainBlade, ItemStack offBlade) {
+        return player.isAlive() && !player.isRemoved() && player.level() == blade.level()
+                && holdsExactStack(player, mainBlade) && holdsExactStack(player, offBlade);
+    }
+
+    private static boolean holdsExactStack(Player player, ItemStack stack) {
+        if (stack.isEmpty())
+            return false;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i) == stack)
+                return true;
+        }
+        return false;
     }
 
     public static String throwAnimation(String behavior) {
@@ -101,13 +103,8 @@ public class BladeOfChaos extends SwordLikeItem {
     }
 
     @Override
-    public void rightClickOnShiftClick(Player player, ItemStack stack) {
-
-    }
-
-    @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return SwingParticleHolder.ribbon(0xE0A060, true, 1.6F, ParticleTypes.FLAME, 1.0F, 2);
+        return SwingParticleHolder.ribbon(0xE0A060, true, 1.6F, ParticleTypes.FLAME, 2);
     }
 
     @Override
@@ -117,10 +114,7 @@ public class BladeOfChaos extends SwordLikeItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (WACompatHooks.isAbilityInputTakenOver(player))
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
-        player.startUsingItem(hand);
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand));
+        return startCharging(player, hand);
     }
 
     private void spawnLavaEffect(Level level, double x, double y, double z) {
@@ -145,7 +139,7 @@ public class BladeOfChaos extends SwordLikeItem {
                 spawnLavaEffect(pLevel, player.getX(), player.getY(), player.getZ());
                 player.playSound(SoundEvents.LAVA_EXTINGUISH);
                 final Vec3 center = new Vec3(player.getX(), player.getY(), player.getZ());
-                List<Entity> entities = player.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(9 + f), e -> true).stream().sorted(Comparator.comparingDouble(entcnd -> entcnd.distanceToSqr(center))).toList();
+                List<Entity> entities = OnActionsTrigger.findEntitiesAround(player.level(), Entity.class, center, 9 + f);
                 for (Entity entityIterator : entities) {
                     if (entityIterator != null && entityIterator != pLivingEntity) {
                         if (player.getItemBySlot(EquipmentSlot.MAINHAND).is(pStack.getItem()) && !player.getCooldowns().isOnCooldown(pStack.getItem())) {
@@ -193,28 +187,11 @@ public class BladeOfChaos extends SwordLikeItem {
         }
     }
 
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 14 + getCurrentSparkles(stack) / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.8, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(slot);
-    }
-
     @Override
     public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
-        list.add(Component.translatable("item.wrathy_armament.game.blade_of_chaos").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
+        addAbilityHeader(list, "blade_of_chaos", "right_hand");
+        addAbility(list, "blade_of_chaos_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "blade_of_chaos_attack");
         list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.right_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.blade_of_chaos_hint").withStyle(WrathyArmamentItems.RED_DESCRIPTION_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.blade_of_chaos_attack").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.blade_of_chaos_hint1").withStyle(WrathyArmamentItems.RED_DESCRIPTION_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.blade_of_chaos_attack1").withStyle(WrathyArmamentItems.TITLE_FORMAT));
+        addAbility(list, "blade_of_chaos_hint1", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "blade_of_chaos_attack1");
     }
 }

@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.forge;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
@@ -79,28 +78,8 @@ public class ForgeWAPlatform implements IWAPlatform {
     }
 
     @Override
-    public void sendToServer(WAPacket packet) {
-        CHANNEL.sendToServer(packet);
-    }
-
-    @Override
-    public void sendToPlayer(ServerPlayer player, WAPacket packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
-    }
-
-    @Override
     public void sendToPlayersTracking(ServerPlayer player, WAPacket packet) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player), packet);
-    }
-
-    @Override
-    public void sendToPlayersTrackingAndSelf(ServerPlayer player, WAPacket packet) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
-    }
-
-    @Override
-    public void sendToAll(MinecraftServer server, WAPacket packet) {
-        CHANNEL.send(PacketDistributor.ALL.noArg(), packet);
     }
 
     @Override

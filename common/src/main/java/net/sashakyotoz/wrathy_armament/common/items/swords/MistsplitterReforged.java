@@ -1,20 +1,12 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -35,11 +27,7 @@ import java.util.List;
 public class MistsplitterReforged extends SwordLikeItem {
 
     public MistsplitterReforged(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void leftClickAttack(Player player, ItemStack stack) {
+        super(properties, 11.5, -2.2f);
     }
 
     @Override
@@ -90,26 +78,15 @@ public class MistsplitterReforged extends SwordLikeItem {
         };
     }
 
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 11.5f + (stack.getOrCreateTag().getInt("RestPower") + getCurrentSparkles(stack)) / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.2f, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(slot);
+    @Override
+    protected float getBonusDamage(ItemStack stack) {
+        return (SwordsData.getRestPower(stack) + getCurrentSparkles(stack)) / 2f;
     }
 
     @Override
     public void appendSwordsDesc(ItemStack itemstack, Level level, List<Component> list) {
-        list.add(Component.translatable("item.wrathy_armament.game.mistsplitter").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.right_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.mistsplitter_hint").withStyle(WrathyArmamentItems.PURPLE_TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.mistsplitter_attack").withStyle(WrathyArmamentItems.TITLE_FORMAT));
+        addAbilityHeader(list, "mistsplitter", "right_hand");
+        addAbility(list, "mistsplitter_hint", WrathyArmamentItems.PURPLE_TITLE_FORMAT, "mistsplitter_attack");
     }
 
     @Override

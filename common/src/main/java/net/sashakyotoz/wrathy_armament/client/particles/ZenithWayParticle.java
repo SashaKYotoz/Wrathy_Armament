@@ -8,7 +8,6 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.anitexlib.api.client.particle.render.GlowingParticleRenderType;
-import org.jetbrains.annotations.NotNull;
 
 public class ZenithWayParticle extends TextureSheetParticle {
 
@@ -84,21 +83,11 @@ public class ZenithWayParticle extends TextureSheetParticle {
         buffer.vertex(left1.x, left1.y, left1.z).uv(maxU, maxV).color(r, g, b, a).uv2(light).endVertex();
     }
 
-    public static @NotNull ZenithWayParticleProvider provider(SpriteSet spriteSet) {
-        return new ZenithWayParticleProvider(spriteSet);
-    }
-
-    public static class ZenithWayParticleProvider implements ParticleProvider<SimpleParticleType> {
-        private final SpriteSet spriteSet;
-
-        public ZenithWayParticleProvider(SpriteSet spriteSet) {
-            this.spriteSet = spriteSet;
-        }
-
-        public Particle createParticle(@NotNull SimpleParticleType typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            ZenithWayParticle particle = new ZenithWayParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
+    public static ParticleProvider<SimpleParticleType> provider(SpriteSet spriteSet) {
+        return (option, level, x, y, z, xSpeed, ySpeed, zSpeed) -> {
+            ZenithWayParticle particle = new ZenithWayParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
             particle.pickSprite(spriteSet);
             return particle;
-        }
+        };
     }
 }

@@ -88,7 +88,6 @@ public class WALangProvider extends LanguageProvider {
         add("item.wrathy_armament.phantom_lancer_circular_attack", "Creates explosion, that hits nearby mobs");
         add("item.wrathy_armament.left_hand", "When player holds item in left hand:");
         add("item.wrathy_armament.right_hand", "When player holds item in right hand:");
-        add("death.attack.wrathy_armament.phantom_shock_attack", "Causes splash, that hits mobs within radius of 6 blocks");
         add("item.wrathy_armament.phantom_lancer_sweep_attack", "Shoots wave of small phantoms in range of 16 blocks forward to player's view");
         add("item.wrathy_armament.johannes_sword_hint", "- Dash");
         add("item.wrathy_armament.johannes_sword_dash", "Push player forward to side of its view");
@@ -122,7 +121,6 @@ public class WALangProvider extends LanguageProvider {
         add("item.wrathy_armament.blackrazor_hint", "Soul Hunter");
         add("item.wrathy_armament.blackrazor_attack", "Force and convert target's life into healing energy and a temporary boost of speed and strength for the wielder");
         add("item.wrathy_armament.blackrazor_hungry_timer", "Require new souls in: ");
-        //game of origin
         add("item.wrathy_armament.game.master_sword", "-Original from The Legend of Zelda series");
         add("item.wrathy_armament.game.johannes_sword", "-Original from Rogue Legacy I");
         add("item.wrathy_armament.game.zenith", "-Original from Terraria");
@@ -133,7 +131,6 @@ public class WALangProvider extends LanguageProvider {
         add("item.wrathy_armament.game.half_zatoichi", "-Original from Team Fortress 2");
         add("item.wrathy_armament.game.blackrazor", "-Original from D&D");
 
-        //jei info
 
         add("jei.wrathy_armament.phantom_lancer", """
                 First weapon that was added to the mod. \
@@ -237,10 +234,7 @@ public class WALangProvider extends LanguageProvider {
 
     private void addDeathDescriptions() {
         add("death.attack.wrathy_armament.phantom_shock_message", "Overshocked by phantoms");
-        add("death.attack.wrathy_armament.blade_of_chaos_message", "Burnt to a crisp");
-        add("death.attack.wrathy_armament.frostmourne_message", "Take out of soul");
         add("death.attack.wrathy_armament.nightmare_jumping", "Set to dust");
-        add("death.attack.wrathy_armament.johannes_sword_spears", "Spear stabbed");
     }
 
     private void addBossDescriptions() {

@@ -7,16 +7,15 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.common.datagen.loot.AddItemModifier;
-import net.sashakyotoz.wrathy_armament.common.datagen.loot.AddSusSandItemModifier;
+import net.sashakyotoz.wrathy_armament.common.datagen.loot.ItemLootModifier;
 
 public class WAForgeLootModifiers {
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, WrathyArmament.MOD_ID);
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_ITEM =
-            LOOT_MODIFIER_SERIALIZERS.register("add_item", AddItemModifier.CODEC);
+            LOOT_MODIFIER_SERIALIZERS.register("add_item", ItemLootModifier.ADD_CODEC);
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_SUS_SAND_ITEM =
-            LOOT_MODIFIER_SERIALIZERS.register("add_sus_sand_item", AddSusSandItemModifier.CODEC);
+            LOOT_MODIFIER_SERIALIZERS.register("add_sus_sand_item", ItemLootModifier.REPLACE_CODEC);
 
     public static void register(IEventBus modBus) {
         LOOT_MODIFIER_SERIALIZERS.register(modBus);

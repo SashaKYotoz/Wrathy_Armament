@@ -1,18 +1,11 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -33,12 +26,7 @@ public class JohannesSword extends SwordLikeItem {
     public static final int DASH_DELAY = 10;
 
     public JohannesSword(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void leftClickAttack(Player player, ItemStack stack) {
-
+        super(properties, 13, -2.8);
     }
 
     @Override
@@ -93,32 +81,15 @@ public class JohannesSword extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return SwingParticleHolder.ribbon(0x8B0000, false, 1.76F, ParticleTypes.SMOKE, 1.0F, 2);
-    }
-
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 13 + stack.getOrCreateTag().getInt("Sparkles") / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.8, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(slot);
+        return SwingParticleHolder.ribbon(0x8B0000, false, 1.76F, ParticleTypes.SMOKE, 2);
     }
 
     @Override
     public void appendSwordsDesc(ItemStack itemstack, Level world, List<Component> list) {
-        list.add(Component.translatable("item.wrathy_armament.game.johannes_sword").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
+        addAbilityHeader(list, "johannes_sword", "right_hand");
+        addAbility(list, "johannes_sword_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "johannes_sword_dash");
         list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.right_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.johannes_sword_hint").withStyle(WrathyArmamentItems.RED_DESCRIPTION_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.johannes_sword_dash").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.johannes_sword_hint1").withStyle(WrathyArmamentItems.RED_DESCRIPTION_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.johannes_sword_spear_attack").withStyle(WrathyArmamentItems.TITLE_FORMAT));
+        addAbility(list, "johannes_sword_hint1", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "johannes_sword_spear_attack");
     }
 
     @Override

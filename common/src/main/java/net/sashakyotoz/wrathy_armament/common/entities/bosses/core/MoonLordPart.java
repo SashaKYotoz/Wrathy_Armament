@@ -62,7 +62,6 @@ public class MoonLordPart extends Entity {
             this.entityData.set(HEALTH_POINTS, getHealthPoints() - amount);
             this.parentMob.damageTakenByPart.put(this.name,3);
             this.playSound(WrathyArmamentSounds.MOON_LORD_HURT.get(),1.1f,0.9f);
-//            WrathyArmament.LOGGER.debug("Moon Lord's {} HPs: {}",this.name,getHealthPoints());
             return !this.isInvulnerableTo(damageSource);
         }
         else{

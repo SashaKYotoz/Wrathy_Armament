@@ -43,13 +43,7 @@ legacyForge {
     }
 }
 
-sourceSets.main.resources {
-    srcDir rootProject.file('common/src/main/generated')
-    exclude '.cache'
-}
-
 dependencies {
-    compileOnly project(':common')
     compileOnly 'org.jetbrains:annotations:24.1.0'
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 

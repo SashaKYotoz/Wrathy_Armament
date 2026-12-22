@@ -1,7 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.blocks.entities;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -31,7 +30,6 @@ import net.sashakyotoz.wrathy_armament.common.blocks.gui.WorldshardWorkbenchMenu
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.XPTiers;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlockEntities;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -144,10 +142,13 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
     }
 
     public void tick(Level level, BlockPos pos, BlockState state, WorldshardWorkbenchBlockEntity blockEntity) {
+        int previousProgress = blockEntity.progress;
         ItemStack mainStack = blockEntity.itemHandler.getStackInSlot(0);
+        Optional<WorldshardWorkbenchRecipe> recipe = getCurrentRecipe();
+        boolean canCraft = canCraft(recipe);
         if (level.isClientSide()) {
             if (mainStack.getItem() instanceof SwordLikeItem) {
-                if (mainStack.getOrCreateTag().getInt("Sparkles") < 5) {
+                if (hasRoomForUpgrade() && mainStack.getOrCreateTag().getInt("Sparkles") < 5) {
                     if (mainStack.getOrCreateTag().getInt("CombatExperience") > XPTiers.values()[mainStack.getOrCreateTag().getInt("Sparkles")].getNeededXP()) {
                         int remainingUseTicks = blockEntity.maxProgress - blockEntity.progress;
                         float sin = (float) Math.sin(remainingUseTicks * Math.PI / 10);
@@ -159,14 +160,14 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
                     }
                 }
             }
-            if (hasRecipe()) {
+            if (canCraft) {
                 if (blockEntity.progress % 15 == 0)
                     level.playLocalSound(pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 1.5f, 0.75f, true);
             }
         }
         boolean isCraftingAction = mainStack.getItem() instanceof SmithingTemplateItem;
         float[] colors = new float[3];
-        switch (this.getModelVariantForRecipe()) {
+        switch (getModelVariant(recipe)) {
             case 0 -> {
                 colors[0] = 0.1f;
                 colors[1] = 1f;
@@ -188,23 +189,22 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
                 colors[2] = 0.1f;
             }
         }
-        if (hasRecipe() || (!isCraftingAction && mainStack.getItem() instanceof SwordLikeItem)) {
+        if (canCraft || (!isCraftingAction && mainStack.getItem() instanceof SwordLikeItem)) {
             if (isCraftingAction) {
                 if (RandomSource.create().nextBoolean())
                     blockEntity.progress++;
             } else {
-                if (mainStack.getOrCreateTag().getInt("Sparkles") < 5) {
+                if (hasRoomForUpgrade() && mainStack.getOrCreateTag().getInt("Sparkles") < 5) {
                     if (mainStack.getOrCreateTag().getInt("CombatExperience") > XPTiers.values()[mainStack.getOrCreateTag().getInt("Sparkles")].getNeededXP())
                         blockEntity.progress++;
                 }
             }
             if (blockEntity.progress % 2 == 0 && level instanceof ServerLevel serverLevel)
                 serverLevel.sendParticles(new ColorableParticleOption("sparkle", colors[0], colors[1], colors[2]), pos.getX() + 0.5f, pos.getY() + 1, pos.getZ() + 0.5f, 2, 0, 0, 0, 0.5f);
-            setChanged(level, pos, state);
             if (blockEntity.progress >= blockEntity.maxProgress) {
                 if (isCraftingAction)
                     craftItem(blockEntity);
-                else {
+                else if (hasRoomForUpgrade()) {
                     ItemStack modifiedStack = mainStack.copy();
                     modifiedStack.getOrCreateTag().putInt("CombatExperience", modifiedStack.getOrCreateTag().getInt("CombatExperience") - XPTiers.values()[modifiedStack.getOrCreateTag().getInt("Sparkles")].getNeededXP());
                     modifiedStack.getOrCreateTag().putInt("Sparkles", modifiedStack.getOrCreateTag().getInt("Sparkles") + 1);
@@ -213,10 +213,14 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
                     blockEntity.resetProgress();
                 }
             }
-        } else {
+        } else
             blockEntity.resetProgress();
+        if (blockEntity.progress != previousProgress)
             setChanged(level, pos, state);
-        }
+    }
+
+    private boolean hasRoomForUpgrade() {
+        return this.itemHandler.getStackInSlot(9).isEmpty();
     }
 
     private void resetProgress() {
@@ -228,10 +232,13 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
     }
 
     public int getModelVariantForRecipe() {
-        if (getCurrentRecipe().isEmpty())
+        return getModelVariant(getCurrentRecipe());
+    }
+
+    private static int getModelVariant(Optional<WorldshardWorkbenchRecipe> matchedRecipe) {
+        if (matchedRecipe.isEmpty())
             return -1;
         else {
-            Optional<WorldshardWorkbenchRecipe> matchedRecipe = getCurrentRecipe();
             ItemStack stackToIdentifyModel = matchedRecipe.get().getResultItem(null);
             if (stackToIdentifyModel.is(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE))
                 return 0;
@@ -259,8 +266,10 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
     }
 
     public boolean hasRecipe() {
-        Optional<WorldshardWorkbenchRecipe> recipe = getCurrentRecipe();
+        return canCraft(getCurrentRecipe());
+    }
 
+    private boolean canCraft(Optional<WorldshardWorkbenchRecipe> recipe) {
         if (recipe.isEmpty()) {
             return false;
         }

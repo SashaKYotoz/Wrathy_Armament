@@ -30,11 +30,6 @@ dependencies {
     modRuntimeOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
 }
 
-sourceSets.main.resources {
-    srcDir rootProject.file('common/src/main/generated')
-    exclude '.cache'
-}
-
 loom {
     accessWidenerPath.set(project(":common").file("src/main/resources/${mod_id}.accesswidener"))
     runs {

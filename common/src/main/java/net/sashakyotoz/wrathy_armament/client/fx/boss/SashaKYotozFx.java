@@ -20,7 +20,6 @@ import java.util.List;
 
 public class SashaKYotozFx {
     public static final int SK_PRIMARY = 0x405088;
-    public static final int SK_SHADE = 0x182038;
     public static final int SK_HIGHLIGHT = 0x58C8F8;
 
     public static final float SHOCK_HIT_TICK = 30.0F;

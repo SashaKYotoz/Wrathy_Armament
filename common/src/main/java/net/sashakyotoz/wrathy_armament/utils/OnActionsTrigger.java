@@ -1,7 +1,9 @@
 package net.sashakyotoz.wrathy_armament.utils;
 
 import java.util.*;
+import org.jetbrains.annotations.Nullable;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
 import net.lcc.sollib.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -19,17 +21,15 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.Config;
-import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.compat.BetterCombatCompat;
 import net.sashakyotoz.wrathy_armament.client.compat.PlayerAnimationCompat;
 import net.sashakyotoz.wrathy_armament.client.fx.WeaponTrailHooks;
@@ -42,7 +42,6 @@ import net.sashakyotoz.wrathy_armament.common.network.packets.AbilityStartedPack
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentTags;
 
 public class OnActionsTrigger {
 
@@ -60,14 +59,22 @@ public class OnActionsTrigger {
     }
 
     public static void onServerTickEnd() {
-        List<AbstractMap.SimpleEntry<Runnable, Integer>> actions = new ArrayList<>();
-        workQueue.forEach(work -> {
+        List<Runnable> actions = new ArrayList<>();
+        Iterator<AbstractMap.SimpleEntry<Runnable, Integer>> iterator = workQueue.iterator();
+        while (iterator.hasNext()) {
+            AbstractMap.SimpleEntry<Runnable, Integer> work = iterator.next();
             work.setValue(work.getValue() - 1);
-            if (work.getValue() == 0)
-                actions.add(work);
-        });
-        actions.forEach(e -> e.getKey().run());
-        workQueue.removeAll(actions);
+            if (work.getValue() <= 0) {
+                actions.add(work.getKey());
+                iterator.remove();
+            }
+        }
+        actions.forEach(Runnable::run);
+    }
+
+    public static void onServerStopped() {
+        workQueue.clear();
+        KeeperStructures.clear();
     }
 
     public static void onAttackEntity(Player player, Entity targetEntity) {
@@ -77,15 +84,15 @@ public class OnActionsTrigger {
         if (stack.is(WrathyArmamentItems.MISTSPLITTER_REFORGED.get())) {
             if (player.isAlive() && targetEntity instanceof LivingEntity target) {
                 if (SwordsData.isDefenseModeOn(stack)) {
-                    if (target.getMobType() == MobType.UNDEAD && SwordsData.getDefenceType(stack).equals("earth"))
-                        target.hurt(player.damageSources().playerAttack(player), 1 + stack.getOrCreateTag().getInt("Sparkles"));
-                    if (target.getMobType() == MobType.WATER && SwordsData.getDefenceType(stack).equals("water"))
-                        target.hurt(player.damageSources().playerAttack(player), 1 + stack.getOrCreateTag().getInt("Sparkles"));
-                    if (target instanceof FlyingMob && SwordsData.getDefenceType(stack).equals("air"))
-                        target.hurt(player.damageSources().playerAttack(player), 1 + stack.getOrCreateTag().getInt("Sparkles"));
-                    if (target.fireImmune() && SwordsData.getDefenceType(stack).equals("fire"))
-                        target.hurt(player.damageSources().playerAttack(player), 1 + stack.getOrCreateTag().getInt("Sparkles"));
-                    if (target.getMobType() == MobType.UNDEFINED && SwordsData.getDefenceType(stack).equals("elemental"))
+                    boolean weakToElement = switch (SwordsData.getDefenceType(stack)) {
+                        case "earth" -> target.getMobType() == MobType.UNDEAD;
+                        case "water" -> target.getMobType() == MobType.WATER;
+                        case "air" -> target instanceof FlyingMob;
+                        case "fire" -> target.fireImmune();
+                        case "elemental" -> target.getMobType() == MobType.UNDEFINED;
+                        default -> false;
+                    };
+                    if (weakToElement)
                         target.hurt(player.damageSources().playerAttack(player), 1 + stack.getOrCreateTag().getInt("Sparkles"));
                     stack.hurtAndBreak(2, player, player1 -> player1.broadcastBreakEvent(InteractionHand.MAIN_HAND));
                     if (player.getRandom().nextFloat() > 0.875)
@@ -102,30 +109,35 @@ public class OnActionsTrigger {
 
     public static void onLivingDeath(LivingEntity entity, DamageSource source) {
         if (source.getEntity() instanceof Player player) {
-            if (player.getMainHandItem().is(WrathyArmamentItems.HALF_ZATOICHI.get())) {
-                if (player.getMainHandItem().getOrCreateTag().getInt("charge") < 3)
-                    player.getMainHandItem().getOrCreateTag().putInt("charge", player.getMainHandItem().getOrCreateTag().getInt("charge") + 1);
-                player.addEffect(new MobEffectInstance(MobEffects.HEAL, 10, 1 + player.getMainHandItem().getOrCreateTag().getInt("charge")));
+            ItemStack stack = player.getMainHandItem();
+            if (stack.is(WrathyArmamentItems.HALF_ZATOICHI.get())) {
+                addCharge(stack, 3);
+                player.addEffect(new MobEffectInstance(MobEffects.HEAL, 10, 1 + SwordsData.getCharge(stack)));
             }
-            if (player.getMainHandItem().is(WrathyArmamentItems.FROSTMOURNE.get())) {
-                if (player.getMainHandItem().getOrCreateTag().getInt("charge") < 5)
-                    player.getMainHandItem().getOrCreateTag().putInt("charge", player.getMainHandItem().getOrCreateTag().getInt("charge") + 1);
-                CapturedSoulParticleOption option = new CapturedSoulParticleOption(new EntityPositionSource(entity, 0), 30, 0.25f, 0.25f, 0.75f);
-                if (player.level() instanceof ServerLevel level)
-                    level.sendParticles(option, player.getX(), player.getY(), player.getZ(), 1, 0, 0, 0, 0);
+            if (stack.is(WrathyArmamentItems.FROSTMOURNE.get())) {
+                addCharge(stack, 5);
+                sendCapturedSoul(player, entity, 0.75f);
             }
-            if (player.getMainHandItem().is(WrathyArmamentItems.BLACKRAZOR.get())) {
-                if (player.getMainHandItem().getOrCreateTag().getInt("charge") < 20)
-                    player.getMainHandItem().getOrCreateTag().putInt("charge", player.getMainHandItem().getOrCreateTag().getInt("charge") + 1);
-                CapturedSoulParticleOption option = new CapturedSoulParticleOption(new EntityPositionSource(entity, 0), 30, 0.25f, 0.25f, 0.25f);
+            if (stack.is(WrathyArmamentItems.BLACKRAZOR.get())) {
+                addCharge(stack, 20);
+                sendCapturedSoul(player, entity, 0.25f);
                 if (player.level() instanceof ServerLevel level) {
-                    level.sendParticles(option, player.getX(), player.getY(), player.getZ(), 1, 0, 0, 0, 0);
                     level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1, player.getZ(), 5, 0, 1, 0, 1);
                     player.addEffect(new MobEffectInstance(MobEffects.HEAL, 10, 1));
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 1));
                 }
             }
         }
+    }
+
+    private static void addCharge(ItemStack stack, int maxCharge) {
+        if (SwordsData.getCharge(stack) < maxCharge)
+            SwordsData.setCharge(stack, SwordsData.getCharge(stack) + 1);
+    }
+
+    private static void sendCapturedSoul(Player player, LivingEntity victim, float blue) {
+        if (player.level() instanceof ServerLevel level)
+            level.sendParticles(new CapturedSoulParticleOption(new EntityPositionSource(victim, 0), 30, 0.25f, 0.25f, blue), player.getX(), player.getY(), player.getZ(), 1, 0, 0, 0, 0);
     }
 
     public static void onRightClickItem(Player player, InteractionHand hand, ItemStack stack) {
@@ -176,7 +188,7 @@ public class OnActionsTrigger {
 
     private static boolean isCloseToProtectedStructure(Player player) {
         if (player.level() instanceof ServerLevel serverLevel && !player.isCreative()) {
-            BlockPos pos = serverLevel.findNearestMapStructure(WrathyArmamentTags.Structures.VISIBLE_FOR_MASTER_SWORD, player.getOnPos(), 96, false);
+            BlockPos pos = KeeperStructures.findNearest(serverLevel, player.getOnPos());
             if (pos != null) {
                 double distanceSquared = player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ());
                 double normalizedDistance = Math.min(distanceSquared / 4613, 10.0);
@@ -194,15 +206,46 @@ public class OnActionsTrigger {
                 damage = RandomSource.create().nextInt(3, 6);
             player.teleportTo(entity.getX(), entity.getY(), entity.getZ());
             player.playSound(WrathyArmamentSounds.ITEM_LANCER_SHOT.get());
-            entity.hurt(new DamageSource(entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
-                @Override
-                public Component getLocalizedDeathMessage(LivingEntity entity1) {
-                    return Component.translatable("death.attack.wrathy_armament.nightmare_jumping");
-                }
-            }, amount + damage);
+            entity.hurt(genericDamage(entity.level(), Component.translatable("death.attack.wrathy_armament.nightmare_jumping")), amount + damage);
             if (entity.isAlive())
                 entity.setDeltaMovement(0, RandomSource.create().nextInt(5, 15) / 10f, 0);
         }
+    }
+
+    public static void walkBeam(Level level, LivingEntity caster, int steps, Consumer<BlockPos> action) {
+        float distance = 0;
+        for (int i = 0; i < steps; i++) {
+            if (!level.getBlockState(findBeamBlock(level, caster, distance)).canOcclude())
+                distance++;
+            action.accept(findBeamBlock(level, caster, distance));
+        }
+    }
+
+    public static BlockPos findBeamBlock(Level level, LivingEntity caster, float distance) {
+        Vec3 eyes = caster.getEyePosition(1f);
+        return level.clip(new ClipContext(eyes, eyes.add(caster.getViewVector(1f).scale(distance)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, caster)).getBlockPos();
+    }
+
+    public static <T extends Entity> List<T> findEntitiesAround(Level level, Class<T> type, Vec3 center, double radius) {
+        return level.getEntitiesOfClass(type, new AABB(center, center).inflate(radius), entity -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
+    }
+
+    public static <T extends Entity> @Nullable T findNearest(Level level, Class<T> type, AABB area, Vec3 center) {
+        T nearest = null;
+        for (T entity : level.getEntitiesOfClass(type, area, candidate -> true)) {
+            if (nearest == null || entity.distanceToSqr(center) < nearest.distanceToSqr(center))
+                nearest = entity;
+        }
+        return nearest;
+    }
+
+    public static DamageSource genericDamage(Level level, Component deathMessage) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
+            @Override
+            public Component getLocalizedDeathMessage(LivingEntity victim) {
+                return deathMessage;
+            }
+        };
     }
 
     public static double getXVector(double speed, double yaw) {

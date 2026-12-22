@@ -110,6 +110,27 @@ public class LichMyrmidon extends OwnerableMob {
                 }
             }
         });
+        this.goalSelector.addGoal(2, new Goal() {
+            {
+                this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+            }
+
+            public boolean canUse() {
+                return LichMyrmidon.this.getTarget() == null && LichMyrmidon.this.getOwner() instanceof Player player && player.isAlive()
+                        && player.level() == LichMyrmidon.this.level() && LichMyrmidon.this.distanceToSqr(player) > 16;
+            }
+
+            @Override
+            public boolean requiresUpdateEveryTick() {
+                return true;
+            }
+
+            @Override
+            public void tick() {
+                Vec3 vec3d = LichMyrmidon.this.getOwner().getEyePosition(1);
+                LichMyrmidon.this.moveControl.setWantedPosition(vec3d.x, vec3d.y, vec3d.z, 0.6);
+            }
+        });
         this.targetSelector.addGoal(1, new MobCopyOwnerTargetGoal(this));
     }
 
@@ -155,13 +176,19 @@ public class LichMyrmidon extends OwnerableMob {
             this.setOwner(this.getNearestPlayer());
         if (this.timeToVanish() > 0) {
             this.entityData.set(TIME_TO_VANISH, this.timeToVanish() - 1);
-            if (this.getTarget() == null && this.getOwner() != null)
-                this.setTarget(this.getOwner().getLastHurtMob());
+            if (this.getTarget() != null && !this.getTarget().isAlive())
+                this.setTarget(null);
+            if (this.getTarget() == null && this.getOwner() != null) {
+                LivingEntity victim = this.getOwner().getLastHurtMob();
+                if (victim != null && victim != this && victim.isAlive())
+                    this.setTarget(victim);
+            }
         } else if (this.timeToVanish() <= 0 || this.isOnFire()) {
             this.despawn.start(this.tickCount);
-            if (this.level() instanceof ServerLevel level)
+            if (this.level() instanceof ServerLevel level) {
                 level.sendParticles(WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), this.getZ(), this.getY(), this.getZ(), 18, 1, -1, 1, 0.5f);
-            OnActionsTrigger.queueServerWork(10, this::discard);
+                OnActionsTrigger.queueServerWork(10, this::discard);
+            }
         }
         if (this.getPose() == Pose.ROARING)
             this.attack.start(this.tickCount);

@@ -1,7 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,6 +25,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.ResetAngerTarget
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.core.PersistentAngerMob;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.OwnerableMob;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -179,12 +178,7 @@ public abstract class BossLikePathfinderMob extends PathfinderMob implements Ene
     public void hitNearbyMobs(Component customDeathName, float damage, int radius) {
         LivingEntity victim = this.findAreaVictim(radius);
         if (victim != null) {
-            victim.hurt(new DamageSource(victim.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
-                @Override
-                public Component getLocalizedDeathMessage(@NotNull LivingEntity _msgEntity) {
-                    return customDeathName;
-                }
-            }, damage);
+            victim.hurt(OnActionsTrigger.genericDamage(victim.level(), customDeathName), damage);
         }
     }
 

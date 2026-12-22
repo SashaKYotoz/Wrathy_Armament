@@ -7,11 +7,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.Items;
 
 public class WARangedBowAttackGoal<T extends Mob & RangedAttackMob> extends Goal {
     private final T mob;
@@ -23,10 +20,6 @@ public class WARangedBowAttackGoal<T extends Mob & RangedAttackMob> extends Goal
     private boolean strafingClockwise;
     private boolean strafingBackwards;
     private int strafingTime = -1;
-
-    public <M extends Monster & RangedAttackMob> WARangedBowAttackGoal(M mob, double speedModifier, int attackIntervalMin, float attackRadius){
-        this((T) mob, speedModifier, attackIntervalMin, attackRadius);
-    }
 
     public WARangedBowAttackGoal(T p_25792_, double p_25793_, int p_25794_, float p_25795_) {
         this.mob = p_25792_;

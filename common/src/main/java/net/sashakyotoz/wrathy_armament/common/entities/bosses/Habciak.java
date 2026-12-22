@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ElytraItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -86,8 +87,8 @@ public class Habciak extends BossLikePathfinderMob {
                 this.playSound(SoundEvents.GENERIC_EAT, 1.5f, 2);
             }
             if (this.getTarget() instanceof Player player) {
-                this.setItemSlot(EquipmentSlot.HEAD, player.getItemBySlot(EquipmentSlot.HEAD));
-                this.setItemSlot(EquipmentSlot.CHEST, player.getItemBySlot(EquipmentSlot.CHEST));
+                this.mirrorEquipment(player, EquipmentSlot.HEAD);
+                this.mirrorEquipment(player, EquipmentSlot.CHEST);
                 if (this.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem) {
                     if (this.onGround() && this.getRandom().nextInt(0, 11) == 5)
                         this.addDeltaMovement(new Vec3(0, 1f, 0));
@@ -99,15 +100,33 @@ public class Habciak extends BossLikePathfinderMob {
                                 this.getDeltaMovement().y(),
                                 OnActionsTrigger.getZVector(0.25f, this.getYRot())));
                 }
-                this.setItemSlot(EquipmentSlot.LEGS, player.getItemBySlot(EquipmentSlot.LEGS));
-                this.setItemSlot(EquipmentSlot.FEET, player.getItemBySlot(EquipmentSlot.FEET));
-                this.setItemSlot(EquipmentSlot.OFFHAND, player.getItemBySlot(EquipmentSlot.OFFHAND));
-                if (!this.isInPose(HabciakPose.BYPASSING))
-                    this.setItemInHand(InteractionHand.MAIN_HAND, this.isInPose(HabciakPose.MIRROR_CASTING)
-                            ? WrathyArmamentItems.MIRROR_SWORD.get().getDefaultInstance()
-                            : player.getMainHandItem());
+                this.mirrorEquipment(player, EquipmentSlot.LEGS);
+                this.mirrorEquipment(player, EquipmentSlot.FEET);
+                this.mirrorEquipment(player, EquipmentSlot.OFFHAND);
+                if (this.isInPose(HabciakPose.MIRROR_CASTING))
+                    this.holdOwnItem(WrathyArmamentItems.MIRROR_SWORD.get().getDefaultInstance());
+                else if (!this.isInPose(HabciakPose.BYPASSING))
+                    this.mirrorEquipment(player, EquipmentSlot.MAINHAND);
             }
         }
+    }
+
+    private void mirrorEquipment(Player player, EquipmentSlot slot) {
+        ItemStack source = player.getItemBySlot(slot);
+        ItemStack worn = this.getItemBySlot(slot);
+        this.setDropChance(slot, 0);
+        if (ItemStack.matches(worn, source))
+            return;
+        if (!source.isEmpty() && ItemStack.isSameItem(worn, source)) {
+            worn.setCount(source.getCount());
+            worn.setTag(source.hasTag() ? source.getTag().copy() : null);
+        } else
+            this.setItemSlot(slot, source.copy());
+    }
+
+    private void holdOwnItem(ItemStack stack) {
+        this.setDropChance(EquipmentSlot.MAINHAND, DEFAULT_EQUIPMENT_DROP_CHANCE);
+        this.setItemInHand(InteractionHand.MAIN_HAND, stack);
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
@@ -143,7 +162,7 @@ public class Habciak extends BossLikePathfinderMob {
                     queueServerWork(60, this::changePose);
                 }
                 case BYPASSING -> {
-                    this.setItemInHand(InteractionHand.MAIN_HAND, Items.ENCHANTED_GOLDEN_APPLE.getDefaultInstance());
+                    this.holdOwnItem(Items.ENCHANTED_GOLDEN_APPLE.getDefaultInstance());
                     this.startUsingItem(InteractionHand.MAIN_HAND);
                     queueServerWork(100, this::changePose);
                 }
@@ -197,7 +216,7 @@ public class Habciak extends BossLikePathfinderMob {
             int particleCount = 20;
             Vec3 step = endPos.subtract(eyePos).scale(1.0 / particleCount);
             double radius = 0.25;
-            for (int v = 0; v < 180; v++) {
+            for (int v = 0; v < 40; v++) {
                 for (int j = 0; j < particleCount; j++) {
                     Vec3 basePos = eyePos.add(step.scale(j));
                     double angle = (v) * Math.PI / 20 + (j * Math.PI / 10);
@@ -247,7 +266,6 @@ public class Habciak extends BossLikePathfinderMob {
         return bossEvent;
     }
 
-    //attributes
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 500.0D)

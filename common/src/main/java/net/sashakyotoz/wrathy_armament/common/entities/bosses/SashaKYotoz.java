@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.common.entities.bosses;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -11,7 +10,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -20,7 +18,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +26,7 @@ import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.bosses.sashakyot
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
-import org.jetbrains.annotations.NotNull;
+import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import java.util.Comparator;
 import java.util.ArrayList;
@@ -187,12 +184,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
                         float damage = livingEntity.getMaxHealth() - livingEntity.getHealth() + 2;
                         if (damage > 100)
                             damage = damage / 5;
-                        livingEntity.hurt(new DamageSource(livingEntity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.GENERIC)) {
-                            @Override
-                            public Component getLocalizedDeathMessage(@NotNull LivingEntity _msgEntity) {
-                                return Component.translatable("death.attack.wrathy_armament.phantom_shock_message");
-                            }
-                        }, damage);
+                        livingEntity.hurt(OnActionsTrigger.genericDamage(livingEntity.level(), Component.translatable("death.attack.wrathy_armament.phantom_shock_message")), damage);
                         break;
                     }
                 }
@@ -209,13 +201,7 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
 
     public List<BlockPos> rayAttackPositions() {
         List<BlockPos> positions = new ArrayList<>(16);
-        float scaling = 0;
-        for (int i1 = 0; i1 < 16; i1++) {
-            BlockPos pos = this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos();
-            if (!this.level().getBlockState(new BlockPos(pos.getX(), pos.getY(), pos.getZ())).canOcclude())
-                scaling = scaling + 1;
-            positions.add(this.level().clip(new ClipContext(this.getEyePosition(1f), this.getEyePosition(1f).add(this.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getBlockPos());
-        }
+        OnActionsTrigger.walkBeam(this.level(), this, 16, positions::add);
         return positions;
     }
 
@@ -243,13 +229,11 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
         return !this.isInPhase(SashaKYotozPhase.FLYING) && super.causeFallDamage(pFallDistance, pMultiplier, source);
     }
 
-    //hurt
     @Override
     public boolean hurt(DamageSource source, float amount) {
         return !isPowered() && super.hurt(source, amount);
     }
 
-    //death ticks
     @Override
     protected void tickDeath() {
         if (!this.death.isStarted())
@@ -268,7 +252,6 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
         super.die(source);
     }
 
-    //attributes
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 500.0D)

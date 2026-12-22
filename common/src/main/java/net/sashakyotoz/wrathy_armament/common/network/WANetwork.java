@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.common.network;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.network.packets.AbilityStartedPacket;
@@ -31,24 +30,8 @@ public class WANetwork {
         throw new IllegalArgumentException("Unregistered packet " + packet.getClass().getName());
     }
 
-    public static void sendToServer(WAPacket packet) {
-        WAPlatform.INSTANCE.sendToServer(packet);
-    }
-
-    public static void sendToPlayer(ServerPlayer player, WAPacket packet) {
-        WAPlatform.INSTANCE.sendToPlayer(player, packet);
-    }
-
     public static void sendToPlayersTracking(ServerPlayer player, WAPacket packet) {
         WAPlatform.INSTANCE.sendToPlayersTracking(player, packet);
-    }
-
-    public static void sendToPlayersTrackingAndSelf(ServerPlayer player, WAPacket packet) {
-        WAPlatform.INSTANCE.sendToPlayersTrackingAndSelf(player, packet);
-    }
-
-    public static void sendToAll(MinecraftServer server, WAPacket packet) {
-        WAPlatform.INSTANCE.sendToAll(server, packet);
     }
 
     public record PacketType<T extends WAPacket>(ResourceLocation id, Class<T> type, boolean toServer,

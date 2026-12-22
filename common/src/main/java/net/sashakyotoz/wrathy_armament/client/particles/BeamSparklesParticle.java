@@ -6,7 +6,6 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.sashakyotoz.anitexlib.api.client.particle.render.GlowingParticleRenderType;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
-import org.jetbrains.annotations.NotNull;
 
 public class BeamSparklesParticle extends TextureSheetParticle {
 
@@ -21,8 +20,12 @@ public class BeamSparklesParticle extends TextureSheetParticle {
         this.lifetime = 30;
     }
 
-    public static BeamSparklesParticleProvider provider(SpriteSet spriteSet) {
-        return new BeamSparklesParticleProvider(spriteSet);
+    public static ParticleProvider<SimpleParticleType> provider(SpriteSet spriteSet) {
+        return (option, level, x, y, z, xSpeed, ySpeed, zSpeed) -> {
+            BeamSparklesParticle particle = new BeamSparklesParticle(level, x, y, z, xSpeed, ySpeed, zSpeed);
+            particle.pickSprite(spriteSet);
+            return particle;
+        };
     }
 
     public void tick() {
@@ -37,19 +40,5 @@ public class BeamSparklesParticle extends TextureSheetParticle {
     @Override
     public ParticleRenderType getRenderType() {
         return OnActionsTrigger.isOculusIn() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : GlowingParticleRenderType.INSTANCE;
-    }
-
-    public static class BeamSparklesParticleProvider implements ParticleProvider<SimpleParticleType> {
-        private final SpriteSet spriteSet;
-
-        public BeamSparklesParticleProvider(SpriteSet spriteSet) {
-            this.spriteSet = spriteSet;
-        }
-
-        public Particle createParticle(@NotNull SimpleParticleType typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            BeamSparklesParticle particle = new BeamSparklesParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
-            particle.pickSprite(spriteSet);
-            return particle;
-        }
     }
 }

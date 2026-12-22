@@ -102,10 +102,6 @@ public class WeaponTrailHooks {
                 .withTilt(90.0F - player.getXRot(), 0.0F);
     }
 
-    public static Entry get(String animation) {
-        return TRAILS.get(animation);
-    }
-
     public static void play(Player player, String animation) {
         if (Config.fxWeaponTrails.get())
             start(player, animation);

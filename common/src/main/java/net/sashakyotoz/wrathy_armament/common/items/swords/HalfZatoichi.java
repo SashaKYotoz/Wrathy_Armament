@@ -1,14 +1,9 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -26,22 +21,19 @@ import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 public class HalfZatoichi extends SwordLikeItem {
-    private int timer;
+    private final Map<Player, Integer> drawnTicks = new WeakHashMap<>();
     private final UUID speedModifierUUID = UUID.randomUUID();
     private final UUID gravityModifierUUID = UUID.randomUUID();
     public static final UUID LEGACY_ADRENALIN_HEALTH_UUID = UUID.fromString("2656de64-a009-47c8-8d53-cc0919b59bc9");
     private static final UUID ADRENALIN_HEALTH_UUID = UUID.fromString("b3a6f0d2-5c1e-4f7a-9d2b-7e4c8a1f6d35");
 
     public HalfZatoichi(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void leftClickAttack(Player player, ItemStack stack) {
-
+        super(properties, 10.5, -2.2);
     }
 
     @Override
@@ -80,25 +72,25 @@ public class HalfZatoichi extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return SwingParticleHolder.ribbon(0xF0E68C, true, 1.9F, ParticleTypes.ELECTRIC_SPARK, 1.0F, 1);
+        return SwingParticleHolder.ribbon(0xF0E68C, true, 1.9F, ParticleTypes.ELECTRIC_SPARK, 1);
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int i, boolean variable) {
         int charge = SwordsData.getCharge(stack);
-        if (entity instanceof Player player) {
+        if (!level.isClientSide() && entity instanceof Player player) {
             if (player.getMainHandItem().is(WrathyArmamentItems.HALF_ZATOICHI.get()))
-                timer++;
-            if (timer > 5 && charge > 0 && !player.getMainHandItem().is(WrathyArmamentItems.HALF_ZATOICHI.get())) {
+                drawnTicks.merge(player, 1, Integer::sum);
+            else if (charge > 0 && drawnTicks.getOrDefault(player, 0) > 5) {
                 player.hurt(player.damageSources().generic(), 2 + charge);
-                timer = 0;
+                drawnTicks.remove(player);
                 SwordsData.setCharge(stack, 0);
             }
         }
         if (!level.isClientSide() && entity instanceof Player player && player.getMainHandItem() == stack
                 && SwordsData.isInAdrenalinMode(stack) && player.getHealth() > player.getMaxHealth())
             player.setHealth(player.getMaxHealth());
-        stack.getOrCreateTag().putDouble("CustomModelData", charge > 0 ? 1 : 0);
+        setModelData(stack, charge > 0 ? 1 : 0);
     }
 
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
@@ -107,35 +99,20 @@ public class HalfZatoichi extends SwordLikeItem {
         return false;
     }
 
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 10.5 + stack.getOrCreateTag().getInt("Sparkles") / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.2, AttributeModifier.Operation.ADDITION));
-            if (stack.getOrCreateTag().getBoolean("InAdrenalinMode")) {
-                builder.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(speedModifierUUID, "Weapon modifier", 0.2 + stack.getOrCreateTag().getInt("Sparkles") / 20f, AttributeModifier.Operation.ADDITION));
-                builder.put(Attributes.MAX_HEALTH, new AttributeModifier(ADRENALIN_HEALTH_UUID, "Weapon debuff", -6.0 + stack.getOrCreateTag().getInt("Sparkles"), AttributeModifier.Operation.ADDITION));
-                WAPlatform.INSTANCE.gravityAttribute().ifPresent(gravity ->
-                        builder.put(gravity, new AttributeModifier(gravityModifierUUID, "Weapon Modifier", -0.02f, AttributeModifier.Operation.ADDITION)));
-            }
-            return builder.build();
+    @Override
+    protected void addExtraModifiers(ImmutableMultimap.Builder<Attribute, AttributeModifier> builder, ItemStack stack) {
+        if (stack.getOrCreateTag().getBoolean("InAdrenalinMode")) {
+            builder.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(speedModifierUUID, "Weapon modifier", 0.2 + stack.getOrCreateTag().getInt("Sparkles") / 20f, AttributeModifier.Operation.ADDITION));
+            builder.put(Attributes.MAX_HEALTH, new AttributeModifier(ADRENALIN_HEALTH_UUID, "Weapon debuff", -6.0 + stack.getOrCreateTag().getInt("Sparkles"), AttributeModifier.Operation.ADDITION));
+            WAPlatform.INSTANCE.gravityAttribute().ifPresent(gravity ->
+                    builder.put(gravity, new AttributeModifier(gravityModifierUUID, "Weapon Modifier", -0.02f, AttributeModifier.Operation.ADDITION)));
         }
-        return super.getDefaultAttributeModifiers(slot);
     }
 
     @Override
     public void appendSwordsDesc(ItemStack stack, Level world, List<Component> list) {
-        MutableComponent charge = Component.translatable("item.wrathy_armament.half_zatoichi_charge");
-        charge.withStyle(WrathyArmamentItems.TITLE_FORMAT);
-        charge.append(CommonComponents.SPACE).append(Component.translatable("" + SwordsData.getCharge(stack)));
-        list.add(Component.translatable("item.wrathy_armament.game.half_zatoichi").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.right_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.half_zatoichi_hint").withStyle(WrathyArmamentItems.GOLD_TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.half_zatoichi_attack").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(charge);
+        addAbilityHeader(list, "half_zatoichi", "right_hand");
+        addAbility(list, "half_zatoichi_hint", WrathyArmamentItems.GOLD_TITLE_FORMAT, "half_zatoichi_attack");
+        list.add(counter("half_zatoichi_charge", SwordsData.getCharge(stack)));
     }
 }

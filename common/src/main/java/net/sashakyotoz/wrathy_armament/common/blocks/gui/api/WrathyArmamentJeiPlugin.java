@@ -39,7 +39,6 @@ public class WrathyArmamentJeiPlugin implements IModPlugin {
         List<WorldshardWorkbenchRecipe> recipes = recipeManager.getAllRecipesFor(WorldshardWorkbenchRecipe.Type.INSTANCE);
         registration.addRecipes(WorldshardWorkbenchRecipeCategory.WORLDSHARD_WORKBENCH_RECIPE, recipes);
 
-        //Ingredients info
 
         registration.addIngredientInfo(WrathyArmamentItems.PHANTOM_LANCER.get(), Component.translatable("jei.wrathy_armament.phantom_lancer"));
         registration.addIngredientInfo(WrathyArmamentItems.MIRROR_SWORD.get(), Component.translatable("jei.wrathy_armament.mirrow_sword"));

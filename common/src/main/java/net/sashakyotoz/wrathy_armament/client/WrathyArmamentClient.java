@@ -1,5 +1,7 @@
 package net.sashakyotoz.wrathy_armament.client;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.lcc.sollib.api.client.SolClientRegistries;
@@ -53,37 +55,23 @@ public class WrathyArmamentClient {
     private static final ResourceLocation BOSSBAR_HABCIAK = WrathyArmament.makeId("textures/gui/bossbars/habciak_bossbar.png");
 
     public static void init() {
-        SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.sashakyotoz")),
-                (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
-                    guiGraphics.blit(BOSSBAR_SASHAKYOTOZ, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
-                });
-        SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.habciak")),
-                (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
-                    guiGraphics.blit(BOSSBAR_HABCIAK, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
-                });
-        SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("entity.wrathy_armament.moon_lord")),
-                (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
-                    guiGraphics.blit(BOSSBAR_MOON_LORD, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
-                });
-        SolClientRegistries.BOSS_BAR.register(bossEvent -> bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.lich_king")),
-                (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
-                    guiGraphics.blit(BOSSBAR_LICH_KING, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
-                });
-        SolClientRegistries.BOSS_BAR.register(bossEvent ->
-                        bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.johannes_knight"))
-                                || bossEvent.getName().contains(Component.translatable("boss.wrathy_armament.johannes_fountain")),
-                (guiGraphics, x, y, bossEvent) -> {
-                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
-                    guiGraphics.blit(BOSSBAR_JOHANNES, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
-                });
-
+        registerBossBar(BOSSBAR_SASHAKYOTOZ, "boss.wrathy_armament.sashakyotoz");
+        registerBossBar(BOSSBAR_HABCIAK, "boss.wrathy_armament.habciak");
+        registerBossBar(BOSSBAR_MOON_LORD, "entity.wrathy_armament.moon_lord");
+        registerBossBar(BOSSBAR_LICH_KING, "boss.wrathy_armament.lich_king");
+        registerBossBar(BOSSBAR_JOHANNES, "boss.wrathy_armament.johannes_knight", "boss.wrathy_armament.johannes_fountain");
         if (OnActionsTrigger.isPlayerAnimatorIn())
             PlayerAnimationCompat.init();
         WAFx.init();
+    }
+
+    private static void registerBossBar(ResourceLocation frame, String... names) {
+        List<Component> titles = Arrays.stream(names).<Component>map(Component::translatable).toList();
+        SolClientRegistries.BOSS_BAR.register(bossEvent -> titles.stream().anyMatch(bossEvent.getName()::contains),
+                (guiGraphics, x, y, bossEvent) -> {
+                    guiGraphics.blit(GUI_BARS_LOCATION, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, (int) (bossEvent.getProgress() * 183.0F), 5);
+                    guiGraphics.blit(frame, x, y - 2, 0.0F, 0.0F, 183, 9, 183, 9);
+                });
     }
 
     public static void registerEntityRenderers(EntityRendererRegistrar entities) {

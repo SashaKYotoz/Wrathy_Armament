@@ -1,31 +1,19 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.lcc.sollib.platform.Services;
 import net.sashakyotoz.wrathy_armament.Config;
@@ -42,7 +30,6 @@ import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Comparator;
 import java.util.List;
 
 public class Frostmourne extends SwordLikeItem {
@@ -51,15 +38,7 @@ public class Frostmourne extends SwordLikeItem {
     public static final int[] SOMERSAULT_FLIP_STARTS = {8};
 
     public Frostmourne(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void leftClickAttack(Player player, ItemStack stack) {
-    }
-
-    @Override
-    public void rightClick(Player player, ItemStack stack) {
+        super(properties, 15.5, -2.8);
     }
 
     @Override
@@ -77,36 +56,16 @@ public class Frostmourne extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return SwingParticleHolder.ribbon(0x70F0F0, true, 2.0F, WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), 1.0F, 2);
-    }
-
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 15.5 + getCurrentSparkles(stack) / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.8, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(slot);
+        return SwingParticleHolder.ribbon(0x70F0F0, true, 2.0F, WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), 2);
     }
 
     @Override
     public void appendSwordsDesc(ItemStack stack, Level world, List<Component> list) {
-        MutableComponent charge = Component.translatable("item.wrathy_armament.frostmourne_charge");
-        charge.withStyle(WrathyArmamentItems.TITLE_FORMAT);
-        charge.append(CommonComponents.SPACE).append(Component.translatable("" + SwordsData.getCharge(stack)));
-        list.add(Component.translatable("item.wrathy_armament.game.frostmourne").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
+        addAbilityHeader(list, "frostmourne", "right_hand");
+        addAbility(list, "frostmourne_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "frostmourne_attack");
         list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.right_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.frostmourne_hint").withStyle(WrathyArmamentItems.AQUA_TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.frostmourne_attack").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.frostmourne_hint1").withStyle(WrathyArmamentItems.AQUA_TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.frostmourne_attack1").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(charge);
+        addAbility(list, "frostmourne_hint1", WrathyArmamentItems.AQUA_TITLE_FORMAT, "frostmourne_attack1");
+        list.add(counter("frostmourne_charge", SwordsData.getCharge(stack)));
     }
 
     @Override
@@ -134,15 +93,10 @@ public class Frostmourne extends SwordLikeItem {
                     if (level.isClientSide() && OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player))
                         OnClientActionsTrigger.playCameraSpins(player, SOMERSAULT_FLIP_STARTS, SOMERSAULT_FLIP_TICKS, 0.0F, -360.0F);
                     OnActionsTrigger.queueWork(level, 8, () -> player.setDeltaMovement(0f, 0.5f, 0f));
-                    OnActionsTrigger.queueServerWork(20, () -> {
-                        float scaling = 0;
+                    OnActionsTrigger.queueWork(level, 20, () -> {
                         double d0 = -Mth.sin(player.getYRot() * ((float) Math.PI / 180F));
                         double d1 = Mth.cos(player.getYRot() * ((float) Math.PI / 180F));
-                        for (int j = 0; j < 4 + getCurrentSparkles(stack) * 2; j++) {
-                            BlockPos pos = level.clip(new ClipContext(player.getEyePosition(1f), player.getEyePosition(1f).add(player.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)).getBlockPos();
-                            if (!level.getBlockState(new BlockPos(pos.getX(), pos.getY(), pos.getZ())).canOcclude())
-                                scaling++;
-                            BlockPos pos1 = level.clip(new ClipContext(player.getEyePosition(1f), player.getEyePosition(1f).add(player.getViewVector(1f).scale(scaling)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)).getBlockPos();
+                        OnActionsTrigger.walkBeam(level, player, 4 + getCurrentSparkles(stack) * 2, pos1 -> {
                             if (!Services.PLATFORM.isModLoaded("physicsmod")) {
                                 for (int k = -2; k < 3; k++) {
                                     for (int l = -1; l < 1; l++) {
@@ -151,7 +105,7 @@ public class Frostmourne extends SwordLikeItem {
                                 }
                             }
                             final Vec3 center = new Vec3(pos1.getX(), pos1.getY(), pos1.getZ());
-                            List<Entity> entityList = level.getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(3d), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
+                            List<Entity> entityList = OnActionsTrigger.findEntitiesAround(level, Entity.class, center, 3d);
                             for (Entity entity : entityList) {
                                 if (entity != player) {
                                     if (entity instanceof LivingEntity livingEntity) {
@@ -160,7 +114,7 @@ public class Frostmourne extends SwordLikeItem {
                                     }
                                 }
                             }
-                        }
+                        });
                         OnActionsTrigger.addParticlesWithDelay(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(player.getOnPos().below(2))), level, player.getX(), player.getY() + 1.5f, player.getZ(), 3, 7);
                     });
                     player.getCooldowns().addCooldown(stack.getItem(), 70 - this.getCurrentSparkles(stack) * 5);
@@ -176,10 +130,7 @@ public class Frostmourne extends SwordLikeItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
-        if (WACompatHooks.isAbilityInputTakenOver(entity))
-            return InteractionResultHolder.pass(entity.getItemInHand(hand));
-        entity.startUsingItem(hand);
-        return new InteractionResultHolder(InteractionResult.SUCCESS, entity.getItemInHand(hand));
+        return startCharging(entity, hand);
     }
 
     @Override

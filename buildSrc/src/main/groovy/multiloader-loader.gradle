@@ -21,6 +21,11 @@ dependencies {
     commonResources project(path: ':common', configuration: 'commonResources')
 }
 
+sourceSets.main.resources {
+    srcDir rootProject.file('common/src/main/generated')
+    exclude '.cache'
+}
+
 tasks.named('compileJava', JavaCompile) {
     dependsOn(configurations.commonJava)
     source(configurations.commonJava)

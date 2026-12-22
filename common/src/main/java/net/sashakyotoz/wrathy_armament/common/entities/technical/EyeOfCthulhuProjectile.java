@@ -17,6 +17,7 @@ import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOp
 
 public class EyeOfCthulhuProjectile extends AbstractArrow implements ItemSupplier {
     private static final EntityDataAccessor<Integer> TIME_TO_BOOM = SynchedEntityData.defineId(EyeOfCthulhuProjectile.class, EntityDataSerializers.INT);
+    private static final int TICKS_TO_BOOM = 30;
 
     public EyeOfCthulhuProjectile(EntityType<EyeOfCthulhuProjectile> type, Level level) {
         super(type, level);
@@ -29,7 +30,7 @@ public class EyeOfCthulhuProjectile extends AbstractArrow implements ItemSupplie
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(TIME_TO_BOOM, 30);
+        this.entityData.define(TIME_TO_BOOM, TICKS_TO_BOOM);
     }
 
     @Override
@@ -45,8 +46,7 @@ public class EyeOfCthulhuProjectile extends AbstractArrow implements ItemSupplie
     @Override
     public void tick() {
         super.tick();
-        this.entityData.set(TIME_TO_BOOM, this.entityData.get(TIME_TO_BOOM) - 1);
-        if (this.entityData.get(TIME_TO_BOOM) < 0) {
+        if (!this.level().isClientSide() && this.tickCount > TICKS_TO_BOOM) {
             if (this.getOwner() instanceof LivingEntity)
                 this.level().explode(this, this.getX(), this.getY(), this.getZ(), 1.5f, Level.ExplosionInteraction.NONE);
             this.discard();

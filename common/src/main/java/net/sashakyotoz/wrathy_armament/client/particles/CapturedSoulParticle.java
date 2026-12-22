@@ -8,7 +8,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulParticleOption;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -109,27 +108,17 @@ public class CapturedSoulParticle extends TextureSheetParticle {
         return 240;
     }
 
-    public static @NotNull CapturedSoulParticle.CapturedSoulParticleProvider provider(SpriteSet spriteSet) {
-        return new CapturedSoulParticleProvider(spriteSet);
+    public static ParticleProvider<CapturedSoulParticleOption> provider(SpriteSet spriteSet) {
+        return (option, level, x, y, z, xSpeed, ySpeed, zSpeed) -> {
+            CapturedSoulParticle particle = new CapturedSoulParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, option.source(), option.arrivalInTicks());
+            particle.pickSprite(spriteSet);
+            particle.setColor(option.red(), option.green(), option.blue());
+            return particle;
+        };
     }
 
     @Override
     public ParticleRenderType getRenderType() {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-    }
-
-    public static class CapturedSoulParticleProvider implements ParticleProvider<CapturedSoulParticleOption> {
-        private final SpriteSet spriteSet;
-
-        public CapturedSoulParticleProvider(SpriteSet spriteSet) {
-            this.spriteSet = spriteSet;
-        }
-
-        public Particle createParticle(CapturedSoulParticleOption typeIn, @NotNull ClientLevel pLevel, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            CapturedSoulParticle particle = new CapturedSoulParticle(pLevel, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.source(), typeIn.arrivalInTicks());
-            particle.pickSprite(spriteSet);
-            particle.setColor(typeIn.red(), typeIn.green(), typeIn.blue());
-            return particle;
-        }
     }
 }

@@ -48,15 +48,6 @@ public class WorldshardWorkbenchRecipeCategory implements IRecipeCategory<Worlds
     public IDrawable getBackground() {
         return background;
     }
-    //    @Override
-//    public int getWidth() {
-//        return 176;
-//    }
-//
-//    @Override
-//    public int getHeight() {
-//        return 197;
-//    }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, WorldshardWorkbenchRecipe recipe, IFocusGroup iFocusGroup) {

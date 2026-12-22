@@ -6,10 +6,12 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,29 +27,26 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.sashakyotoz.wrathy_armament.common.entities.bosses.Habciak;
-import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
-import net.sashakyotoz.wrathy_armament.common.entities.bosses.LichKing;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
-import net.sashakyotoz.wrathy_armament.utils.Triple;
 
-import javax.annotation.Nullable;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 
 public class HandlerStoneBlock extends Block {
     public static final IntegerProperty SWORD_INDEX = IntegerProperty.create("sword_index", 0, 5);
     public static final BooleanProperty CONTAINS_KEEPER = BooleanProperty.create("contains_keeper");
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    private static final int AWAKENING_EVENT = 0;
+    private static final int COLLAPSE_SOUND_INTERVAL = 5;
+    private static final float[] COLLAPSE_PITCHES = {2, 1.5f, 1};
     private static final VoxelShape BASE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
     private final VoxelShape SWORD_SHAPE = Shapes.or(BASE, new VoxelShape[]{box(4.0, 6.0, 4.0, 12.0, 16.0, 12.0)});
 
@@ -88,124 +87,89 @@ public class HandlerStoneBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
         if (state.getValue(CONTAINS_KEEPER) && level.getBlockState(pos.above()).isAir()) {
-            switch (state.getValue(SWORD_INDEX)) {
-                case 1 -> {
-                    ItemStack stack = WrathyArmamentItems.MASTER_SWORD.get().getDefaultInstance();
-                    player.getCooldowns().addCooldown(stack.getItem(), 200);
-                    player.spawnAtLocation(stack);
-                    provokeCollapse(player, level, pos, 18, 20);
-                    List<LivingEntity> entityList = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos.getCenter(), pos.getCenter()).inflate(16), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(pos.getCenter()))).toList();
-                    for (LivingEntity entity : entityList) {
-                        if (entity instanceof Player player1) {
-                            OnClientActionsTrigger.playerCameraData.computeIfAbsent(player1.getStringUUID(), k -> new Triple<>(0, 0, 0));
-                            OnClientActionsTrigger.playerCameraData.put(player1.getStringUUID(), new Triple<>(
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).a + 100,
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).b,
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).c
-                            ));
-                        }
-                    }
-                    OnClientActionsTrigger.vec3 = pos.getCenter();
-                    OnActionsTrigger.queueServerWork(20, () -> waveFlaming(level, pos));
-                    OnActionsTrigger.queueServerWork(100, () -> OnClientActionsTrigger.vec3 = new Vec3(0, -256, 0));
-                }
-                case 2 -> {
-                    waveFlaming(level, pos);
-                    OnActionsTrigger.queueServerWork(30, () -> {
-                        if (level instanceof ServerLevel serverLevel) {
-                            LichKing king = new LichKing(WrathyArmamentEntities.LICH_KING.get(), serverLevel);
-                            king.moveTo(pos.above().getCenter().offsetRandom(RandomSource.create(), 3));
-                            serverLevel.addFreshEntity(king);
-                        }
-                    });
-                }
-                case 3 -> {
-                    waveFlaming(level, pos);
-                    OnActionsTrigger.queueServerWork(30, () -> {
-                        if (level instanceof ServerLevel serverLevel) {
-                            JohannesKnight knight = new JohannesKnight(WrathyArmamentEntities.JOHANNES_KNIGHT.get(), serverLevel);
-                            knight.moveTo(pos.getCenter().offsetRandom(RandomSource.create(), 3));
-                            serverLevel.addFreshEntity(knight);
-                        }
-                    });
-                }
-                case 4 -> {
-                    waveFlaming(level, pos);
-                    OnActionsTrigger.queueServerWork(30, () -> {
-                        if (level instanceof ServerLevel serverLevel) {
-                            Habciak habciak = new Habciak(WrathyArmamentEntities.HABCIAK.get(), serverLevel);
-                            habciak.moveTo(pos.getCenter().offsetRandom(RandomSource.create(), 3));
-                            serverLevel.addFreshEntity(habciak);
-                        }
-                    });
-                    List<LivingEntity> entityList = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos.getCenter(), pos.getCenter()).inflate(16), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(pos.getCenter()))).toList();
-                    for (LivingEntity entity : entityList) {
-                        if (entity instanceof Player player1) {
-                            OnClientActionsTrigger.playerCameraData.computeIfAbsent(player1.getStringUUID(), k -> new Triple<>(0, 0, 0));
-                            OnClientActionsTrigger.playerCameraData.put(player1.getStringUUID(), new Triple<>(
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).a + 80,
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).b,
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).c
-                            ));
-                        }
-                    }
-                    OnClientActionsTrigger.vec3 = pos.getCenter();
-                    OnActionsTrigger.queueServerWork(20, () -> waveFlaming(level, pos));
-                    OnActionsTrigger.queueServerWork(100, () -> OnClientActionsTrigger.vec3 = new Vec3(0, -256, 0));
-                }
-                case 5 -> {
-                    ItemStack stack = WrathyArmamentItems.BLACKRAZOR.get().getDefaultInstance();
-                    player.getCooldowns().addCooldown(stack.getItem(), 200);
-                    player.spawnAtLocation(stack);
-                    provokeCollapse(player, level, pos, 16, 8);
-                    List<LivingEntity> entityList = level.getEntitiesOfClass(LivingEntity.class, new AABB(pos.getCenter(), pos.getCenter()).inflate(16), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(pos.getCenter()))).toList();
-                    for (LivingEntity entity : entityList) {
-                        if (entity instanceof Player player1) {
-                            OnClientActionsTrigger.playerCameraData.computeIfAbsent(player1.getStringUUID(), k -> new Triple<>(0, 0, 0));
-                            OnClientActionsTrigger.playerCameraData.put(player1.getStringUUID(), new Triple<>(
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).a + 100,
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).b,
-                                    OnClientActionsTrigger.playerCameraData.get(player1.getStringUUID()).c
-                            ));
-                        }
-                    }
-                    OnClientActionsTrigger.vec3 = pos.getCenter();
-                    OnActionsTrigger.queueServerWork(100, () -> OnClientActionsTrigger.vec3 = new Vec3(0, -256, 0));
-                }
+            int swordIndex = state.getValue(SWORD_INDEX);
+            switch (swordIndex) {
+                case 1 -> releaseSword(player, level, pos, WrathyArmamentItems.MASTER_SWORD.get().getDefaultInstance(), 18, 20);
+                case 2 -> summonKeeper(level, WrathyArmamentEntities.LICH_KING.get(), pos.above().getCenter());
+                case 3 -> summonKeeper(level, WrathyArmamentEntities.JOHANNES_KNIGHT.get(), pos.getCenter());
+                case 4 -> summonKeeper(level, WrathyArmamentEntities.HABCIAK.get(), pos.getCenter());
+                case 5 -> releaseSword(player, level, pos, WrathyArmamentItems.BLACKRAZOR.get().getDefaultInstance(), 16, 8);
             }
+            if (!level.isClientSide())
+                level.blockEvent(pos, this, AWAKENING_EVENT, swordIndex);
             level.setBlock(pos, this.defaultBlockState().setValue(SWORD_INDEX, 0), 3);
             level.setBlock(pos, this.defaultBlockState().setValue(CONTAINS_KEEPER, false), 3);
         }
         return super.use(state, level, pos, player, hand, result);
     }
 
-    public static void provokeCollapse(@Nullable Player player, Level level, BlockPos pos, int radius, int yOffset) {
+    @Override
+    public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int swordIndex) {
+        if (id != AWAKENING_EVENT)
+            return super.triggerEvent(state, level, pos, id, swordIndex);
+        if (level.isClientSide()) {
+            switch (swordIndex) {
+                case 1 -> {
+                    OnClientActionsTrigger.shakeCamera(pos.getCenter(), 100);
+                    waveFlaming(level, pos, 20);
+                }
+                case 2, 3 -> waveFlaming(level, pos, 0);
+                case 4 -> {
+                    OnClientActionsTrigger.shakeCamera(pos.getCenter(), 80);
+                    waveFlaming(level, pos, 0);
+                    waveFlaming(level, pos, 20);
+                }
+                case 5 -> OnClientActionsTrigger.shakeCamera(pos.getCenter(), 100);
+            }
+        }
+        return true;
+    }
+
+    private void releaseSword(Player player, Level level, BlockPos pos, ItemStack stack, int radius, int yOffset) {
+        player.getCooldowns().addCooldown(stack.getItem(), 200);
+        player.spawnAtLocation(stack);
+        provokeCollapse(level, pos, radius, yOffset);
+    }
+
+    private void summonKeeper(Level level, EntityType<? extends Mob> type, Vec3 position) {
+        if (level instanceof ServerLevel serverLevel)
+            OnActionsTrigger.queueServerWork(30, () -> {
+                Mob keeper = type.create(serverLevel);
+                if (keeper != null) {
+                    keeper.moveTo(position.offsetRandom(RandomSource.create(), 3));
+                    serverLevel.addFreshEntity(keeper);
+                }
+            });
+    }
+
+    public static void provokeCollapse(Level level, BlockPos pos, int radius, int yOffset) {
+        List<BlockPos> blocks = new ArrayList<>();
         for (int y = -radius + yOffset; y < radius - yOffset / 3; y++) {
             for (int x = -radius; x < radius; x++) {
                 for (int z = -radius; z < radius; z++) {
-                    int finalX = x;
-                    int finalY = y;
-                    int finalZ = z;
-                    if (player != null && player.tickCount % 10 == 0)
-                        player.playSound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 2, 2);
-                    OnActionsTrigger.queueServerWork(10, () -> {
-                        if (level.getBlockState(pos.offset(finalX, finalY, finalZ)).canOcclude() && level instanceof ServerLevel serverLevel) {
-                            BlockPos pos1 = pos.offset(finalX, finalY, finalZ);
-                            if (level.random.nextFloat() > 0.65) {
-                                level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, level.getBlockState(pos1)), pos1.getX(), pos1.getY() - 1, pos1.getZ(), 0, -1, 0);
-                            } else
-                                FallingBlockEntity.fall(serverLevel, pos1, level.getBlockState(pos1));
-                        }
-                    });
+                    blocks.add(pos.offset(x, y, z));
                 }
             }
         }
+        if (level instanceof ServerLevel serverLevel) {
+            for (int i = 0; i < COLLAPSE_PITCHES.length; i++) {
+                float pitch = COLLAPSE_PITCHES[i];
+                OnActionsTrigger.queueServerWork(COLLAPSE_SOUND_INTERVAL * i, () -> serverLevel.playSound(null, pos, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 2, pitch));
+            }
+            OnActionsTrigger.queueServerWork(10, () -> blocks.forEach(block -> dropBlock(serverLevel, block)));
+        }
     }
 
-    private void waveFlaming(Level level, BlockPos pos) {
+    private static void dropBlock(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.canOcclude() && level.random.nextFloat() <= 0.65)
+            FallingBlockEntity.fall(level, pos, state);
+    }
+
+    private void waveFlaming(Level level, BlockPos pos, int delay) {
         for (int i = 0; i < 3; i++) {
             int finalI = i;
-            OnActionsTrigger.queueServerWork(20 + 10 * i, () -> OnActionsTrigger.addParticles(ParticleTypes.END_ROD, level, pos.getX(), pos.getY(), pos.getZ(), 2 * finalI));
+            OnActionsTrigger.queueWork(level, delay + 20 + 10 * i, () -> OnActionsTrigger.addParticles(ParticleTypes.END_ROD, level, pos.getX(), pos.getY(), pos.getZ(), 2 * finalI));
         }
     }
 

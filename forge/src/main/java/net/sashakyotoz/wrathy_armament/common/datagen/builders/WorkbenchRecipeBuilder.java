@@ -16,7 +16,6 @@ import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -43,37 +42,18 @@ public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements Rec
         this.count = pCount;
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
     public static WorkbenchRecipeBuilder shaped(ItemLike pResult) {
         return shaped(pResult, 1);
     }
 
-    /**
-     * Creates a new builder for a shaped recipe.
-     */
     public static WorkbenchRecipeBuilder shaped(ItemLike pResult, int pCount) {
         return new WorkbenchRecipeBuilder(pResult, pCount);
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
-    public WorkbenchRecipeBuilder define(Character pSymbol, TagKey<Item> pTag) {
-        return this.define(pSymbol, Ingredient.of(pTag));
-    }
-
-    /**
-     * Adds a key to the recipe pattern.
-     */
     public WorkbenchRecipeBuilder define(Character pSymbol, ItemLike pItem) {
         return this.define(pSymbol, Ingredient.of(pItem));
     }
 
-    /**
-     * Adds a key to the recipe pattern.
-     */
     public WorkbenchRecipeBuilder define(Character pSymbol, Ingredient pIngredient) {
         if (this.key.containsKey(pSymbol)) {
             throw new IllegalArgumentException("Symbol '" + pSymbol + "' is already defined!");
@@ -85,9 +65,6 @@ public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements Rec
         }
     }
 
-    /**
-     * Adds a new entry to the patterns for this recipe.
-     */
     public WorkbenchRecipeBuilder pattern(String pPattern) {
         if (!this.rows.isEmpty() && pPattern.length() != this.rows.get(0).length()) {
             throw new IllegalArgumentException("Pattern must be the same width on every line!");
@@ -121,9 +98,6 @@ public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements Rec
         pFinishedRecipeConsumer.accept(new WorkbenchRecipeBuilder.Result(pRecipeId, this.result, this.count, determineBookCategory(RecipeCategory.COMBAT), this.rows, this.key, this.advancement, pRecipeId.withPrefix("recipes/" + RecipeCategory.COMBAT.getFolderName() + "/"), this.showNotification));
     }
 
-    /**
-     * Makes sure that this recipe is valid and obtainable.
-     */
     private void ensureValid(ResourceLocation pId) {
         if (this.rows.isEmpty()) {
             throw new IllegalStateException("No pattern is defined for shaped recipe " + pId + "!");
@@ -204,16 +178,10 @@ public class WorkbenchRecipeBuilder extends CraftingRecipeBuilder implements Rec
             return WorldshardWorkbenchRecipe.Serializer.INSTANCE;
         }
 
-        /**
-         * Gets the ID for the recipe.
-         */
         public ResourceLocation getId() {
             return this.id;
         }
 
-        /**
-         * Gets the JSON for the advancement that unlocks this recipe. Null if there is no advancement.
-         */
         @javax.annotation.Nullable
         public JsonObject serializeAdvancement() {
             return this.advancement.serializeToJson();

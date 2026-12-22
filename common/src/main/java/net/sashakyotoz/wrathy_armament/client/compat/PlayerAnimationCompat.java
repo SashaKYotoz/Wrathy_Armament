@@ -109,13 +109,6 @@ public class PlayerAnimationCompat {
             animationPlayersMap.remove(player.getUUID());
     }
 
-    public static void stopAnimation(UUID playerUUID, int fadeTicks) {
-        ActiveAnimation active = ACTIVE_ANIMATIONS.remove(playerUUID);
-        animationPlayersMap.remove(playerUUID);
-        if (active != null && active.layer().isActive())
-            active.layer().replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fadeTicks, Ease.INOUTSINE), null);
-    }
-
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {

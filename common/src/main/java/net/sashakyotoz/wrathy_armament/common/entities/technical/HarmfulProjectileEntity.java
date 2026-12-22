@@ -197,32 +197,11 @@ public class HarmfulProjectileEntity extends VanishableEntity {
             if (hitresult.getType() != HitResult.Type.MISS && !hitPortal) this.onHit(hitresult);
 
             switch (type) {
-                case "axe", "knight_axe" -> {
-                    if (this.vec3 == null && this.owner != null) {
-                        this.vec3 = new Vec3(this.getXVector(this.owner.getYRot()), -0.16D, this.getZVector(this.owner.getYRot()));
-                    }
-                    if (this.vec3 != null) {
-                        this.setDeltaMovement(this.vec3);
-                    }
-                }
+                case "axe", "knight_axe" -> this.flyInOwnerDirection(-0.16D);
+                case "dagger", "knight_dagger" -> this.flyInOwnerDirection(0);
                 case "shield_dash" -> {
-                    if (this.vec3 == null && this.owner != null) {
-                        this.vec3 = new Vec3(this.getXVector(this.owner.getYRot()), 0, this.getZVector(this.owner.getYRot()));
-                    }
-                    if (this.vec3 != null) {
-                        this.setDeltaMovement(this.vec3);
-                        if (this.tickCount % 10 == 0 && this.level() instanceof ServerLevel level) {
-                            level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 3, this.getXVector(-this.getYRot()), this.getYVector(this.getXRot()), this.getZVector(-this.getYRot()), 1.5f);
-                        }
-                    }
-                }
-                case "dagger", "knight_dagger" -> {
-                    if (this.vec3 == null && this.owner != null) {
-                        this.vec3 = new Vec3(this.getXVector(this.owner.getYRot()), 0f, this.getZVector(this.owner.getYRot()));
-                    }
-                    if (this.vec3 != null) {
-                        this.setDeltaMovement(this.vec3);
-                    }
+                    if (this.flyInOwnerDirection(0) && this.tickCount % 10 == 0 && this.level() instanceof ServerLevel level)
+                        level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 3, this.getXVector(-this.getYRot()), this.getYVector(this.getXRot()), this.getZVector(-this.getYRot()), 1.5f);
                 }
                 case "huge_sword" -> this.setDeltaMovement(0, 0.15, 0);
                 case "vertical_circle" -> {
@@ -234,20 +213,15 @@ public class HarmfulProjectileEntity extends VanishableEntity {
     }
 
     public JohannesKnight getNearestKnight() {
-        List<JohannesKnight> knights = this.level().getEntitiesOfClass(JohannesKnight.class, this.getBoundingBox().inflate(24.0D));
-        if (knights.isEmpty()) return null;
+        return OnActionsTrigger.findNearest(this.level(), JohannesKnight.class, this.getBoundingBox().inflate(24.0D), this.position());
+    }
 
-        JohannesKnight nearest = knights.get(0);
-        double minDist = nearest.distanceToSqr(this);
-
-        for (int i = 1; i < knights.size(); i++) {
-            JohannesKnight k = knights.get(i);
-            double dist = k.distanceToSqr(this);
-            if (dist < minDist) {
-                minDist = dist;
-                nearest = k;
-            }
-        }
-        return nearest;
+    private boolean flyInOwnerDirection(double ySpeed) {
+        if (this.vec3 == null && this.owner != null)
+            this.vec3 = new Vec3(this.getXVector(this.owner.getYRot()), ySpeed, this.getZVector(this.owner.getYRot()));
+        if (this.vec3 == null)
+            return false;
+        this.setDeltaMovement(this.vec3);
+        return true;
     }
 }

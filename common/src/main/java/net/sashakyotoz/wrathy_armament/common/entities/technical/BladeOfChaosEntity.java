@@ -2,6 +2,8 @@ package net.sashakyotoz.wrathy_armament.common.entities.technical;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,7 +19,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -27,8 +28,6 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.List;
 
 public class BladeOfChaosEntity extends AbstractArrow {
     public int timer;
@@ -73,8 +72,11 @@ public class BladeOfChaosEntity extends AbstractArrow {
         }
         if (!this.level().isLoaded(this.getOnPos()))
             this.level().setBlockAndUpdate(this.getOnPos(), this.level().getBlockState(this.getOnPos()));
-        if (!this.isAcceptibleReturnOwner())
+        if (!this.isAcceptibleReturnOwner()) {
+            this.returnBlade();
             this.discard();
+            return;
+        }
         Entity entity = this.getOwner();
         int i = this.entityData.get(RETURNING_SPEED);
         double speed = 1.5;
@@ -96,16 +98,7 @@ public class BladeOfChaosEntity extends AbstractArrow {
                         this.setPos(x, pos.getY(), z);
                         if (this.tickCount % 2 == 0) {
                             this.level().addParticle(ParticleTypes.FLAME, this.getX(), this.getY(), this.getZ(), 0, 0, 0);
-                            final Vec3 center = new Vec3(x, pos.getY(), z);
-                            List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(2d), e -> true).stream().sorted(Comparator.comparingDouble(entity1 -> entity1.distanceToSqr(center))).toList();
-                            for (Entity entityI : entityList) {
-                                if (entityI != entity) {
-                                    if (entityI instanceof LivingEntity livingEntity) {
-                                        livingEntity.hurt(entity.damageSources().thrown(this, entity), 6);
-                                        livingEntity.setSecondsOnFire(5);
-                                    }
-                                }
-                            }
+                            this.burnAround(entity, new Vec3(x, pos.getY(), z));
                         }
                     }
                 }
@@ -128,17 +121,8 @@ public class BladeOfChaosEntity extends AbstractArrow {
             this.setPosRaw(this.getX(), this.getY() + vec3.y * 0.015D * (double) i, this.getZ());
             if (this.level().isClientSide)
                 this.yOld = this.getY();
-            if (this.getBehavior().equals(PossibleBehavior.CRUSH.behaviorName)) {
-                List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(this.getOnPos().getCenter(), this.getOnPos().getCenter()).inflate(2d), e -> true).stream().sorted(Comparator.comparingDouble(entity1 -> entity1.distanceToSqr(this.getOnPos().getCenter()))).toList();
-                for (Entity entityI : entityList) {
-                    if (entityI != entity) {
-                        if (entityI instanceof LivingEntity livingEntity) {
-                            livingEntity.hurt(entity.damageSources().thrown(this, entity), 6);
-                            livingEntity.setSecondsOnFire(5);
-                        }
-                    }
-                }
-            }
+            if (this.getBehavior().equals(PossibleBehavior.CRUSH.behaviorName))
+                this.burnAround(entity, this.getOnPos().getCenter());
             double d0 = 0.05D * (double) i;
             this.setDeltaMovement(this.getDeltaMovement().scale(0.95D).add(vec3.normalize().scale(d0)));
             if (this.clientSideReturnBladeTickCount == 0) {
@@ -149,9 +133,50 @@ public class BladeOfChaosEntity extends AbstractArrow {
         super.tick();
     }
 
+    private void burnAround(Entity owner, Vec3 center) {
+        for (LivingEntity target : OnActionsTrigger.findEntitiesAround(this.level(), LivingEntity.class, center, 2)) {
+            if (target != owner) {
+                target.hurt(owner.damageSources().thrown(this, owner), 6);
+                target.setSecondsOnFire(5);
+            }
+        }
+    }
+
     private boolean isAcceptibleReturnOwner() {
         Entity entity = this.getOwner();
-        return entity != null && entity.isAlive();
+        return entity != null && entity.isAlive() && entity.level() == this.level();
+    }
+
+    private void returnBlade() {
+        if (this.level().isClientSide() || this.isRemoved() || this.pickup != Pickup.ALLOWED)
+            return;
+        Entity owner = this.getOwner();
+        if (owner instanceof Player player && player.isAlive()) {
+            if (!this.addItemToPlayer(player))
+                player.drop(this.getPickupItem(), false);
+        } else if (owner != null)
+            owner.spawnAtLocation(this.getPickupItem());
+        else
+            this.spawnAtLocation(this.getPickupItem());
+    }
+
+    @Override
+    protected void onBelowWorld() {
+        this.returnBlade();
+        super.onBelowWorld();
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.put("Blade", this.blade.save(new CompoundTag()));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        if (compound.contains("Blade", Tag.TAG_COMPOUND))
+            this.blade = ItemStack.of(compound.getCompound("Blade"));
     }
 
     @Nullable
@@ -202,8 +227,6 @@ public class BladeOfChaosEntity extends AbstractArrow {
     public void playerTouch(Player player) {
         if (this.ownedBy(player))
             super.playerTouch(player);
-        else if (this.getOwner() == null)
-            this.spawnAtLocation(blade.copy());
     }
 
     @Override

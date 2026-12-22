@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -80,6 +81,17 @@ public final class WAHolders {
         @Override
         public Registry<T> getRegistry() {
             return cast(BuiltInRegistries.RECIPE_SERIALIZER);
+        }
+    }
+
+    public static class RecipeTypeHolder<T extends RecipeType<?>> extends Holder<T> {
+        public RecipeTypeHolder(SolModContainer mod, String name, Supplier<T> supplier) {
+            super(mod, name, supplier);
+        }
+
+        @Override
+        public Registry<T> getRegistry() {
+            return cast(BuiltInRegistries.RECIPE_TYPE);
         }
     }
 

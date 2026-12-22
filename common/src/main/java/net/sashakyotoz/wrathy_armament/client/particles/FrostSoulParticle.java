@@ -6,7 +6,6 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.sashakyotoz.anitexlib.api.client.particle.render.GlowingParticleRenderType;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -25,8 +24,12 @@ public class FrostSoulParticle extends TextureSheetParticle {
         this.lifetime = (int) (30.0D / (this.random.nextFloat() * 0.8f + 0.2f)) + 5;
     }
 
-    public static @NotNull FrostSoulParticleProvider provider(SpriteSet spriteSet) {
-        return new FrostSoulParticleProvider(spriteSet);
+    public static ParticleProvider<SimpleParticleType> provider(SpriteSet spriteSet) {
+        return (option, level, x, y, z, xSpeed, ySpeed, zSpeed) -> {
+            FrostSoulParticle particle = new FrostSoulParticle(level, x, y, z, List.of(xSpeed, ySpeed, zSpeed));
+            particle.pickSprite(spriteSet);
+            return particle;
+        };
     }
 
     public void tick() {
@@ -41,19 +44,5 @@ public class FrostSoulParticle extends TextureSheetParticle {
     @Override
     public ParticleRenderType getRenderType() {
         return OnActionsTrigger.isOculusIn() ? ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT : GlowingParticleRenderType.INSTANCE;
-    }
-
-    public static class FrostSoulParticleProvider implements ParticleProvider<SimpleParticleType> {
-        private final SpriteSet spriteSet;
-
-        public FrostSoulParticleProvider(SpriteSet spriteSet) {
-            this.spriteSet = spriteSet;
-        }
-
-        public Particle createParticle(@NotNull SimpleParticleType typeIn, @NotNull ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            FrostSoulParticle particle = new FrostSoulParticle(worldIn, x, y, z, List.of(xSpeed, ySpeed, zSpeed));
-            particle.pickSprite(spriteSet);
-            return particle;
-        }
     }
 }

@@ -37,19 +37,7 @@ public class PhantomRayParticle extends TextureSheetParticle  {
         if(quadSize > 0)
             this.quadSize = 0.75f -(float) age/40;
     }
-    public static Provider provider(SpriteSet spriteSet) {
-        return new Provider(spriteSet);
-    }
-
-    public static class Provider implements ParticleProvider<SimpleParticleType> {
-        private final SpriteSet sprites;
-
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
-        }
-
-        public Particle createParticle(SimpleParticleType particleType, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            return new PhantomRayParticle(world, x, y, z, xSpeed, ySpeed, zSpeed, this.sprites);
-        }
+    public static ParticleProvider<SimpleParticleType> provider(SpriteSet spriteSet) {
+        return (option, level, x, y, z, xSpeed, ySpeed, zSpeed) -> new PhantomRayParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, spriteSet);
     }
 }

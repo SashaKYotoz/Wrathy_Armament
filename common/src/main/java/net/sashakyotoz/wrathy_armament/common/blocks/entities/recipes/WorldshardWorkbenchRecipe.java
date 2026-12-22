@@ -12,16 +12,13 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
@@ -210,9 +207,6 @@ public class WorldshardWorkbenchRecipe implements Recipe<SimpleCraftingContainer
         }
     }
 
-    /**
-     * Returns a key json object as a Java HashMap.
-     */
     static Map<String, Ingredient> keyFromJson(JsonObject pKeyEntry) {
         Map<String, Ingredient> map = Maps.newHashMap();
 
@@ -243,15 +237,6 @@ public class WorldshardWorkbenchRecipe implements Recipe<SimpleCraftingContainer
             }
         }
         return stack;
-    }
-
-    public static Item itemFromJson(JsonObject pItemObject) {
-        String s = GsonHelper.getAsString(pItemObject, "item");
-        Item item = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(s));
-        if (item == Items.AIR)
-            throw new JsonSyntaxException("Empty ingredient not allowed here");
-        else
-            return item;
     }
 
     @Override

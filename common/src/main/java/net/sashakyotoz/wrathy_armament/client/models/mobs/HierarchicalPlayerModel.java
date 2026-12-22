@@ -84,6 +84,5 @@ public class HierarchicalPlayerModel<E extends Habciak> extends PlayerModel<E> {
         this.animate(habciak.splash, HabciakAnimations.SPLASH, pAgeInTicks,0.5f);
         this.animate(habciak.death, HabciakAnimations.DEATH, pAgeInTicks);
         this.animateWalk(HabciakAnimations.WALK, pLimbSwing, pLimbSwingAmount, 2.0F, 2.5F);
-//        super.setupAnim(habciak, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
     }
 }

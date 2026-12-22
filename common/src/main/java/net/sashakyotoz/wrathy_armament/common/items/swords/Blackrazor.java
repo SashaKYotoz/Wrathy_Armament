@@ -1,22 +1,14 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,17 +24,7 @@ import java.util.List;
 
 public class Blackrazor extends SwordLikeItem {
     public Blackrazor(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public void leftClickAttack(Player player, ItemStack stack) {
-
-    }
-
-    @Override
-    public void rightClick(Player player, ItemStack stack) {
-
+        super(properties, 12, -2.4);
     }
 
     @Override
@@ -60,18 +42,7 @@ public class Blackrazor extends SwordLikeItem {
 
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
-        return SwingParticleHolder.ribbon(0x4B2A6B, false, 2.26F, ParticleTypes.SOUL, 1.0F, 4);
-    }
-
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-            builder.putAll(super.getDefaultAttributeModifiers(slot));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 12 + getCurrentSparkles(stack) / 2f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.4, AttributeModifier.Operation.ADDITION));
-            return builder.build();
-        }
-        return super.getDefaultAttributeModifiers(slot);
+        return SwingParticleHolder.ribbon(0x4B2A6B, false, 2.26F, ParticleTypes.SOUL, 4);
     }
 
     @Override
@@ -96,21 +67,10 @@ public class Blackrazor extends SwordLikeItem {
 
     @Override
     public void appendSwordsDesc(ItemStack stack, Level world, List<Component> list) {
-        MutableComponent charge = Component.translatable("item.wrathy_armament.frostmourne_charge");
-        charge.withStyle(WrathyArmamentItems.TITLE_FORMAT);
-        charge.append(CommonComponents.SPACE).append(Component.translatable("" + SwordsData.getCharge(stack)));
-        MutableComponent hungryTimer = Component.translatable("item.wrathy_armament.blackrazor_hungry_timer");
-        hungryTimer.withStyle(WrathyArmamentItems.TITLE_FORMAT);
-        hungryTimer.append(CommonComponents.SPACE).append(Component.translatable("" + stack.getOrCreateTag().getInt("hungryTimer")));
-        list.add(Component.translatable("item.wrathy_armament.game.blackrazor").withStyle(WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
+        addAbilityHeader(list, "blackrazor", "left_hand");
+        addAbility(list, "blackrazor_hint", WrathyArmamentItems.PURPLE_TITLE_FORMAT, "blackrazor_attack");
+        list.add(counter("frostmourne_charge", SwordsData.getCharge(stack)));
         list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.abilities").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.left_hand").withStyle(WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-        list.add(Component.translatable("item.wrathy_armament.blackrazor_hint").withStyle(WrathyArmamentItems.PURPLE_TITLE_FORMAT));
-        list.add(Component.translatable("item.wrathy_armament.blackrazor_attack").withStyle(WrathyArmamentItems.TITLE_FORMAT));
-        list.add(charge);
-        list.add(CommonComponents.EMPTY);
-        list.add(hungryTimer);
+        list.add(counter("blackrazor_hungry_timer", stack.getOrCreateTag().getInt("hungryTimer")));
     }
 }

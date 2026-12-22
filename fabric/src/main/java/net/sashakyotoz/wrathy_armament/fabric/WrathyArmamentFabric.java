@@ -2,6 +2,7 @@ package net.sashakyotoz.wrathy_armament.fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -22,7 +23,6 @@ public class WrathyArmamentFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         WrathyArmament.init();
-        FabricWAPlatform.registerServerReceivers();
         FabricLootInjections.register();
 
         FabricLoader.getInstance().getModContainer(WrathyArmament.MOD_ID).ifPresent(container ->
@@ -30,6 +30,7 @@ public class WrathyArmamentFabric implements ModInitializer {
                         Component.translatable("pack.wrathy_armament"), ResourcePackActivationType.NORMAL));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> OnActionsTrigger.onServerTickEnd());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> OnActionsTrigger.onServerStopped());
 
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
             if (player.isSpectator())

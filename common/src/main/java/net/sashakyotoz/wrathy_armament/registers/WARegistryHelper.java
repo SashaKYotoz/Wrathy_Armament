@@ -17,6 +17,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -80,6 +81,10 @@ public final class WARegistryHelper {
 
     public static <T extends RecipeSerializer<?>> WAHolders.RecipeSerializerHolder<T> recipeSerializer(String name, Supplier<T> supplier) {
         return register(WAHolders.RecipeSerializerHolder.class, name, supplier);
+    }
+
+    public static <T extends RecipeType<?>> WAHolders.RecipeTypeHolder<T> recipeType(String name, Supplier<T> supplier) {
+        return register(WAHolders.RecipeTypeHolder.class, name, supplier);
     }
 
     public static WAHolders.CreativeTabHolder creativeTab(String name, Supplier<CreativeModeTab> supplier) {

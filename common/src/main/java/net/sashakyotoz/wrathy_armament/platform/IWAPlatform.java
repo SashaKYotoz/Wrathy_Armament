@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.platform;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataSerializer;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,15 +31,7 @@ public interface IWAPlatform {
 
     AbstractArrow customArrow(BowItem bow, AbstractArrow arrow);
 
-    void sendToServer(WAPacket packet);
-
-    void sendToPlayer(ServerPlayer player, WAPacket packet);
-
     void sendToPlayersTracking(ServerPlayer player, WAPacket packet);
-
-    void sendToPlayersTrackingAndSelf(ServerPlayer player, WAPacket packet);
-
-    void sendToAll(MinecraftServer server, WAPacket packet);
 
     @FunctionalInterface
     interface BlockMenuFactory<T extends AbstractContainerMenu> {

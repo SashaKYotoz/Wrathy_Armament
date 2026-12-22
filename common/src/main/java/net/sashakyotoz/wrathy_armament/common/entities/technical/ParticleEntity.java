@@ -16,9 +16,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.LichKing;
+import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
-import java.util.Comparator;
-import java.util.List;
 
 public class ParticleEntity extends VanishableEntity {
     private static final EntityDataAccessor<Boolean> TO_MODIFY_SIZE = SynchedEntityData.defineId(ParticleEntity.class, EntityDataSerializers.BOOLEAN);
@@ -71,10 +70,6 @@ public class ParticleEntity extends VanishableEntity {
         return this.entityData.get(PARTICLE_TYPE);
     }
 
-    public int getIdOfColor() {
-        return this.entityData.get(ID_OF_COLOR);
-    }
-
     public boolean toModifySize() {
         return this.entityData.get(TO_MODIFY_SIZE);
     }
@@ -116,42 +111,11 @@ public class ParticleEntity extends VanishableEntity {
             this.timeToVanish++;
         else
             this.discard();
-        if (this.getParticleType().equals(PLAYER_RAIN) && this.level() instanceof ServerLevel level && this.owner != null) {
-            level.sendParticles(this.tailParticle(), this.getX() + getXVector(this.getYRot()), this.getY() - 1, this.getZ() + getZVector(this.getYRot()), 21, 1 + getXVector(this.getYRot()), -1, 1 + getZVector(this.getYRot()), 1);
-            if (this.tickCount % 10 == 0) {
-                this.setDeltaMovement(new Vec3(this.getXVector(owner.getYRot()) * 4, this.getYVector(owner.getXRot()), this.getZVector(owner.getYRot()) * 4));
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                final Vec3 center = new Vec3(
-                        this.getX(), this.getY() - 1, this.getZ());
-                List<Entity> entityList = level.getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(5), e -> true).stream().sorted(Comparator.comparingDouble(entity1 -> entity1.distanceToSqr(center))).toList();
-                for (Entity entityIterator : entityList) {
-                    if (entityIterator != this && entityIterator != this.owner) {
-                        if (entityIterator instanceof LivingEntity livingEntity) {
-                            livingEntity.setTicksFrozen(60);
-                            livingEntity.hurt(this.damageSources().magic(), 5);
-                        }
-                    }
-                }
-            }
-        }
-        if (this.level() instanceof ServerLevel level && this.getParticleType().equals(LICH_RAIN) && this.lich != null) {
-            level.sendParticles(this.tailParticle(), this.getX() + getXVector(this.getYRot()), this.getY() - 1, this.getZ() + getZVector(this.getYRot()), 21, 1 + getXVector(this.getYRot()), -1, 1 + getZVector(this.getYRot()), 1);
-            if (this.tickCount % 10 == 0) {
-                this.setDeltaMovement(new Vec3(this.getXVector(lich.getYRot()) * 4, this.getYVector(lich.getXRot()), this.getZVector(lich.getYRot()) * 4));
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.hasImpulse = true;
-                final Vec3 center = new Vec3(
-                        this.getX(), this.getY() - 1, this.getZ());
-                List<Entity> entityList = level.getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(5), e -> true).stream().sorted(Comparator.comparingDouble(entity1 -> entity1.distanceToSqr(center))).toList();
-                for (Entity entityIterator : entityList) {
-                    if (entityIterator != this && entityIterator != this.lich && !(entityIterator instanceof LichMyrmidon)) {
-                        if (entityIterator instanceof LivingEntity livingEntity) {
-                            livingEntity.setTicksFrozen(160);
-                            livingEntity.hurt(this.damageSources().magic(), 6);
-                        }
-                    }
-                }
-            }
+        if (this.level() instanceof ServerLevel level) {
+            if (this.getParticleType().equals(PLAYER_RAIN) && this.owner != null)
+                this.rainAround(level, this.owner, 60, 5);
+            else if (this.getParticleType().equals(LICH_RAIN) && this.lich != null)
+                this.rainAround(level, this.lich, 160, 6);
         }
         if (toTurnParticle() && this.owner == null) {
             this.owner = getNearestPlayer();
@@ -161,14 +125,24 @@ public class ParticleEntity extends VanishableEntity {
         }
     }
 
-    private LichKing getNearestLich() {
-        final Vec3 _center = new Vec3(this.getX(), this.getY(), this.getZ());
-        List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(_center, _center).inflate(16), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(_center))).toList();
-        for (Entity entityiterator : entityList) {
-            if (entityiterator instanceof LichKing entity)
-                return entity;
+    private void rainAround(ServerLevel level, LivingEntity caster, int frozenTicks, float damage) {
+        level.sendParticles(this.tailParticle(), this.getX() + getXVector(this.getYRot()), this.getY() - 1, this.getZ() + getZVector(this.getYRot()), 21, 1 + getXVector(this.getYRot()), -1, 1 + getZVector(this.getYRot()), 1);
+        if (this.tickCount % 10 != 0)
+            return;
+        this.setDeltaMovement(new Vec3(this.getXVector(caster.getYRot()) * 4, this.getYVector(caster.getXRot()), this.getZVector(caster.getYRot()) * 4));
+        this.move(MoverType.SELF, this.getDeltaMovement());
+        if (caster == this.lich)
+            this.hasImpulse = true;
+        for (LivingEntity target : OnActionsTrigger.findEntitiesAround(level, LivingEntity.class, this.position().subtract(0, 1, 0), 5)) {
+            if (target != caster && !(caster == this.lich && target instanceof LichMyrmidon)) {
+                target.setTicksFrozen(frozenTicks);
+                target.hurt(this.damageSources().magic(), damage);
+            }
         }
-        return null;
+    }
+
+    private LichKing getNearestLich() {
+        return OnActionsTrigger.findNearest(this.level(), LichKing.class, new AABB(this.position(), this.position()).inflate(16), this.position());
     }
 
     @Override

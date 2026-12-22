@@ -11,7 +11,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,27 +24,12 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.sashakyotoz.wrathy_armament.common.network.WANetwork;
 import net.sashakyotoz.wrathy_armament.common.network.WAPacket;
-import net.sashakyotoz.wrathy_armament.fabric.client.FabricClientNetworking;
 import net.sashakyotoz.wrathy_armament.platform.IWAPlatform;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
 public class FabricWAPlatform implements IWAPlatform {
-    public static void registerServerReceivers() {
-        for (WANetwork.PacketType<?> type : WANetwork.TYPES) {
-            if (type.toServer())
-                registerServerReceiver(type);
-        }
-    }
-
-    private static <T extends WAPacket> void registerServerReceiver(WANetwork.PacketType<T> type) {
-        ServerPlayNetworking.registerGlobalReceiver(type.id(), (server, player, handler, buffer, sender) -> {
-            T packet = type.decoder().apply(buffer);
-            server.execute(() -> type.handler().accept(packet, player));
-        });
-    }
-
     public static FriendlyByteBuf encode(WAPacket packet) {
         FriendlyByteBuf buffer = PacketByteBufs.create();
         packet.write(buffer);
@@ -102,35 +86,10 @@ public class FabricWAPlatform implements IWAPlatform {
     }
 
     @Override
-    public void sendToServer(WAPacket packet) {
-        FabricClientNetworking.sendToServer(WANetwork.typeOf(packet).id(), encode(packet));
-    }
-
-    @Override
-    public void sendToPlayer(ServerPlayer player, WAPacket packet) {
-        ServerPlayNetworking.send(player, WANetwork.typeOf(packet).id(), encode(packet));
-    }
-
-    @Override
     public void sendToPlayersTracking(ServerPlayer player, WAPacket packet) {
         for (ServerPlayer tracking : PlayerLookup.tracking(player)) {
             if (tracking != player)
-                this.sendToPlayer(tracking, packet);
+                ServerPlayNetworking.send(tracking, WANetwork.typeOf(packet).id(), encode(packet));
         }
-    }
-
-    @Override
-    public void sendToPlayersTrackingAndSelf(ServerPlayer player, WAPacket packet) {
-        for (ServerPlayer tracking : PlayerLookup.tracking(player)) {
-            if (tracking != player)
-                this.sendToPlayer(tracking, packet);
-        }
-        this.sendToPlayer(player, packet);
-    }
-
-    @Override
-    public void sendToAll(MinecraftServer server, WAPacket packet) {
-        for (ServerPlayer player : PlayerLookup.all(server))
-            this.sendToPlayer(player, packet);
     }
 }

@@ -69,6 +69,9 @@ public class WrathyArmamentMiscRegistries {
     public static final WAHolders.RecipeSerializerHolder<WorldshardWorkbenchRecipe.Serializer> WORLDSHARD_WORKBENCH_CRAFTING =
             WARegistryHelper.recipeSerializer("worldshard_workbench_crafting", () -> WorldshardWorkbenchRecipe.Serializer.INSTANCE);
 
+    public static final WAHolders.RecipeTypeHolder<WorldshardWorkbenchRecipe.Type> WORLDSHARD_WORKBENCH_CRAFTING_TYPE =
+            WARegistryHelper.recipeType("worldshard_workbench_crafting", () -> WorldshardWorkbenchRecipe.Type.INSTANCE);
+
     public static final WAHolders.CreativeTabHolder WRATHY_ARMAMENT_TAB = WARegistryHelper.creativeTab("wrathy_armament_tab", () -> WAPlatform.INSTANCE.creativeTabBuilder()
             .title(Component.translatable("creativetab.wrathy_armament_tab"))
             .icon(() -> WrathyArmamentBlocks.WORLDSHARD_WORKBENCH.get().asItem().getDefaultInstance())

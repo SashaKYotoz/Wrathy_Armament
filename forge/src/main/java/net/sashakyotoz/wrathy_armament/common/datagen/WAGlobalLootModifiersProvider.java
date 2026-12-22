@@ -6,8 +6,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraftforge.common.data.GlobalLootModifierProvider;
 import net.minecraftforge.common.loot.LootTableIdCondition;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.common.datagen.loot.AddItemModifier;
-import net.sashakyotoz.wrathy_armament.common.datagen.loot.AddSusSandItemModifier;
+import net.sashakyotoz.wrathy_armament.common.datagen.loot.ItemLootModifier;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
 public class WAGlobalLootModifiersProvider extends GlobalLootModifierProvider {
@@ -17,13 +16,13 @@ public class WAGlobalLootModifiersProvider extends GlobalLootModifierProvider {
 
     @Override
     protected void start() {
-        add("shard_of_orichalcum",new AddSusSandItemModifier(new LootItemCondition[] {
-                new LootTableIdCondition.Builder(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY).build() }, WrathyArmamentItems.SHARD_OF_ORICHALCUM.get()));
-        add("shard_of_mechanvil",new AddSusSandItemModifier(new LootItemCondition[] {
-                new LootTableIdCondition.Builder(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE).build() }, WrathyArmamentItems.SHARD_OF_MECHANVIL.get()));
-        add("shard_of_clear_mythril",new AddItemModifier(new LootItemCondition[] {
-                new LootTableIdCondition.Builder(BuiltInLootTables.JUNGLE_TEMPLE).build() }, WrathyArmamentItems.SHARD_OF_CLEAR_MYTHRIL.get()));
-        add("shard_of_netherness",new AddItemModifier(new LootItemCondition[] {
-                new LootTableIdCondition.Builder(BuiltInLootTables.NETHER_BRIDGE).build() }, WrathyArmamentItems.SHARD_OF_NETHERNESS.get()));
+        add("shard_of_orichalcum",new ItemLootModifier(new LootItemCondition[] {
+                new LootTableIdCondition.Builder(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY).build() }, WrathyArmamentItems.SHARD_OF_ORICHALCUM.get(), true));
+        add("shard_of_mechanvil",new ItemLootModifier(new LootItemCondition[] {
+                new LootTableIdCondition.Builder(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE).build() }, WrathyArmamentItems.SHARD_OF_MECHANVIL.get(), true));
+        add("shard_of_clear_mythril",new ItemLootModifier(new LootItemCondition[] {
+                new LootTableIdCondition.Builder(BuiltInLootTables.JUNGLE_TEMPLE).build() }, WrathyArmamentItems.SHARD_OF_CLEAR_MYTHRIL.get(), false));
+        add("shard_of_netherness",new ItemLootModifier(new LootItemCondition[] {
+                new LootTableIdCondition.Builder(BuiltInLootTables.NETHER_BRIDGE).build() }, WrathyArmamentItems.SHARD_OF_NETHERNESS.get(), false));
     }
 }

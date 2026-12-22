@@ -1,12 +1,10 @@
 package net.sashakyotoz.wrathy_armament.client.particles;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.sashakyotoz.anitexlib.api.client.particle.custom.CircleLikeParticle;
 import net.sashakyotoz.wrathy_armament.client.particles.options.FireSphereParticleOption;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 public class FireSphereParticle extends CircleLikeParticle {
@@ -27,8 +25,13 @@ public class FireSphereParticle extends CircleLikeParticle {
         this.setAlpha(0.75f);
     }
 
-    public static @NotNull FireSphereParticle.FireSphereParticleProvider fireSphereProvider(SpriteSet spriteSet) {
-        return new FireSphereParticleProvider(spriteSet);
+    public static ParticleProvider<FireSphereParticleOption> fireSphereProvider(SpriteSet spriteSet) {
+        return (option, level, x, y, z, xSpeed, ySpeed, zSpeed) -> {
+            FireSphereParticle particle = new FireSphereParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, option.maxScale(), option.isReversed(), option.toScale());
+            particle.endColor = new Vector3f(option.redColor(), option.greenColor(), option.blueColor());
+            particle.setColor(option.redColor(), option.greenColor(), option.blueColor());
+            return particle;
+        };
     }
 
     @Override
@@ -45,20 +48,5 @@ public class FireSphereParticle extends CircleLikeParticle {
         this.gCol += this.gCol > 0.025f ? -0.025f : 0;
         this.bCol += this.bCol > 0.025f ? -0.025f : 0;
         this.alpha += this.alpha > 0.05f ? -0.025f : 0;
-    }
-
-    public static class FireSphereParticleProvider implements ParticleProvider<FireSphereParticleOption> {
-        private final SpriteSet spriteSet;
-
-        public FireSphereParticleProvider(SpriteSet spriteSet) {
-            this.spriteSet = spriteSet;
-        }
-
-        public Particle createParticle(FireSphereParticleOption typeIn, @NotNull ClientLevel pLevel, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            FireSphereParticle particle = new FireSphereParticle(pLevel, x, y, z, xSpeed, ySpeed, zSpeed, typeIn.maxScale(), typeIn.isReversed(), typeIn.toScale());
-            particle.endColor = new Vector3f(typeIn.redColor(), typeIn.greenColor(), typeIn.blueColor());
-            particle.setColor(typeIn.redColor(), typeIn.greenColor(), typeIn.blueColor());
-            return particle;
-        }
     }
 }
