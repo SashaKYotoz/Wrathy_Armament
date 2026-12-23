@@ -54,6 +54,8 @@ public class WALangProvider extends LanguageProvider {
         add("skill.wrathy_armament.half_zatoichi_honorbound.tooltip", "Tap to dash forward, spending one hit charge. Sneak and tap with 3 or more charges to enter adrenalin: faster and lighter, but with less max health. Sneak and tap again to leave it.");
         add("skill.wrathy_armament.blackrazor_soul_hunter", "Soul Hunter");
         add("skill.wrathy_armament.blackrazor_soul_hunter.tooltip", "Sneak and tap with 2 or more devoured souls to feed one to the blade: Strength II for 10 seconds. Kills feed it souls; let it go hungry and it turns on you.");
+        add("skill.wrathy_armament.pure_nail_pale_arc", "Pale Arc");
+        add("skill.wrathy_armament.pure_nail_pale_arc.tooltip", "Hold for a second until the nail glints, then release: standing cuts a wide Pale Arc, sprinting lunges into a Dash Slash, in mid-air spins a Cyclone Slash. Sneak and hold while standing still to Mend: every second, 3 charges turn into health. Hit enemies to gather charges; strike an enemy below you while falling to bounce off it.");
         add("item.wrathy_armament.material", "Material");
         add("item.wrathy_armament.action_item", "Action Item");
         add("subtitles.item.phantom_lancer", "Splash of phantoms");
@@ -115,18 +117,23 @@ public class WALangProvider extends LanguageProvider {
         add("item.wrathy_armament.half_zatoichi_hint", "- Hostage of weapon");
         add("item.wrathy_armament.half_zatoichi_attack", "Hitting of enemy awards by regeneration, but switching of weapon takes it away");
         add("item.wrathy_armament.half_zatoichi_charge", "Hits charge: ");
-        add("item.wrathy_armament.mirror_sword_hint", "Sight of reflection");
+        add("item.wrathy_armament.mirror_sword_hint", "- Sight of reflection");
         add("item.wrathy_armament.mirror_sword_mirroring", "Through the prism of sword, pierces hazards moving at player");
         add("item.wrathy_armament.mirror_sword_charge", "Damage keep: ");
-        add("item.wrathy_armament.blackrazor_hint", "Soul Hunter");
+        add("item.wrathy_armament.blackrazor_hint", "- Soul Hunter");
         add("item.wrathy_armament.blackrazor_attack", "Force and convert target's life into healing energy and a temporary boost of speed and strength for the wielder");
         add("item.wrathy_armament.blackrazor_hungry_timer", "Require new souls in: ");
-        add("item.wrathy_armament.pure_nail_hint", "Falling Strike");
+        add("item.wrathy_armament.pure_nail_hint", "- Falling Strike");
         add("item.wrathy_armament.pure_nail_falling_strike", "Strike an enemy below you while falling to bounce off it unharmed");
-        add("item.wrathy_armament.pure_nail_hint1", "Pale Arc");
-        add("item.wrathy_armament.pure_nail_pale_arc", "Hold and release to cut a wide arc that throws enemies back");
-        add("item.wrathy_armament.pure_nail_hint2", "Mend");
+        add("item.wrathy_armament.pure_nail_hint1", "- Nail Arts");
+        add("item.wrathy_armament.pure_nail_pale_arc", "Standing for a wide Pale Arc, sprinting for a Dash Slash, mid-air for a Cyclone Slash");
+        add("item.wrathy_armament.pure_nail_hint2", "- Mend");
         add("item.wrathy_armament.pure_nail_mend", "Sneak and hold while standing still to turn 3 charges into health");
+        add("item.wrathy_armament.pure_nail_tier0", "Old Nail");
+        add("item.wrathy_armament.pure_nail_tier1", "Sharpened Nail");
+        add("item.wrathy_armament.pure_nail_tier2", "Channelled Nail");
+        add("item.wrathy_armament.pure_nail_tier3", "Coiled Nail");
+        add("item.wrathy_armament.pure_nail_tier4", "Pure Nail");
         add("item.wrathy_armament.pure_nail_charge", "Charges: ");
         add("item.wrathy_armament.game.master_sword", "-Original from The Legend of Zelda series");
         add("item.wrathy_armament.game.johannes_sword", "-Original from Rogue Legacy I");
@@ -147,7 +154,7 @@ public class WALangProvider extends LanguageProvider {
                 In mod can be obtained by slaying SashaKYotoz in phantom \
                 
                 armor that appears each 4th night which player doesn't sleep""");
-        add("jei.wrathy_armament.mirrow_sword", """
+        add("jei.wrathy_armament.mirror_sword", """
                 Weapon made up by Habciak, Polish translator of mod, \
                 
                 with idea to reuse taken damage. \
@@ -207,6 +214,20 @@ public class WALangProvider extends LanguageProvider {
                 of them on wiki of Metal Gear. \
                 
                 Easter egg: rename blade into Muramasa, and it'll change""");
+        add("jei.wrathy_armament.pure_nail", """
+                Nail of the Knight from Hollow Knight, \
+                
+                reforged to its purest form. \
+                
+                Hits gather charges like soul, the nail bounces \
+                
+                off enemies below you, and charges can mend wounds.""");
+        add("jei.wrathy_armament.cracked_nail", """
+                An old, chipped nail. \
+                
+                Found in chests of Ancient Cities, \
+                
+                deep below the surface.""");
         add("jei.wrathy_armament.half_zatoichi", """
                 Katana from Team Fortress 2 \
                 

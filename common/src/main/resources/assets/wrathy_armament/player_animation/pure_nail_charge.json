@@ -1,0 +1,296 @@
+{
+  "name": "pure_nail_charge",
+  "author": "SashaKYotoz",
+  "description": "Pure Nail Pale Arc charge: nail drawn back low on the right with the torso coiled by tick 5, then a 12-tick tremble until release",
+  "emote": {
+    "isLoop": true,
+    "returnTick": 5,
+    "beginTick": 0,
+    "endTick": 17,
+    "stopTick": 21,
+    "degrees": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "head": {
+          "yaw": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "body": {
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "torso": {
+          "yaw": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -20.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightLeg": {
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftLeg": {
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -90.0,
+          "yaw": 70.0,
+          "roll": -90.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "head": {
+          "yaw": -20.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "body": {
+          "pitch": 6.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "torso": {
+          "yaw": 32.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -72.0,
+          "yaw": 118.0,
+          "roll": 4.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -62.0,
+          "yaw": -22.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightLeg": {
+          "pitch": 14.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftLeg": {
+          "pitch": -18.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -90.0,
+          "yaw": 5.0,
+          "roll": -90.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "head": {
+          "yaw": -20.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "body": {
+          "pitch": 6.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "yaw": 35.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -75.0,
+          "yaw": 121.0,
+          "roll": 4.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -62.0,
+          "yaw": -22.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightLeg": {
+          "pitch": 14.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftLeg": {
+          "pitch": -18.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -90.0,
+          "yaw": 5.0,
+          "roll": -90.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "head": {
+          "yaw": -20.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "body": {
+          "pitch": 6.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "yaw": 32.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -72.0,
+          "yaw": 118.0,
+          "roll": 4.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -62.0,
+          "yaw": -22.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightLeg": {
+          "pitch": 14.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftLeg": {
+          "pitch": -18.0
+        }
+      },
+      {
+        "tick": 17,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -90.0,
+          "yaw": 5.0,
+          "roll": -90.0
+        }
+      }
+    ]
+  },
+  "version": 3
+}

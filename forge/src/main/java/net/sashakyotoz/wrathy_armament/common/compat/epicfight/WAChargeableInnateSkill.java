@@ -36,6 +36,11 @@ public class WAChargeableInnateSkill extends WAInnateSkill implements Chargeable
 
         @Nullable
         AnimationManager.AnimationAccessor<? extends StaticAnimation> clip(int outcome);
+
+        @Nullable
+        default AnimationManager.AnimationAccessor<? extends StaticAnimation> chargingClip(boolean sneaking) {
+            return null;
+        }
     }
 
     public static class ChargeBuilder extends WAInnateSkill.Builder {
@@ -112,9 +117,25 @@ public class WAChargeableInnateSkill extends WAInnateSkill implements Chargeable
 
     @Override
     public void startHolding(SkillContainer container) {
-        AnimationManager.AnimationAccessor<? extends StaticAnimation> clip = this.chargingAnimation.get();
-        if (clip != null && !container.getExecutor().isLogicalClient())
+        if (container.getExecutor().isLogicalClient())
+            return;
+        AnimationManager.AnimationAccessor<? extends StaticAnimation> clip = this.handler.chargingClip(container.getExecutor().getOriginal().isCrouching());
+        if (clip == null)
+            clip = this.chargingAnimation.get();
+        if (clip != null)
             container.getServerExecutor().playAnimationSynchronized(clip, 0.0F);
+    }
+
+    public void stopChargingClips(PlayerPatch<?> executor) {
+        AnimationManager.AnimationAccessor<? extends StaticAnimation> clip = this.chargingAnimation.get();
+        if (clip != null)
+            executor.stopPlaying(clip);
+        AnimationManager.AnimationAccessor<? extends StaticAnimation> standing = this.handler.chargingClip(false);
+        if (standing != null)
+            executor.stopPlaying(standing);
+        AnimationManager.AnimationAccessor<? extends StaticAnimation> sneaking = this.handler.chargingClip(true);
+        if (sneaking != null)
+            executor.stopPlaying(sneaking);
     }
 
     @Override
@@ -128,9 +149,7 @@ public class WAChargeableInnateSkill extends WAInnateSkill implements Chargeable
     @Override
     public void resetHolding(SkillContainer container) {
         ChargeableSkill.super.resetHolding(container);
-        AnimationManager.AnimationAccessor<? extends StaticAnimation> clip = this.chargingAnimation.get();
-        if (clip != null)
-            container.getExecutor().stopPlaying(clip);
+        this.stopChargingClips(container.getExecutor());
     }
 
     @Override
@@ -143,8 +162,8 @@ public class WAChargeableInnateSkill extends WAInnateSkill implements Chargeable
         AnimationManager.AnimationAccessor<? extends StaticAnimation> clip = this.handler.clip(outcome);
         if (clip != null)
             executor.playAnimationSynchronized(clip, 0.0F);
-        else if (this.chargingAnimation.get() != null)
-            executor.stopPlaying(this.chargingAnimation.get());
+        else
+            this.stopChargingClips(executor);
     }
 
     @Override

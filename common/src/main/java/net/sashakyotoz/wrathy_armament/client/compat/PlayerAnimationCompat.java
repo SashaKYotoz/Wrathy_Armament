@@ -56,6 +56,12 @@ public class PlayerAnimationCompat {
         SETTINGS.put("mistsplitter_defense", new AnimationSettings(1, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, true, true, false), true));
         SETTINGS.put("frostmourne_somersault", new AnimationSettings(1, FirstPersonMode.DISABLED, new FirstPersonConfiguration(false, false, false, false), true));
         SETTINGS.put("rain_casting", new AnimationSettings(3, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, false, true, false), false, true));
+        SETTINGS.put("pure_nail_charge", new AnimationSettings(3, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, false, true, false), false, true));
+        SETTINGS.put("pure_nail_pale_arc", new AnimationSettings(1, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, false, true, false), true));
+        SETTINGS.put("pure_nail_dash_slash", new AnimationSettings(1, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, false, true, false), true));
+        SETTINGS.put("pure_nail_cyclone_slash", new AnimationSettings(1, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, false, true, false), true));
+        SETTINGS.put("pure_nail_mend", new AnimationSettings(4, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, true, true, true), false, true));
+        SETTINGS.put("pure_nail_falling_strike", new AnimationSettings(1, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(true, false, true, false), true));
         SETTINGS.put("blade_ability_switch", new AnimationSettings(2, FirstPersonMode.THIRD_PERSON_MODEL, new FirstPersonConfiguration(false, false, true, true), false));
     }
 

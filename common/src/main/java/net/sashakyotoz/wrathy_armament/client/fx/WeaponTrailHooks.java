@@ -25,6 +25,7 @@ public class WeaponTrailHooks {
     public static final int BLADE_OF_CHAOS_CYCLONE = 0xE0A060;
     public static final int BLADE_OF_CHAOS_CRUSH = 0xB07040;
     public static final int PHANTOM_LANCER_BLUE = 0x405088;
+    public static final int PURE_NAIL_WHITE = 0xF4F4FF;
 
     public static final float ZENITH_WHEEL_DISTANCE = 1.2F;
     public static final float ZENITH_WHEEL_HEIGHT = 1.45F;
@@ -36,6 +37,11 @@ public class WeaponTrailHooks {
     public static final int MURASAMA_HIT_INTERVAL = 14;
     public static final float MURASAMA_REACH = 5.0F;
     public static final SwingArc MURASAMA_SPIN = SwingArcs.SPIN_CCW.withRadii(1.0F, MURASAMA_REACH);
+
+    public static final SwingArc PURE_NAIL_PALE_ARC = SwingArcs.HORIZONTAL.withRadii(0.9F, 4.0F).withSweep(-100.0F, 200.0F, 110.0F).withTiming(7, 5, SwingArc.Easing.EASE_OUT_QUAD);
+    public static final SwingArc PURE_NAIL_DASH = SwingArcs.THRUST.withRadii(0.6F, 5.0F);
+    public static final SwingArc PURE_NAIL_CYCLONE = SwingArcs.SPIN_CCW.withRadii(0.8F, 3.0F).withTiming(5, 4, SwingArc.Easing.EASE_IN_OUT_QUAD);
+    public static final SwingArc PURE_NAIL_DOWNSLASH = new SwingArc(0.0F, 1.1F, 0.1F, 0.7F, 2.3F, 30.0F, -150.0F, 90.0F, 0.0F, 90.0F, 5, 4, SwingArc.Easing.EASE_OUT_QUAD, 48);
 
     public static final int COMPAT_THROW_RELEASE = 10;
     public static final int COMPAT_JOHANNES_CHOP_END = 13;
@@ -58,6 +64,10 @@ public class WeaponTrailHooks {
         add("crooked_throw_of_blades", player -> SwingArcs.HORIZONTAL, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true, new int[]{4});
         add("blade_of_chaos_wrath_throw", player -> SwingArcs.BACKHAND, TrailStyle.tint(BLADE_OF_CHAOS_CRUSH), false, true, new int[]{4});
         add("phantom_lancer_thrust", SwingArcs.THRUST, TrailStyle.tint(PHANTOM_LANCER_BLUE), false, false);
+        add("pure_nail_pale_arc", player -> PURE_NAIL_PALE_ARC, TrailStyle.tint(PURE_NAIL_WHITE), false, false, new int[]{0});
+        add("pure_nail_dash_slash", player -> PURE_NAIL_DASH, TrailStyle.tint(PURE_NAIL_WHITE), false, false, new int[]{0});
+        add("pure_nail_cyclone_slash", player -> PURE_NAIL_CYCLONE, TrailStyle.tint(PURE_NAIL_WHITE), false, false, new int[]{0, 5, 10});
+        add("pure_nail_falling_strike", player -> PURE_NAIL_DOWNSLASH, TrailStyle.tint(PURE_NAIL_WHITE), false, false, new int[]{0});
 
         addCompat("right_handed_wind_swing", player -> SwingArcs.OVERHEAD, TrailStyle.tint(MASTER_SWORD_WIND), false, false, new int[]{0});
         addCompat("mirror_sword_wind_swinging", player -> SwingArcs.HORIZONTAL, TrailStyle.tint(MIRROR_SWORD_WHITE), false, false, new int[0]);

@@ -32,6 +32,11 @@ public class WAEpicFightAnimations {
     public static AnimationManager.AnimationAccessor<ActionAnimation> HALF_ZATOICHI_DASH_CUT;
     public static AnimationManager.AnimationAccessor<ActionAnimation> HALF_ZATOICHI_HONORBOUND;
     public static AnimationManager.AnimationAccessor<ActionAnimation> BLACKRAZOR_SOUL_FEAST;
+    public static AnimationManager.AnimationAccessor<StaticAnimation> PURE_NAIL_CHARGE;
+    public static AnimationManager.AnimationAccessor<ActionAnimation> PURE_NAIL_PALE_ARC;
+    public static AnimationManager.AnimationAccessor<StaticAnimation> PURE_NAIL_MEND;
+    public static AnimationManager.AnimationAccessor<ActionAnimation> PURE_NAIL_DASH_SLASH;
+    public static AnimationManager.AnimationAccessor<ActionAnimation> PURE_NAIL_CYCLONE_SLASH;
 
     public static void register(AnimationManager.AnimationRegistryEvent event) {
         event.newBuilder(WrathyArmament.MOD_ID, WAEpicFightAnimations::build);
@@ -63,6 +68,11 @@ public class WAEpicFightAnimations {
         HALF_ZATOICHI_DASH_CUT = builder.nextAccessor("biped/skill/half_zatoichi_dash_cut", accessor -> free(new ActionAnimation(0.05F, accessor, Armatures.BIPED)));
         HALF_ZATOICHI_HONORBOUND = builder.nextAccessor("biped/skill/half_zatoichi_honorbound", accessor -> new ActionAnimation(0.05F, accessor, Armatures.BIPED));
         BLACKRAZOR_SOUL_FEAST = builder.nextAccessor("biped/skill/blackrazor_soul_feast", accessor -> new ActionAnimation(0.05F, accessor, Armatures.BIPED));
+        PURE_NAIL_CHARGE = builder.nextAccessor("biped/skill/pure_nail_charge", accessor -> new StaticAnimation(0.15F, true, accessor, Armatures.BIPED));
+        PURE_NAIL_PALE_ARC = builder.nextAccessor("biped/skill/pure_nail_pale_arc", accessor -> free(new ActionAnimation(0.05F, accessor, Armatures.BIPED)));
+        PURE_NAIL_MEND = builder.nextAccessor("biped/skill/pure_nail_mend", accessor -> new StaticAnimation(0.2F, true, accessor, Armatures.BIPED));
+        PURE_NAIL_DASH_SLASH = builder.nextAccessor("biped/skill/pure_nail_dash_slash", accessor -> free(new ActionAnimation(0.05F, accessor, Armatures.BIPED)));
+        PURE_NAIL_CYCLONE_SLASH = builder.nextAccessor("biped/skill/pure_nail_cyclone_slash", accessor -> free(new ActionAnimation(0.05F, accessor, Armatures.BIPED)));
     }
 
     public static ActionAnimation free(ActionAnimation animation) {

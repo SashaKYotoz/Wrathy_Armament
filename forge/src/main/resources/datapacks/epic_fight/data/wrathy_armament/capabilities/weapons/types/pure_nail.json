@@ -1,0 +1,38 @@
+{
+  "category": "sword",
+  "usable_in_offhand": false,
+  "collider": {
+    "number": 3,
+    "size": [0.4, 0.4, 1.13],
+    "center": [0.0, 0.0, -1.13]
+  },
+  "hit_particle": "epicfight:hit_blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh",
+  "hit_sound": "epicfight:entity.hit.blade",
+  "styles": {
+    "default": "one_hand"
+  },
+  "combos": {
+    "one_hand": [
+      "epicfight:biped/combat/sword_auto1",
+      "epicfight:biped/combat/sword_auto2",
+      "epicfight:biped/combat/sword_auto3",
+      "epicfight:biped/combat/sword_dash",
+      "epicfight:biped/combat/sword_airslash"
+    ],
+    "mount": [
+      "epicfight:biped/combat/sword_mount_attack"
+    ]
+  },
+  "innate_skills": {
+    "one_hand": "wrathy_armament:pure_nail_pale_arc"
+  },
+  "livingmotion_modifier": {
+    "one_hand": {
+      "block": "epicfight:biped/skill/guard_sword"
+    }
+  },
+  "custom_tags": [
+    "epicfight:sword"
+  ]
+}

@@ -88,6 +88,7 @@ public class WrathyArmamentMiscRegistries {
                 output.accept(WrathyArmamentItems.MISTSPLITTER_REFORGED.get());
                 output.accept(WrathyArmamentItems.HALF_ZATOICHI.get());
                 output.accept(WrathyArmamentItems.BLACKRAZOR.get());
+                output.accept(WrathyArmamentItems.PURE_NAIL.get());
                 output.accept(WrathyArmamentItems.COPPER_SWORD.get());
                 output.accept(WrathyArmamentItems.MEOWMERE.get());
                 output.accept(WrathyArmamentItems.CRACKED_NAIL.get());

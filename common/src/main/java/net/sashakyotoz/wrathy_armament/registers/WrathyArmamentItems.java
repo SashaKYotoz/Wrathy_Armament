@@ -39,7 +39,7 @@ public class WrathyArmamentItems {
     public static final ItemHolder SHARD_OF_MECHANVIL = WARegistryHelper.item("shard_of_mechanvil", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
     public static final ItemHolder SHARD_OF_NETHERNESS = WARegistryHelper.item("shard_of_netherness", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
 
-    public static final ItemHolder MERIDIA_BEACON = WARegistryHelper.item("meridia_beacon", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.material"));
+    public static final ItemHolder MERIDIA_BEACON = WARegistryHelper.item("meridia_beacon", () -> new ItemWithDescription(new Item.Properties(), "item.wrathy_armament.action_item"));
 
     public static final ItemHolder LUNAR_VOODOO_DOLL = WARegistryHelper.item("lunar_voodoo_doll", () -> new LunarVoodooDollItem(new Item.Properties(), "item.wrathy_armament.action_item"));
 

@@ -27,6 +27,7 @@ public class FabricLootInjections {
     private static final ResourceLocation NETHER_BRIDGE = new ResourceLocation("chests/nether_bridge");
     private static final ResourceLocation TRAIL_RUINS_RARE = new ResourceLocation("archaeology/trail_ruins_rare");
     private static final ResourceLocation DESERT_PYRAMID = new ResourceLocation("archaeology/desert_pyramid");
+    private static final ResourceLocation ANCIENT_CITY = new ResourceLocation("chests/ancient_city");
 
     private static LootItemFunctionType replaceWithChanceType;
 
@@ -39,6 +40,8 @@ public class FabricLootInjections {
                 tableBuilder.withPool(extraItemPool(WrathyArmamentItems.SHARD_OF_CLEAR_MYTHRIL::get));
             else if (id.equals(NETHER_BRIDGE))
                 tableBuilder.withPool(extraItemPool(WrathyArmamentItems.SHARD_OF_NETHERNESS::get));
+            else if (id.equals(ANCIENT_CITY))
+                tableBuilder.withPool(extraItemPool(WrathyArmamentItems.CRACKED_NAIL::get, 0.1F));
             else if (id.equals(TRAIL_RUINS_RARE))
                 tableBuilder.apply(() -> new ReplaceWithChanceFunction(WrathyArmamentItems.SHARD_OF_MECHANVIL.get(), 0.25F));
             else if (id.equals(DESERT_PYRAMID))
@@ -47,9 +50,13 @@ public class FabricLootInjections {
     }
 
     private static LootPool.Builder extraItemPool(Supplier<Item> item) {
+        return extraItemPool(item, 0.5F);
+    }
+
+    private static LootPool.Builder extraItemPool(Supplier<Item> item, float chance) {
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
-                .when(LootItemRandomChanceCondition.randomChance(0.5F))
+                .when(LootItemRandomChanceCondition.randomChance(chance))
                 .add(LootItem.lootTableItem(item.get()));
     }
 

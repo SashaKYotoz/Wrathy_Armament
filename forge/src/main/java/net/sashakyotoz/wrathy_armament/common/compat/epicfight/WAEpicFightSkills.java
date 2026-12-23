@@ -17,6 +17,7 @@ public class WAEpicFightSkills {
     public static Skill MISTSPLITTER_REFORGED_LIGHT_OF_THE_ELEMENTS;
     public static Skill HALF_ZATOICHI_HONORBOUND;
     public static Skill BLACKRAZOR_SOUL_HUNTER;
+    public static Skill PURE_NAIL_PALE_ARC;
 
     public static void register(SkillBuildEvent event) {
         SkillBuildEvent.ModRegistryWorker worker = event.createRegistryWorker(WrathyArmament.MOD_ID);
@@ -79,5 +80,11 @@ public class WAEpicFightSkills {
         WAInnateSkill.Builder blackrazor = WAInnateSkill.createWAInnateBuilder();
         blackrazor.setSneakAnimation(() -> WAEpicFightAnimations.BLACKRAZOR_SOUL_FEAST);
         BLACKRAZOR_SOUL_HUNTER = worker.build("blackrazor_soul_hunter", WAInnateSkill::new, blackrazor);
+
+        WAChargeableInnateSkill.ChargeBuilder pureNail = WAChargeableInnateSkill.createWAChargeableBuilder();
+        pureNail.setChargingAnimation(() -> WAEpicFightAnimations.PURE_NAIL_CHARGE)
+                .setMaxChargeTicks(1200)
+                .setHandler(new WAPureNailCharge());
+        PURE_NAIL_PALE_ARC = worker.build("pure_nail_pale_arc", WAChargeableInnateSkill::new, pureNail);
     }
 }

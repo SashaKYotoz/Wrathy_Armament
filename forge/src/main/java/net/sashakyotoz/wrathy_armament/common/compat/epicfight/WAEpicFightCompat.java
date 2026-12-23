@@ -17,6 +17,10 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
+import yesman.epicfight.api.animation.types.AttackAnimation;
+import yesman.epicfight.api.animation.types.DynamicAnimation;
+import yesman.epicfight.api.animation.types.StaticAnimation;
+import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.data.conditions.Condition;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
@@ -43,6 +47,7 @@ public class WAEpicFightCompat {
         WACompatHooks.abilityInputTakenOver = WAEpicFightCompat::isWAInnateActive;
         WACompatHooks.compatDrivenAttack = WAEpicFightCompat::isWAInnateActive;
         WACompatHooks.compatAnimating = WAEpicFightCompat::isWAInnateActive;
+        WACompatHooks.compatAttackEnder = WAEpicFightCompat::endAttackAnimation;
     }
 
     public static boolean isWAInnateActive(Player player) {
@@ -51,6 +56,16 @@ public class WAEpicFightCompat {
             return false;
         ItemStack stack = player.getMainHandItem();
         return EpicFightCapabilities.getItemStackCapability(stack).getInnateSkill(playerpatch, stack) instanceof WAInnateSkill;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void endAttackAnimation(Player player) {
+        PlayerPatch<?> playerpatch = EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
+        if (playerpatch == null)
+            return;
+        AssetAccessor<? extends DynamicAnimation> current = playerpatch.getAnimator().getPlayerFor(null).getAnimation();
+        if (current != null && current.get() instanceof AttackAnimation)
+            playerpatch.stopPlaying((AssetAccessor<? extends StaticAnimation>) current);
     }
 
     public static void registerPack(AddPackFindersEvent event) {

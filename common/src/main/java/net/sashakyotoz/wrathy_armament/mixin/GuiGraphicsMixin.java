@@ -46,6 +46,8 @@ public abstract class GuiGraphicsMixin {
                     this.drawString(pFont, "" + SwordsData.getCharge(pStack), pX + 19 - 2 - pFont.width("" + SwordsData.getCharge(pStack)), pY + 6 + 3, 8339378);
                 if (pStack.is(WrathyArmamentItems.HALF_ZATOICHI.get()))
                     this.drawString(pFont, "" + SwordsData.getCharge(pStack), pX + 19 - 2 - pFont.width("S"), pY + 6 + 3, 15066419);
+                if (pStack.is(WrathyArmamentItems.PURE_NAIL.get()))
+                    this.drawString(pFont, "" + SwordsData.getCharge(pStack), pX + 19 - 2 - pFont.width("S"), pY + 6 + 3, 15790335);
                 if (pStack.is(WrathyArmamentItems.MURASAMA.get()))
                     this.drawString(pFont, "" + Math.round(SwordsData.getRestSpeed(pStack) * 10), pX + 19 - 2 - pFont.width("R"), pY + 6 + 3, 10040115);
                 if (pStack.is(WrathyArmamentItems.MIRROR_SWORD.get()))

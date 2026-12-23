@@ -41,7 +41,7 @@ public class WrathyArmamentJeiPlugin implements IModPlugin {
 
 
         registration.addIngredientInfo(WrathyArmamentItems.PHANTOM_LANCER.get(), Component.translatable("jei.wrathy_armament.phantom_lancer"));
-        registration.addIngredientInfo(WrathyArmamentItems.MIRROR_SWORD.get(), Component.translatable("jei.wrathy_armament.mirrow_sword"));
+        registration.addIngredientInfo(WrathyArmamentItems.MIRROR_SWORD.get(), Component.translatable("jei.wrathy_armament.mirror_sword"));
         registration.addIngredientInfo(WrathyArmamentItems.MASTER_SWORD.get(), Component.translatable("jei.wrathy_armament.master_sword"));
         registration.addIngredientInfo(WrathyArmamentItems.JOHANNES_SWORD.get(), Component.translatable("jei.wrathy_armament.johannes_sword"));
         registration.addIngredientInfo(WrathyArmamentItems.FROSTMOURNE.get(), Component.translatable("jei.wrathy_armament.frostmourne"));
@@ -50,6 +50,8 @@ public class WrathyArmamentJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(WrathyArmamentItems.HALF_ZATOICHI.get(), Component.translatable("jei.wrathy_armament.half_zatoichi"));
         registration.addIngredientInfo(WrathyArmamentItems.BLADE_OF_CHAOS.get(), Component.translatable("jei.wrathy_armament.blade_of_chaos"));
         registration.addIngredientInfo(WrathyArmamentItems.BLACKRAZOR.get(), Component.translatable("jei.wrathy_armament.blackrazor"));
+        registration.addIngredientInfo(WrathyArmamentItems.PURE_NAIL.get(), Component.translatable("jei.wrathy_armament.pure_nail"));
+        registration.addIngredientInfo(WrathyArmamentItems.CRACKED_NAIL.get(), Component.translatable("jei.wrathy_armament.cracked_nail"));
         registration.addIngredientInfo(WrathyArmamentItems.LUNAR_VOODOO_DOLL.get(), Component.translatable("jei.wrathy_armament.lunar_voodoo_doll"));
     }
 

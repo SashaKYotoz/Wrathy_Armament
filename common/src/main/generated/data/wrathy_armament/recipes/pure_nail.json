@@ -1,0 +1,30 @@
+{
+  "type": "wrathy_armament:worldshard_workbench_crafting",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "wrathy_armament:cracked_nail"
+    },
+    "E": {
+      "item": "minecraft:echo_shard"
+    },
+    "M": {
+      "item": "wrathy_armament:shard_of_clear_mythril"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "W": {
+      "item": "minecraft:ward_armor_trim_smithing_template"
+    }
+  },
+  "pattern": [
+    "WEM",
+    "ECE",
+    "NEN"
+  ],
+  "result": {
+    "item": "wrathy_armament:pure_nail"
+  },
+  "show_notification": true
+}
