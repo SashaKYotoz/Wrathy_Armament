@@ -9,7 +9,7 @@
   "boss.wrathy_armament.lich_king": "Король лічів, вартовий фростморна",
   "boss.wrathy_armament.sashakyotoz": "SashaKYotoz, вартовий фантомного ланцера",
   "boss.wrathy_armament.sashakyotoz.appeared": "На четвертий безсонний день, нічний жах візуалізувався",
-  "creativetab.wrathy_armament_tab": "Гнівне озброєння",
+  "creativetab.wrathy_armament_tab": "Wrathy Armament",
   "death.attack.wrathy_armament.nightmare_jumping": "Шкваркнутий до брухту",
   "death.attack.wrathy_armament.phantom_shock_message": "Перешкваркнутий фантомами",
   "effect.wrathy_armament.brightness": "Світляність",
@@ -118,7 +118,6 @@
   "jei.wrathy_armament.mistsplitter_reforged": "Зброя з Genshin Impact, \nзапропоновано ash_ketchum0401 до додавання в мод. \nАтаки й здібності додані згідно опису \nїх на вікіпедії й інфомації данній ash_ketchum0401",
   "jei.wrathy_armament.murasama": "Потужна катаноподібна зброя з серій Metal Gear \nдодано у мод згідно оригінальним зовнішнім виглядом в Metal Gear. \nАтаки й здібності додані згідно опису \nїх на вікіпедії Metal Gear. \nВеликодка: переназвіть лезо у Muramasa й воно зміниться",
   "jei.wrathy_armament.phantom_lancer": "Найперша зброя, що була додана в мод. \nЯвляє собою суміш коси та глефу з Minecraft Dungeons. \nУ моді можна отримати шляхом перемоги над SashaKYotoz у фантомній \nброні, що з'являється щочетвертої ночі, яку гравець не проспить",
-  "pack.wrathy_armament": "Wrathly Armament Піксельні мечі",
   "pack.wrathy_armament.epic_fight": "Wrathy Armament: набори рухів Epic Fight",
   "pack.wrathy_armament.epic_fight.description": "Набори рухів і здібності Epic Fight для зброї Wrathy Armament",
   "structure.wrathy_armament.protection": "Структура, посилена магією, зупиняє цю дію",
@@ -169,5 +168,6 @@
   "skill.wrathy_armament.pure_nail_pale_arc": "Pale Arc",
   "skill.wrathy_armament.pure_nail_pale_arc.tooltip": "Hold for a second until the nail glints, then release: standing cuts a wide Pale Arc, sprinting lunges into a Dash Slash, in mid-air spins a Cyclone Slash. Sneak and hold while standing still to Mend: every second, 3 charges turn into health. Hit enemies to gather charges; strike an enemy below you while falling to bounce off it.",
   "skill.wrathy_armament.zenith_sword_volley": "Sword Volley",
-  "skill.wrathy_armament.zenith_sword_volley.tooltip": "Throw one of the swords the Zenith is forged from at your enemies. Each throw sends the next sword and hits a little harder; after the fourth the cycle starts again with a longer rest."
+  "skill.wrathy_armament.zenith_sword_volley.tooltip": "Throw one of the swords the Zenith is forged from at your enemies. Each throw sends the next sword and hits a little harder; after the fourth the cycle starts again with a longer rest.",
+  "jei.wrathy_armament.mirror_sword": "Weapon made up by Habciak, Polish translator of mod, \nwith idea to reuse taken damage. \nIn mod can be obtained by slaying Habciak in his cuboid\nstructure in desert biomes"
 }

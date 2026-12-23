@@ -1,4 +1,5 @@
 {
+	"gui_light": "front",
 	"parent": "builtin/entity",
 	"texture_size": [64, 32],
 	"textures": {
@@ -26,9 +27,9 @@
 			"scale": [0.25, 0.25, 0.25]
 		},
 		"gui": {
-			"rotation": [45, 45, -45],
-			"translation": [-1, 1, 0],
-			"scale": [0.5, 0.5, 0.5]
+			"rotation": [90.0, 45.0, -90.0],
+			"translation": [7.27, -2.96, 17.8],
+			"scale": [0.556, 0.556, 0.556]
 		},
 		"fixed": {
 			"rotation": [90, -45, 90],

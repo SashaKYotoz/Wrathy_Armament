@@ -8,10 +8,6 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
-import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.item.ItemStack;
@@ -24,10 +20,6 @@ public class WrathyArmamentFabric implements ModInitializer {
     public void onInitialize() {
         WrathyArmament.init();
         FabricLootInjections.register();
-
-        FabricLoader.getInstance().getModContainer(WrathyArmament.MOD_ID).ifPresent(container ->
-                ResourceManagerHelper.registerBuiltinResourcePack(WrathyArmament.makeId("pixel_wrathy_swords"), container,
-                        Component.translatable("pack.wrathy_armament"), ResourcePackActivationType.NORMAL));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> OnActionsTrigger.onServerTickEnd());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> OnActionsTrigger.onServerStopped());

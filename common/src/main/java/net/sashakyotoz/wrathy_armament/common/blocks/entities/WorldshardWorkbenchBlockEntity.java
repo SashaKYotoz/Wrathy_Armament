@@ -231,6 +231,15 @@ public class WorldshardWorkbenchBlockEntity extends BlockEntity implements MenuP
         return this.itemHandler.getStackInSlot(9);
     }
 
+    public ItemStack upgradePreview() {
+        ItemStack stack = this.itemHandler.getStackInSlot(0);
+        if (this.progress <= 0 || !(stack.getItem() instanceof SwordLikeItem))
+            return ItemStack.EMPTY;
+        ItemStack result = stack.copy();
+        result.getOrCreateTag().putInt("Sparkles", Math.min(5, result.getOrCreateTag().getInt("Sparkles") + 1));
+        return result;
+    }
+
     public int getModelVariantForRecipe() {
         return getModelVariant(getCurrentRecipe());
     }

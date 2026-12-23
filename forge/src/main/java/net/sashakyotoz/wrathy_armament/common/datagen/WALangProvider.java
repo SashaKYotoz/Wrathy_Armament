@@ -27,9 +27,8 @@ public class WALangProvider extends LanguageProvider {
         });
         WARegistryHelper.forEach(EntityHolder.class, this::addEntityType);
         WARegistryHelper.forEach(BlockHolder.class, this::addBlock);
-        add("creativetab.wrathy_armament_tab", "Wrathly Armament Arsenal");
+        add("creativetab.wrathy_armament_tab", "Wrathy Armament");
         add("tooltip.press_shift", "Press [ Shift ]");
-        add("pack.wrathy_armament", "Wrathly Armament Pixel Swords");
         add("pack.wrathy_armament.epic_fight", "Wrathy Armament: Epic Fight movesets");
         add("pack.wrathy_armament.epic_fight.description", "Epic Fight movesets and abilities for Wrathy Armament weapons");
         add("skill.wrathy_armament.murasama_ripper_whirlwind", "Ripper Whirlwind");

@@ -19,8 +19,7 @@
     "GuiGraphicsMixin",
     "ItemInHandLayerMixin",
     "LivingEntityRendererMixin",
-    "accessor.EntityModelSetAccessor",
-    "accessor.ItemRendererAccessor"
+    "accessor.EntityModelSetAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
