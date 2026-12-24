@@ -1,8 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,10 +15,7 @@ import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulPart
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 public class Blackrazor extends SwordLikeItem {
     public Blackrazor(Properties properties) {
@@ -63,14 +58,5 @@ public class Blackrazor extends SwordLikeItem {
                 }
             }
         }
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "blackrazor", "left_hand");
-        addAbility(list, "blackrazor_hint", WrathyArmamentItems.PURPLE_TITLE_FORMAT, "blackrazor_attack");
-        list.add(counter("frostmourne_charge", SwordsData.getCharge(stack)));
-        list.add(CommonComponents.EMPTY);
-        list.add(counter("blackrazor_hungry_timer", stack.getOrCreateTag().getInt("hungryTimer")));
     }
 }

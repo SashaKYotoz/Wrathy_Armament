@@ -2,8 +2,6 @@ package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -24,7 +22,6 @@ import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
@@ -57,15 +54,6 @@ public class Frostmourne extends SwordLikeItem {
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
         return SwingParticleHolder.ribbon(0x70F0F0, true, 2.0F, WrathyArmamentMiscRegistries.FROST_SOUL_RAY.get(), 2);
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "frostmourne", "right_hand");
-        addAbility(list, "frostmourne_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "frostmourne_attack");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "frostmourne_hint1", WrathyArmamentItems.AQUA_TITLE_FORMAT, "frostmourne_attack1");
-        list.add(counter("frostmourne_charge", SwordsData.getCharge(stack)));
     }
 
     @Override

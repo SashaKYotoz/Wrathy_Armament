@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -20,7 +19,6 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -101,18 +99,11 @@ public class HalfZatoichi extends SwordLikeItem {
 
     @Override
     protected void addExtraModifiers(ImmutableMultimap.Builder<Attribute, AttributeModifier> builder, ItemStack stack) {
-        if (stack.getOrCreateTag().getBoolean("InAdrenalinMode")) {
-            builder.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(speedModifierUUID, "Weapon modifier", 0.2 + stack.getOrCreateTag().getInt("Sparkles") / 20f, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.MAX_HEALTH, new AttributeModifier(ADRENALIN_HEALTH_UUID, "Weapon debuff", -6.0 + stack.getOrCreateTag().getInt("Sparkles"), AttributeModifier.Operation.ADDITION));
+        if (SwordsData.isInAdrenalinMode(stack)) {
+            builder.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(speedModifierUUID, "Weapon modifier", 0.2 + getCurrentSparkles(stack) / 20f, AttributeModifier.Operation.ADDITION));
+            builder.put(Attributes.MAX_HEALTH, new AttributeModifier(ADRENALIN_HEALTH_UUID, "Weapon debuff", -6.0 + getCurrentSparkles(stack), AttributeModifier.Operation.ADDITION));
             WAPlatform.INSTANCE.gravityAttribute().ifPresent(gravity ->
                     builder.put(gravity, new AttributeModifier(gravityModifierUUID, "Weapon Modifier", -0.02f, AttributeModifier.Operation.ADDITION)));
         }
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "half_zatoichi", "right_hand");
-        addAbility(list, "half_zatoichi_hint", WrathyArmamentItems.GOLD_TITLE_FORMAT, "half_zatoichi_attack");
-        list.add(counter("half_zatoichi_charge", SwordsData.getCharge(stack)));
     }
 }

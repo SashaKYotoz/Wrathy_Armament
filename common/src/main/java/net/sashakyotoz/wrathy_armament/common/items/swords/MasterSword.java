@@ -3,8 +3,6 @@ package net.sashakyotoz.wrathy_armament.common.items.swords;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -26,7 +24,6 @@ import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.utils.KeeperStructures;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
@@ -100,14 +97,6 @@ public class MasterSword extends SwordLikeItem {
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
         return SwingParticleHolder.ribbon(0xB0E0E0, false, 1.64F);
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "master_sword", "right_hand");
-        addAbility(list, "master_sword_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "master_sword_attack");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "master_sword_hint1", WrathyArmamentItems.AQUA_TITLE_FORMAT, "master_sword_alter_time");
     }
 
     @Override

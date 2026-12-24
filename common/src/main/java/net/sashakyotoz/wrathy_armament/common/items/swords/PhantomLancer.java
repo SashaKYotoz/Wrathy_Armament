@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -83,14 +82,6 @@ public class PhantomLancer extends SwordLikeItem {
                 }
             });
         }
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, null, "left_hand");
-        addAbility(list, "phantom_lancer_hint", WrathyArmamentItems.AQUA_TITLE_FORMAT, "phantom_lancer_circular_attack");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "phantom_lancer_hint1", WrathyArmamentItems.AQUA_TITLE_FORMAT, "phantom_lancer_sweep_attack");
     }
 
     @Override

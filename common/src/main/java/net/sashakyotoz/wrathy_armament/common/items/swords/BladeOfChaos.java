@@ -1,7 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -185,13 +184,5 @@ public class BladeOfChaos extends SwordLikeItem {
                 pLivingEntity.setDeltaMovement(OnActionsTrigger.getXVector(0.4f, pLivingEntity.getYRot()), 0.4f, OnActionsTrigger.getZVector(0.4f, pLivingEntity.getYRot()));
             }
         }
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "blade_of_chaos", "right_hand");
-        addAbility(list, "blade_of_chaos_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "blade_of_chaos_attack");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "blade_of_chaos_hint1", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "blade_of_chaos_attack1");
     }
 }

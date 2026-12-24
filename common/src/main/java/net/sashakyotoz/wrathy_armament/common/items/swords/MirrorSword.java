@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -22,7 +21,6 @@ import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.client.fx.WeaponTrailHooks;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
@@ -166,13 +164,6 @@ public class MirrorSword extends SwordLikeItem {
             else
                 WeaponTrailHooks.playForOtherPlayer(player, "mirror_sword_wind_swinging");
         }
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, null, "left_hand");
-        addAbility(list, "mirror_sword_hint", WrathyArmamentItems.GOLD_TITLE_FORMAT, "mirror_sword_mirroring");
-        list.add(counter("mirror_sword_charge", itemstack.getOrCreateTag().getFloat("damageKeep")));
     }
 
     public void addDamageToKeep(float damage, ItemStack stack) {

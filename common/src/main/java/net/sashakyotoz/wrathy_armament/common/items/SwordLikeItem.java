@@ -7,15 +7,11 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.google.common.collect.Multimap;
 import net.sashakyotoz.wrathy_armament.common.items.data.ModRarity;
 import net.lcc.sollib.api.client.render.item.IAddedBarItem;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -42,8 +38,8 @@ import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOp
 import net.sashakyotoz.anitexlib.api.common.item.IEntityTickItem;
 import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
+import net.sashakyotoz.wrathy_armament.common.items.data.WeaponTooltip;
 import net.sashakyotoz.wrathy_armament.common.items.data.XPTiers;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
@@ -131,11 +127,11 @@ public abstract class SwordLikeItem extends Item implements Vanishable, IEntityT
     }
 
     public int getCurrentSparkles(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("Sparkles");
+        return stack.getTag() == null ? 0 : stack.getTag().getInt("Sparkles");
     }
 
     public int getStoredXP(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("CombatExperience");
+        return stack.getTag() == null ? 0 : stack.getTag().getInt("CombatExperience");
     }
 
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
@@ -177,7 +173,8 @@ public abstract class SwordLikeItem extends Item implements Vanishable, IEntityT
 
     @Override
     public Component getName(ItemStack stack) {
-        return super.getName(stack).copy().withStyle(ModRarity.LEGENDARY_STYLE);
+        WeaponTooltip tooltip = WeaponTooltip.of(this);
+        return super.getName(stack).copy().withStyle(tooltip == null ? ModRarity.LEGENDARY_STYLE : ModRarity.LEGENDARY_STYLE.withColor(tooltip.color()));
     }
 
     public void setStoredXP(ItemStack stack, int value) {
@@ -187,43 +184,10 @@ public abstract class SwordLikeItem extends Item implements Vanishable, IEntityT
     @Override
     public void appendHoverText(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
         super.appendHoverText(pStack, pLevel, pTooltipComponents, pIsAdvanced);
-
-        if (!pStack.getOrCreateTag().contains("Sparkles"))
-            pStack.getOrCreateTag().putInt("Sparkles", 0);
-        int sparkles = Math.min(getCurrentSparkles(pStack), 5);
-        MutableComponent sparkleOnItem = Component.literal("❇".repeat(Math.max(0, sparkles))).withStyle(ChatFormatting.GOLD).append(Component.literal("❇".repeat(Math.max(0, 5 - sparkles))).withStyle(ChatFormatting.DARK_GRAY));
-        pTooltipComponents.add(sparkleOnItem);
-        pTooltipComponents.add(CommonComponents.EMPTY);
-        if (Screen.hasShiftDown())
-            appendSwordsDesc(pStack, pLevel, pTooltipComponents);
-        else
-            pTooltipComponents.add(getShiftTooltip());
+        WeaponTooltip tooltip = WeaponTooltip.of(this);
+        if (tooltip != null)
+            tooltip.append(this, pStack, pTooltipComponents);
     }
-
-    protected static void addAbilityHeader(List<Component> list, @Nullable String originGame, String hand) {
-        if (originGame != null) {
-            list.add(description("game." + originGame, WrathyArmamentItems.TITLE_FORMAT).withStyle(ChatFormatting.ITALIC));
-            list.add(CommonComponents.EMPTY);
-        }
-        list.add(description("abilities", WrathyArmamentItems.TITLE_FORMAT));
-        list.add(description(hand, WrathyArmamentItems.DARK_GREY_TITLE_FORMAT));
-        list.add(CommonComponents.EMPTY);
-    }
-
-    protected static void addAbility(List<Component> list, String hint, ChatFormatting hintColor, String ability) {
-        list.add(description(hint, hintColor));
-        list.add(description(ability, WrathyArmamentItems.TITLE_FORMAT));
-    }
-
-    protected static Component counter(String name, Object value) {
-        return description(name, WrathyArmamentItems.TITLE_FORMAT).append(CommonComponents.SPACE).append(Component.translatable("" + value));
-    }
-
-    private static MutableComponent description(String name, ChatFormatting color) {
-        return Component.translatable("item.wrathy_armament." + name).withStyle(color);
-    }
-
-    public abstract void appendSwordsDesc(ItemStack pStack, @Nullable Level pLevel, List<Component> pTooltipComponents);
 
     @Override
     public void onTick(Level level, ItemEntity itemEntity) {
@@ -232,10 +196,6 @@ public abstract class SwordLikeItem extends Item implements Vanishable, IEntityT
                 && itemEntity.tickCount % 10 == 0
                 && itemEntity.level().isClientSide())
             OnActionsTrigger.addParticles(new ColorableParticleOption("sparkle", 1f, 0.75f, 0.5f), level, itemEntity.getX(), itemEntity.getY() + 0.125f, itemEntity.getZ(), 2f);
-    }
-
-    private Component getShiftTooltip() {
-        return Component.translatable("tooltip.press_shift").withStyle(ChatFormatting.DARK_GRAY);
     }
 
     @Override

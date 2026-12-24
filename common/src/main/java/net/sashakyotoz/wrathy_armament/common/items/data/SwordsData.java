@@ -1,10 +1,18 @@
 package net.sashakyotoz.wrathy_armament.common.items.data;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 public class SwordsData {
+    private static final CompoundTag EMPTY = new CompoundTag();
+
+    private static CompoundTag read(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? EMPTY : tag;
+    }
+
     public static int getCharge(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("charge");
+        return read(stack).getInt("charge");
     }
 
     public static void setCharge(ItemStack stack, int charge) {
@@ -12,7 +20,7 @@ public class SwordsData {
     }
 
     public static int getHungryTimer(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("hungryTimer");
+        return read(stack).getInt("hungryTimer");
     }
 
     public static void setHungryTimer(ItemStack stack, int time) {
@@ -20,7 +28,7 @@ public class SwordsData {
     }
 
     public static float getDamageKeep(ItemStack stack) {
-        return stack.getOrCreateTag().getFloat("damageKeep");
+        return read(stack).getFloat("damageKeep");
     }
 
     public static void setDamageKeep(ItemStack stack, float damage) {
@@ -28,7 +36,7 @@ public class SwordsData {
     }
 
     public static int getRestPower(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("restPower");
+        return read(stack).getInt("restPower");
     }
 
     public static void setRestPower(ItemStack stack, int power) {
@@ -36,7 +44,7 @@ public class SwordsData {
     }
 
     public static float getRestSpeed(ItemStack stack) {
-        return stack.getOrCreateTag().getFloat("restSpeed");
+        return read(stack).getFloat("restSpeed");
     }
 
     public static void setRestSpeed(ItemStack stack, float speed) {
@@ -44,7 +52,7 @@ public class SwordsData {
     }
 
     public static int getStateIndex(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("stateIndex");
+        return read(stack).getInt("stateIndex");
     }
 
     public static void setStateIndex(ItemStack stack, int index) {
@@ -52,7 +60,7 @@ public class SwordsData {
     }
 
     public static int getID(ItemStack stack) {
-        return stack.getOrCreateTag().getInt("id");
+        return read(stack).getInt("id");
     }
 
     public static void setID(ItemStack stack, int id) {

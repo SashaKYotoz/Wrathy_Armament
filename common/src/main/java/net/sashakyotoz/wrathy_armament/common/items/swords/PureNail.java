@@ -1,8 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -14,7 +12,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOption;
@@ -22,11 +19,9 @@ import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -367,25 +362,5 @@ public class PureNail extends SwordLikeItem {
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
         return SwingParticleHolder.ribbon(0xeeeeee, true, 2.26F, ParticleTypes.ASH, 4);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        int sparkleRow = tooltip.size();
-        super.appendHoverText(stack, level, tooltip, flag);
-        if (tooltip.size() > sparkleRow)
-            tooltip.add(sparkleRow + 1, Component.translatable("item.wrathy_armament.pure_nail_tier" + this.getNailTier(stack)).withStyle(WrathyArmamentItems.TITLE_FORMAT));
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack stack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "pure_nail", "right_hand");
-        addAbility(list, "pure_nail_hint", WrathyArmamentItems.DARK_GREY_TITLE_FORMAT, "pure_nail_falling_strike");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "pure_nail_hint1", WrathyArmamentItems.DARK_GREY_TITLE_FORMAT, "pure_nail_pale_arc");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "pure_nail_hint2", WrathyArmamentItems.DARK_GREY_TITLE_FORMAT, "pure_nail_mend");
-        list.add(CommonComponents.EMPTY);
-        list.add(counter("pure_nail_charge", SwordsData.getCharge(stack)));
     }
 }

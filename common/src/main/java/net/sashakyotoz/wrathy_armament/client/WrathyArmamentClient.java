@@ -6,6 +6,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.lcc.sollib.api.client.SolClientRegistries;
 import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -40,6 +41,7 @@ import net.sashakyotoz.wrathy_armament.client.renderer.livings.TrueEyeOfCthulhuR
 import net.sashakyotoz.wrathy_armament.common.blocks.renderers.ParadiseBlockEntityRenderer;
 import net.sashakyotoz.wrathy_armament.common.blocks.renderers.WorldshardWorkbenchEntityRenderer;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
+import net.sashakyotoz.wrathy_armament.common.items.data.WeaponTooltip;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlockEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
@@ -63,6 +65,7 @@ public class WrathyArmamentClient {
         if (OnActionsTrigger.isPlayerAnimatorIn())
             PlayerAnimationCompat.init();
         WAFx.init();
+        WeaponTooltip.detailed = Screen::hasShiftDown;
     }
 
     private static void registerBossBar(ResourceLocation frame, String... names) {

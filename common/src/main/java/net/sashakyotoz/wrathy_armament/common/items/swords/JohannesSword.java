@@ -1,14 +1,11 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
@@ -16,11 +13,8 @@ import net.sashakyotoz.wrathy_armament.common.entities.technical.JohannesSpearEn
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 public class JohannesSword extends SwordLikeItem {
     public static final int DASH_DELAY = 10;
@@ -82,14 +76,6 @@ public class JohannesSword extends SwordLikeItem {
     @Override
     public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
         return SwingParticleHolder.ribbon(0x8B0000, false, 1.76F, ParticleTypes.SMOKE, 2);
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, "johannes_sword", "right_hand");
-        addAbility(list, "johannes_sword_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "johannes_sword_dash");
-        list.add(CommonComponents.EMPTY);
-        addAbility(list, "johannes_sword_hint1", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "johannes_sword_spear_attack");
     }
 
     @Override

@@ -18,11 +18,8 @@ import net.sashakyotoz.wrathy_armament.client.fx.PlayerAbilityFx;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 public class MistsplitterReforged extends SwordLikeItem {
 
@@ -81,12 +78,6 @@ public class MistsplitterReforged extends SwordLikeItem {
     @Override
     protected float getBonusDamage(ItemStack stack) {
         return (SwordsData.getRestPower(stack) + getCurrentSparkles(stack)) / 2f;
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level level, List<Component> list) {
-        addAbilityHeader(list, "mistsplitter", "right_hand");
-        addAbility(list, "mistsplitter_hint", WrathyArmamentItems.PURPLE_TITLE_FORMAT, "mistsplitter_attack");
     }
 
     @Override

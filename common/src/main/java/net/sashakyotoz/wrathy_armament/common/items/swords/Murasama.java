@@ -3,7 +3,6 @@ package net.sashakyotoz.wrathy_armament.common.items.swords;
 import com.google.common.collect.ImmutableMultimap;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +24,6 @@ import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
 import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
@@ -111,12 +109,6 @@ public class Murasama extends SwordLikeItem {
         if (!player.isCrouching() && SwordsData.getRestSpeed(stack) < 0.3)
             SwordsData.setRestSpeed(stack, SwordsData.getRestSpeed(stack) + 0.1f);
         return false;
-    }
-
-    @Override
-    public void appendSwordsDesc(ItemStack itemstack, Level pLevel, List<Component> list) {
-        addAbilityHeader(list, itemstack.getHoverName().getString().contains("Blue") ? "zenith" : "murasama", "right_hand");
-        addAbility(list, "murasama_hint", WrathyArmamentItems.RED_DESCRIPTION_FORMAT, "murasama_attack");
     }
 
     @Override
