@@ -33,8 +33,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class MasterSword extends SwordLikeItem {
-    public static final int RECALL_DELAY = 20;
-    public static final int CIRCULAR_SPIN_TICKS = 8;
     public static final int[] CIRCULAR_SPIN_STARTS = {0};
 
     public MasterSword(Properties properties) {
@@ -69,9 +67,9 @@ public class MasterSword extends SwordLikeItem {
         playAnimAndEffects(player.level(), player, "right_handed_circular_swing", WrathyArmamentSounds.LIGHT_SWING.get(), null, true);
         if (player.level().isClientSide()) {
             if (OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player))
-                OnClientActionsTrigger.playCameraSpins(player, CIRCULAR_SPIN_STARTS, CIRCULAR_SPIN_TICKS, 360.0F, 0.0F, true);
+                OnClientActionsTrigger.playCameraSpins(player, CIRCULAR_SPIN_STARTS, 8, 360.0F, 0.0F, true);
         } else {
-            OnActionsTrigger.queueServerWork(RECALL_DELAY, () -> {
+            OnActionsTrigger.queueServerWork(20, () -> {
                 if (tag.getDouble("playerX") != 0 && tag.getDouble("playerZ") != 0)
                     player.teleportTo(tag.getDouble("playerX"), tag.getDouble("playerY"), tag.getDouble("playerZ"));
             });

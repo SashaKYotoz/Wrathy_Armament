@@ -55,9 +55,4 @@ public class ForgeCommonEvents {
         if (!OnActionsTrigger.canBreakBlock(event.getPlayer()))
             event.setCanceled(true);
     }
-
-    @SubscribeEvent
-    public static void onLivingAttack(LivingAttackEvent event) {
-        OnActionsTrigger.onLivingAttack(event.getEntity(), event.getSource(), event.getAmount());
-    }
 }

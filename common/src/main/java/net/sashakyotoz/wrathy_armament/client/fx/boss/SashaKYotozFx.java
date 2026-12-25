@@ -26,12 +26,9 @@ public class SashaKYotozFx {
     public static final float SHOCK_RADIUS = 7.0F;
     public static final float RAY_HIT_TICK = 10.0F;
     public static final double RAY_HALF_SIDE = 4.0D;
-    public static final double RAY_ORB_FORWARD = 0.6D;
     public static final float RAY_EDGE_RADIUS = 0.05F;
     public static final float SCYTHE_HIT_TICK = 20.0F;
     public static final double SCYTHE_FLASH_FORWARD = 2.0D;
-    public static final float DEATH_START = -10.0F;
-    public static final float DEATH_TICKS = 29.0F;
 
     private static final SwingArc CIRCLE_ARC = SwingArcs.CIRCULAR.withRadii(1.0F, 3.5F);
     private static final SwingArc SCYTHE_ARC = SwingArcs.HORIZONTAL.withRadii(1.0F, 4.0F);
@@ -67,7 +64,7 @@ public class SashaKYotozFx {
 
     private static void renderDecoration(FxContext context, SashaKYotoz boss, float poseTicks) {
         if (boss.isDeadOrDying()) {
-            float progress = Math.min(1.0F, (boss.deathTime + context.partialTick() - DEATH_START) / DEATH_TICKS);
+            float progress = Math.min(1.0F, (boss.deathTime + context.partialTick() + 10.0F) / 29.0F);
             if (progress > 0.0F)
                 FxEffects.deathRays(context.consumer(), context.pose(), new Vec3(0.0D, boss.getBbHeight() * 0.55D, 0.0D), progress, boss.getId(), context.time(), DEATH_RAYS);
             return;
@@ -95,7 +92,7 @@ public class SashaKYotozFx {
 
     private static void renderRayCorridor(FxContext context, SashaKYotoz boss, float charge) {
         float partialTick = context.partialTick();
-        Vec3 orb = context.local(boss.getEyePosition(partialTick)).add(boss.getViewVector(partialTick).scale(RAY_ORB_FORWARD));
+        Vec3 orb = context.local(boss.getEyePosition(partialTick)).add(boss.getViewVector(partialTick).scale(0.6D));
         FxEffects.chargeOrb(context.consumer(), context.pose(), orb, charge, context.time(), boss.getId(), RAY_CHARGE);
         List<BlockPos> steps = boss.rayAttackPositions();
         if (steps.isEmpty())

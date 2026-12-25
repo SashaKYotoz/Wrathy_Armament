@@ -14,8 +14,6 @@ import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
 import org.jetbrains.annotations.Nullable;
 
 public class Zenith extends SwordLikeItem {
-    private static final int THROWN_MODEL_TICKS = 30;
-
     public Zenith(Properties properties) {
         super(properties, 15, -2.8);
     }
@@ -35,7 +33,7 @@ public class Zenith extends SwordLikeItem {
                 zenithAbility(player, stack, serverLevel);
                 stack.getOrCreateTag().putDouble("CustomModelData", 1);
                 stack.getOrCreateTag().putInt("ZenithIndex", stack.getOrCreateTag().getInt("ZenithIndex") + 1);
-                stack.getOrCreateTag().putLong("ThrownModelUntil", serverLevel.getGameTime() + THROWN_MODEL_TICKS);
+                stack.getOrCreateTag().putLong("ThrownModelUntil", serverLevel.getGameTime() + 30);
                 player.getCooldowns().addCooldown(stack.getItem(), 10);
             }
         }

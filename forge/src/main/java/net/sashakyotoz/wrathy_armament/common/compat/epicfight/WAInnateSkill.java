@@ -35,7 +35,6 @@ import java.util.function.Supplier;
 
 public class WAInnateSkill extends WeaponInnateSkill {
     public static final UUID EVENT_UUID = UUID.fromString("5f0c2a4e-8d1b-4c6a-9e3f-7b2d1a0c4e58");
-    public static final double CROUCH_ATTACK_MOVED_SQR = 0.25D;
 
     public static class Builder extends SkillBuilder<WAInnateSkill> {
         protected Supplier<AnimationManager.AnimationAccessor<? extends StaticAnimation>> animation = () -> null;
@@ -156,7 +155,7 @@ public class WAInnateSkill extends WeaponInnateSkill {
         Vec3 before = player.position();
         sword.leftClickAttack(player, stack);
         AnimationManager.AnimationAccessor<? extends StaticAnimation> clip = this.crouchAttackAnimation.get();
-        if (clip != null && player.position().distanceToSqr(before) > CROUCH_ATTACK_MOVED_SQR)
+        if (clip != null && player.position().distanceToSqr(before) > 0.25D)
             executor.playAnimationSynchronized(clip, 0.0F);
     }
 

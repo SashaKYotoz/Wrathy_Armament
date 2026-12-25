@@ -159,23 +159,6 @@ public class OnActionsTrigger {
     public static void onLeftClickBlock(Player player, Level level, BlockPos pos, InteractionHand hand, ItemStack stack) {
         if (stack.getItem() instanceof SwordLikeItem swordLikeItem)
             swordLikeItem.rightClickBlock(player, stack);
-        if (EnchantmentHelper.getItemEnchantmentLevel(WrathyArmamentMiscRegistries.PHANTOQUAKE.get(), stack) > 0 && hand == InteractionHand.MAIN_HAND && level.getBlockState(pos.above(3)).isAir() && !player.getCooldowns().isOnCooldown(stack.getItem())) {
-            player.setDeltaMovement(0, 0.5, 0);
-            player.playSound(SoundEvents.PHANTOM_BITE);
-            player.getCooldowns().addCooldown(stack.getItem(), Mth.randomBetweenInclusive(RandomSource.create(), 20, 80));
-            addParticles(ParticleTypes.EXPLOSION, level, player.getX(), player.getY(), player.getZ(), 3);
-            final Vec3 center = new Vec3(pos.getX(), pos.getY() + 1, pos.getZ());
-            List<Entity> entities = level.getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(8 / 2d), e -> true).stream().sorted(Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(center))).toList();
-            for (Entity entityIterator : entities) {
-                if (!(entityIterator == player)) {
-                    if (entityIterator instanceof LivingEntity entity) {
-                        entity.setSecondsOnFire(20);
-                        entity.setDeltaMovement(RandomSource.create().nextInt(0, 2) - 1, 0.75f, RandomSource.create().nextInt(0, 2) - 1);
-                        player.getCooldowns().addCooldown(stack.getItem(), Mth.randomBetweenInclusive(RandomSource.create(), 60, 120));
-                    }
-                }
-            }
-        }
     }
 
     public static boolean canBreakBlock(Player player) {
@@ -197,19 +180,6 @@ public class OnActionsTrigger {
             }
         }
         return false;
-    }
-
-    public static void onLivingAttack(LivingEntity entity, DamageSource source, float amount) {
-        int damage = 0;
-        if (source.getEntity() instanceof Player player && EnchantmentHelper.getItemEnchantmentLevel(WrathyArmamentMiscRegistries.NIGHTMARE_JUMPING.get(), player.getItemInHand(InteractionHand.MAIN_HAND)) > 0) {
-            if (Math.random() > 0.75)
-                damage = RandomSource.create().nextInt(3, 6);
-            player.teleportTo(entity.getX(), entity.getY(), entity.getZ());
-            player.playSound(WrathyArmamentSounds.ITEM_LANCER_SHOT.get());
-            entity.hurt(genericDamage(entity.level(), Component.translatable("death.attack.wrathy_armament.nightmare_jumping")), amount + damage);
-            if (entity.isAlive())
-                entity.setDeltaMovement(0, RandomSource.create().nextInt(5, 15) / 10f, 0);
-        }
     }
 
     public static void walkBeam(Level level, LivingEntity caster, int steps, Consumer<BlockPos> action) {

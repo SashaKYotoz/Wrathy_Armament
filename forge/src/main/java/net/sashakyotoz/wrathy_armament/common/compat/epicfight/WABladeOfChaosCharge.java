@@ -14,9 +14,6 @@ public class WABladeOfChaosCharge implements WAChargeableInnateSkill.ChargeHandl
     public static final int THROW_CRUSH = 1;
     public static final int THROW_SWEEP = 2;
     public static final int CYCLONE = 3;
-    public static final int SWITCH = 4;
-    public static final float CYCLONE_POWER = 0.9F;
-    public static final float SWITCH_POWER = 0.8F;
 
     @Override
     public void holdTick(Player player, ItemStack stack, int chargeTicks) {
@@ -35,10 +32,10 @@ public class WABladeOfChaosCharge implements WAChargeableInnateSkill.ChargeHandl
             return outcome;
         }
         blade.releaseCharge(stack, player.level(), player, chargeTicks);
-        if (power > CYCLONE_POWER)
+        if (power > 0.9F)
             return CYCLONE;
-        if (power < SWITCH_POWER)
-            return SWITCH;
+        if (power < 0.8F)
+            return 4;
         return WAChargeableInnateSkill.NO_OUTCOME;
     }
 

@@ -6,14 +6,6 @@ import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
 public class PlayerAbilityOutline {
-    public static final int ADRENALIN_COLOR = 0xFFFF00;
-    public static final int BOTH_COLOR = 0xFFFFFF;
-    public static final int AIR_COLOR = 0xFFFFFF;
-    public static final int EARTH_COLOR = 0x33E626;
-    public static final int ELEMENTAL_COLOR = 0xFF00FF;
-    public static final int WATER_COLOR = 0x0000FF;
-    public static final int FIRE_COLOR = 0xFF4000;
-
     public static boolean hasDefense(Player player) {
         ItemStack stack = player.getMainHandItem();
         return stack.is(WrathyArmamentItems.MISTSPLITTER_REFORGED.get()) && SwordsData.isDefenseModeOn(stack);
@@ -32,15 +24,15 @@ public class PlayerAbilityOutline {
         boolean defense = hasDefense(player);
         boolean adrenalin = hasAdrenalin(player);
         if (defense && adrenalin)
-            return BOTH_COLOR;
+            return 0xFFFFFF;
         if (adrenalin)
-            return ADRENALIN_COLOR;
+            return 0xFFFF00;
         return switch (SwordsData.getDefenceType(player.getMainHandItem())) {
-            case "air" -> AIR_COLOR;
-            case "earth" -> EARTH_COLOR;
-            case "elemental" -> ELEMENTAL_COLOR;
-            case "water" -> WATER_COLOR;
-            default -> FIRE_COLOR;
+            case "air" -> 0xFFFFFF;
+            case "earth" -> 0x33E626;
+            case "elemental" -> 0xFF00FF;
+            case "water" -> 0x0000FF;
+            default -> 0xFF4000;
         };
     }
 }

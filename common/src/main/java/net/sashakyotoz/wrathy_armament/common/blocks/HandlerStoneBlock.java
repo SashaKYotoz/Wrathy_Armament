@@ -45,7 +45,6 @@ public class HandlerStoneBlock extends Block {
     public static final BooleanProperty CONTAINS_KEEPER = BooleanProperty.create("contains_keeper");
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     private static final int AWAKENING_EVENT = 0;
-    private static final int COLLAPSE_SOUND_INTERVAL = 5;
     private static final float[] COLLAPSE_PITCHES = {2, 1.5f, 1};
     private static final VoxelShape BASE = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
     private final VoxelShape SWORD_SHAPE = Shapes.or(BASE, new VoxelShape[]{box(4.0, 6.0, 4.0, 12.0, 16.0, 12.0)});
@@ -154,7 +153,7 @@ public class HandlerStoneBlock extends Block {
         if (level instanceof ServerLevel serverLevel) {
             for (int i = 0; i < COLLAPSE_PITCHES.length; i++) {
                 float pitch = COLLAPSE_PITCHES[i];
-                OnActionsTrigger.queueServerWork(COLLAPSE_SOUND_INTERVAL * i, () -> serverLevel.playSound(null, pos, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 2, pitch));
+                OnActionsTrigger.queueServerWork(5 * i, () -> serverLevel.playSound(null, pos, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 2, pitch));
             }
             OnActionsTrigger.queueServerWork(10, () -> blocks.forEach(block -> dropBlock(serverLevel, block)));
         }

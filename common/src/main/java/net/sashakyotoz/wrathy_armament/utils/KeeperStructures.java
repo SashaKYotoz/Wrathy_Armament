@@ -18,7 +18,6 @@ import java.util.Optional;
 import java.util.Set;
 
 public class KeeperStructures {
-    private static final int SEARCH_RADIUS = 96;
     private static final Map<ServerLevel, Map<ChunkPos, Optional<BlockPos>>> nearestByCell = new HashMap<>();
 
     public static @Nullable BlockPos findNearest(ServerLevel level, BlockPos pos) {
@@ -40,7 +39,7 @@ public class KeeperStructures {
     }
 
     private static @Nullable BlockPos search(ServerLevel level, BlockPos pos) {
-        return level.findNearestMapStructure(WrathyArmamentTags.Structures.VISIBLE_FOR_MASTER_SWORD, pos, SEARCH_RADIUS, false);
+        return level.findNearestMapStructure(WrathyArmamentTags.Structures.VISIBLE_FOR_MASTER_SWORD, pos, 96, false);
     }
 
     private static int getSharedSpacing(ServerLevel level) {

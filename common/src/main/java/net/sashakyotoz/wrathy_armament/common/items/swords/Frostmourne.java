@@ -30,8 +30,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class Frostmourne extends SwordLikeItem {
-    public static final int RAIN_CASTING_TICK = 19;
-    public static final int SOMERSAULT_FLIP_TICKS = 9;
     public static final int[] SOMERSAULT_FLIP_STARTS = {8};
 
     public Frostmourne(Properties properties) {
@@ -79,7 +77,7 @@ public class Frostmourne extends SwordLikeItem {
                 if (pLivingEntity instanceof Player player && !player.getCooldowns().isOnCooldown(stack.getItem())) {
                     playAnimAndEffects(player.level(), player, "frostmourne_somersault", SoundEvents.GOAT_LONG_JUMP, null, true);
                     if (level.isClientSide() && OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player))
-                        OnClientActionsTrigger.playCameraSpins(player, SOMERSAULT_FLIP_STARTS, SOMERSAULT_FLIP_TICKS, 0.0F, -360.0F);
+                        OnClientActionsTrigger.playCameraSpins(player, SOMERSAULT_FLIP_STARTS, 9, 0.0F, -360.0F);
                     OnActionsTrigger.queueWork(level, 8, () -> player.setDeltaMovement(0f, 0.5f, 0f));
                     OnActionsTrigger.queueWork(level, 20, () -> {
                         double d0 = -Mth.sin(player.getYRot() * ((float) Math.PI / 180F));
@@ -139,7 +137,7 @@ public class Frostmourne extends SwordLikeItem {
             if (player.tickCount % 20 == 0)
                 player.playSound(SoundEvents.SOUL_ESCAPE, 1.8f, 1);
             int i = this.getUseDuration(stack) - pRemainingUseDuration;
-            if (i == RAIN_CASTING_TICK && !entity.isShiftKeyDown() && (!level.isClientSide() || player.isLocalPlayer()))
+            if (i == 19 && !entity.isShiftKeyDown() && (!level.isClientSide() || player.isLocalPlayer()))
                 OnActionsTrigger.playPlayerAnimation(level, player, "rain_casting", false);
         }
         super.onUseTick(level, entity, stack, pRemainingUseDuration);

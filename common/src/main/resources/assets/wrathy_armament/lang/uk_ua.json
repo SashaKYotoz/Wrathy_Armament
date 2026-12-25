@@ -13,9 +13,6 @@
   "death.attack.wrathy_armament.nightmare_jumping": "Шкваркнутий до брухту",
   "death.attack.wrathy_armament.phantom_shock_message": "Перешкваркнутий фантомами",
   "effect.wrathy_armament.brightness": "Світляність",
-  "enchantment.wrathy_armament.nightmare_jumping": "Нічножасний стрибок",
-  "enchantment.wrathy_armament.phantom_fury": "Фантомнячий гнів",
-  "enchantment.wrathy_armament.phantoquake": "Фантомнотрус",
   "entity.wrathy_armament.blade_of_chaos_entity": "Лезо хаоса",
   "entity.wrathy_armament.eye_of_cthulhu_projectile": "Снаряд ока ктулху",
   "entity.wrathy_armament.guide": "Гід",
@@ -223,5 +220,6 @@
   "tooltip.wrathy_armament.input.attack_falling": "Атакуй у падінні",
   "tooltip.wrathy_armament.xp": "%s/%s досвіду",
   "tooltip.wrathy_armament.used_for": "Потрібно для: %s",
-  "tooltip.wrathy_armament.epic_fight": "Бойовий режим Epic Fight: прийоми з ПКМ — на клавіші навички зброї."
+  "tooltip.wrathy_armament.epic_fight": "Бойовий режим Epic Fight: прийоми з ПКМ — на клавіші навички зброї.",
+  "tooltip.wrathy_armament.original": "Wrathy Armament"
 }

@@ -2,7 +2,6 @@ package net.sashakyotoz.wrathy_armament.registers;
 
 import com.mojang.serialization.Codec;
 import net.lcc.sollib.api.common.registry.holder.EffectHolder;
-import net.lcc.sollib.api.common.registry.holder.EnchantHolder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -10,18 +9,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.sashakyotoz.wrathy_armament.client.particles.options.CapturedSoulParticleOption;
 import net.sashakyotoz.wrathy_armament.client.particles.options.FireSphereParticleOption;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.recipes.WorldshardWorkbenchRecipe;
 import net.sashakyotoz.wrathy_armament.common.blocks.gui.WorldshardWorkbenchMenu;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.*;
 import net.sashakyotoz.wrathy_armament.common.miscs.BrightnessMobEffect;
-import net.sashakyotoz.wrathy_armament.common.miscs.enchants.NightmareJumping;
-import net.sashakyotoz.wrathy_armament.common.miscs.enchants.PhantomFury;
-import net.sashakyotoz.wrathy_armament.common.miscs.enchants.Phantoquake;
 import net.sashakyotoz.wrathy_armament.mixin.accessor.SimpleParticleTypeAccessor;
 import net.sashakyotoz.wrathy_armament.platform.WAPlatform;
 import net.sashakyotoz.wrathy_armament.registers.holder.WAHolders;
@@ -45,10 +38,6 @@ public class WrathyArmamentMiscRegistries {
             }
         });
     }
-
-    public static final EnchantHolder PHANTOM_FURY = WARegistryHelper.enchantment("phantom_fury", () -> new PhantomFury(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.values()));
-    public static final EnchantHolder NIGHTMARE_JUMPING = WARegistryHelper.enchantment("nightmare_jumping", () -> new NightmareJumping(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.values()));
-    public static final EnchantHolder PHANTOQUAKE = WARegistryHelper.enchantment("phantoquake", () -> new Phantoquake(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.values()));
 
     public static final WAHolders.MenuTypeHolder<WorldshardWorkbenchMenu> WORLDSHARD_WORKBENCH = WARegistryHelper.menu("worldshard_workbench",
             () -> WAPlatform.INSTANCE.createBlockMenu(WorldshardWorkbenchMenu::new));

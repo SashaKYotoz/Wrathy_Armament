@@ -26,14 +26,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class PureNail extends SwordLikeItem {
-    public static final String CHARGE_ANIMATION = "pure_nail_charge";
-    public static final String PALE_ARC_ANIMATION = "pure_nail_pale_arc";
-    public static final String DASH_SLASH_ANIMATION = "pure_nail_dash_slash";
-    public static final String CYCLONE_SLASH_ANIMATION = "pure_nail_cyclone_slash";
-    public static final String MEND_ANIMATION = "pure_nail_mend";
     public static final String FALLING_STRIKE_ANIMATION = "pure_nail_falling_strike";
-
-    public static final int MAX_CHARGE = 9;
 
     public static final int NAIL_ART_CHARGE_TICKS = 20;
 
@@ -44,7 +37,6 @@ public class PureNail extends SwordLikeItem {
     public static final double DASH_SLASH_LUNGE = 1.6D;
     public static final double DASH_SLASH_REACH = 5.0D;
 
-    public static final int CYCLONE_SLASH_INTERVAL = 5;
     public static final double CYCLONE_SLASH_RADIUS = 3.0D;
 
     public enum NailArt {
@@ -76,7 +68,7 @@ public class PureNail extends SwordLikeItem {
         if (entity instanceof Player player) {
             int held = this.getUseDuration(stack) - remainingUseDuration;
             if (held == 0 && (!level.isClientSide() || player.isLocalPlayer()))
-                OnActionsTrigger.playPlayerAnimation(level, player, player.isCrouching() ? MEND_ANIMATION : CHARGE_ANIMATION, false);
+                OnActionsTrigger.playPlayerAnimation(level, player, player.isCrouching() ? "pure_nail_mend" : "pure_nail_charge", false);
             this.chargeTick(player, stack, held);
         }
         super.onUseTick(level, entity, stack, remainingUseDuration);
@@ -126,18 +118,18 @@ public class PureNail extends SwordLikeItem {
         Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
         switch (art) {
             case PALE_ARC -> {
-                OnActionsTrigger.playPlayerAnimation(level, player, PALE_ARC_ANIMATION, true);
+                OnActionsTrigger.playPlayerAnimation(level, player, "pure_nail_pale_arc", true);
                 if (level instanceof ServerLevel serverLevel)
                     this.paleArc(serverLevel, player, stack, look);
             }
             case DASH_SLASH -> {
-                OnActionsTrigger.playPlayerAnimation(level, player, DASH_SLASH_ANIMATION, true);
+                OnActionsTrigger.playPlayerAnimation(level, player, "pure_nail_dash_slash", true);
                 player.setDeltaMovement(look.x * DASH_SLASH_LUNGE, 0.1D, look.z * DASH_SLASH_LUNGE);
                 if (level instanceof ServerLevel serverLevel)
                     this.dashSlash(serverLevel, player, stack, look);
             }
             case CYCLONE_SLASH -> {
-                OnActionsTrigger.playPlayerAnimation(level, player, CYCLONE_SLASH_ANIMATION, true);
+                OnActionsTrigger.playPlayerAnimation(level, player, "pure_nail_cyclone_slash", true);
                 Vec3 motion = player.getDeltaMovement();
                 player.setDeltaMovement(motion.x, Math.max(motion.y, 0.35D), motion.z);
                 player.fallDistance = 0.0F;
@@ -188,7 +180,7 @@ public class PureNail extends SwordLikeItem {
         boolean[] hit = {false};
         for (int i = 0; i < 3; i++) {
             boolean last = i == 3 - 1;
-            OnActionsTrigger.queueServerWork(i * CYCLONE_SLASH_INTERVAL, () -> {
+            OnActionsTrigger.queueServerWork(i * 5, () -> {
                 if (player.isAlive() && player.level() == level)
                     hit[0] |= this.cycloneHit(level, player, stack);
                 if (last)
@@ -333,7 +325,7 @@ public class PureNail extends SwordLikeItem {
     }
 
     public static void addSoul(ItemStack stack) {
-        if (SwordsData.getCharge(stack) < MAX_CHARGE)
+        if (SwordsData.getCharge(stack) < 9)
             SwordsData.setCharge(stack, SwordsData.getCharge(stack) + 1);
     }
 

@@ -31,8 +31,6 @@ public class ZenithEntity extends AbstractArrow {
 
     public static final int LIFETIME = 120;
     public static final int RETURN_START = 100;
-    public static final double OWNER_CATCH_MARGIN = 0.5D;
-    public static final double PATH_HIT_MARGIN = 0.3D;
 
     public int timer;
     private boolean dealtDamage;
@@ -93,13 +91,13 @@ public class ZenithEntity extends AbstractArrow {
     }
 
     private void hitAlongPath() {
-        AABB sweep = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(PATH_HIT_MARGIN);
+        AABB sweep = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(0.3D);
         for (Entity target : this.level().getEntities(this, sweep, this::canHitEntity))
             this.onHitEntity(new EntityHitResult(target));
     }
 
     private boolean reachedOwner(Entity owner) {
-        AABB catchBox = owner.getBoundingBox().inflate(OWNER_CATCH_MARGIN);
+        AABB catchBox = owner.getBoundingBox().inflate(0.5D);
         Vec3 from = this.position();
         Vec3 to = from.add(this.getDeltaMovement());
         return catchBox.contains(from) || catchBox.clip(from, to).isPresent();

@@ -12,7 +12,6 @@ public class WAFrostmourneCharge implements WAChargeableInnateSkill.ChargeHandle
     public static final int SOMERSAULT = 1;
     public static final int SOUL_RAIN = 2;
     public static final int RAISE_DEAD = 3;
-    public static final float SOUL_RAIN_POWER = 0.9F;
 
     @Override
     public void holdTick(Player player, ItemStack stack, int chargeTicks) {
@@ -30,7 +29,7 @@ public class WAFrostmourneCharge implements WAChargeableInnateSkill.ChargeHandle
             return !wasOnCooldown && player.getCooldowns().isOnCooldown(frostmourne) ? RAISE_DEAD : WAChargeableInnateSkill.NO_OUTCOME;
         }
         frostmourne.releaseCharge(stack, player.level(), player, chargeTicks);
-        if (OnActionsTrigger.getPowerOverTime(chargeTicks) > SOUL_RAIN_POWER)
+        if (OnActionsTrigger.getPowerOverTime(chargeTicks) > 0.9F)
             return SOUL_RAIN;
         return !wasOnCooldown && player.getCooldowns().isOnCooldown(frostmourne) ? SOMERSAULT : WAChargeableInnateSkill.NO_OUTCOME;
     }

@@ -29,8 +29,6 @@ import java.nio.file.Path;
 import java.util.function.Supplier;
 
 public class WAEpicFightCompat {
-    public static final String PACK_ID = "wrathy_armament:epic_fight";
-    public static final String PACK_PATH = "datapacks/epic_fight";
     public static final DeferredRegister<Supplier<Condition<?>>> CONDITIONS = DeferredRegister.create(new ResourceLocation("epicfight", "conditions"), WrathyArmament.MOD_ID);
 
     static {
@@ -71,9 +69,9 @@ public class WAEpicFightCompat {
     public static void registerPack(AddPackFindersEvent event) {
         if (event.getPackType() != PackType.SERVER_DATA)
             return;
-        Path path = ModList.get().getModFileById(WrathyArmament.MOD_ID).getFile().findResource(PACK_PATH);
+        Path path = ModList.get().getModFileById(WrathyArmament.MOD_ID).getFile().findResource("datapacks/epic_fight");
         Pack pack = Pack.readMetaAndCreate(
-                PACK_ID,
+                "wrathy_armament:epic_fight",
                 Component.translatable("pack.wrathy_armament.epic_fight"),
                 false,
                 id -> new PathPackResources(id, path, false),

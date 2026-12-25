@@ -17,22 +17,18 @@ import java.util.Locale;
 import java.util.Map;
 
 public class SwingRibbons {
-    public static final int SAMPLES = 32;
-    public static final float LIFETIME_TICKS = 5.0F;
-    public static final float BASE_FRACTION = 0.25F;
-    public static final float TIP_FRACTION = 0.8F;
     public static long lastAccentTick = -1;
     public static final Map<HumanoidArm, Vec3> LAST_TIPS = new EnumMap<>(HumanoidArm.class);
 
     public static void sample(Player player, HumanoidArm arm, PoseStack poseStack, SwingParticleHolder holder, float partialTick) {
-        Vec3 base = SwingParticleAnchor.toWorld(player, poseStack, 0.0F, holder.ribbonLength() * BASE_FRACTION, 0.0F);
-        Vec3 tip = SwingParticleAnchor.toWorld(player, poseStack, 0.0F, holder.ribbonLength() * TIP_FRACTION, 0.0F);
+        Vec3 base = SwingParticleAnchor.toWorld(player, poseStack, 0.0F, holder.ribbonLength() * 0.25F, 0.0F);
+        Vec3 tip = SwingParticleAnchor.toWorld(player, poseStack, 0.0F, holder.ribbonLength() * 0.8F, 0.0F);
         if (base == null || tip == null)
             return;
         if (Config.fxWeaponTrails.get()) {
             TrailStyle style = holder.ribbonGlow() ? TrailStyle.glow(holder.ribbonColor()) : TrailStyle.tint(holder.ribbonColor());
             ResourceLocation key = new ResourceLocation(WrathyArmament.MOD_ID, "swing_" + arm.name().toLowerCase(Locale.ROOT) + "_" + Integer.toHexString(holder.ribbonColor()) + (holder.ribbonGlow() ? "_glow" : "_tint"));
-            EntityTrails.ribbon(player, key, SAMPLES, LIFETIME_TICKS, style).sample(base, tip, player.level().getGameTime() + partialTick);
+            EntityTrails.ribbon(player, key, 32, 5.0F, style).sample(base, tip, player.level().getGameTime() + partialTick);
         }
         Vec3 lastTip = LAST_TIPS.put(arm, tip);
         if (holder.particleType() instanceof ParticleOptions options && holder.accentInterval() > 0) {

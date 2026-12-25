@@ -12,7 +12,6 @@ import yesman.epicfight.api.animation.types.StaticAnimation;
 public class WAMirrorSwordCharge implements WAChargeableInnateSkill.ChargeHandler {
     public static final int MIRROR_PUSH = 1;
     public static final int MIRROR_BEAM = 2;
-    public static final float BEAM_POWER = 0.5F;
 
     @Override
     public boolean canStart(Player player, ItemStack stack, boolean sneaking) {
@@ -33,7 +32,7 @@ public class WAMirrorSwordCharge implements WAChargeableInnateSkill.ChargeHandle
             mirrorSword.rightClickOnShiftClick(player, stack);
             return MIRROR_PUSH;
         }
-        boolean beam = OnActionsTrigger.getPowerOverTime(chargeTicks) > BEAM_POWER && SwordsData.getDamageKeep(stack) > 0;
+        boolean beam = OnActionsTrigger.getPowerOverTime(chargeTicks) > 0.5F && SwordsData.getDamageKeep(stack) > 0;
         mirrorSword.releaseCharge(stack, player.level(), player, chargeTicks);
         return beam ? MIRROR_BEAM : WAChargeableInnateSkill.NO_OUTCOME;
     }

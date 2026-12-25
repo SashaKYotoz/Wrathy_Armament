@@ -40,11 +40,6 @@ public class TrueEyeOfCthulhu extends OwnerableMob {
     public static final int DASH_LOCK_TICKS = 8;
     public static final int DASH_MAX_TICKS = 16;
     public static final double DASH_SPEED = 1.1D;
-    public static final double BEAM_RANGE = 32.0D;
-    public static final double BEAM_STEP = 0.5D;
-    public static final double BEAM_HALF_WIDTH = 1.0D;
-    public static final float BEAM_DAMAGE = 8.0F;
-    public static final double OWNER_SEARCH_RADIUS = 48.0D;
     private static final EntityDataAccessor<Boolean> IS_IN_ANGRY_MODE = SynchedEntityData.defineId(TrueEyeOfCthulhu.class, EntityDataSerializers.BOOLEAN);
     public final AnimationState interactive = new AnimationState();
     private boolean aimLocked;
@@ -119,7 +114,7 @@ public class TrueEyeOfCthulhu extends OwnerableMob {
     }
 
     private void findOwner() {
-        this.level().getEntitiesOfClass(MoonLord.class, this.getBoundingBox().inflate(OWNER_SEARCH_RADIUS), LivingEntity::isAlive).stream()
+        this.level().getEntitiesOfClass(MoonLord.class, this.getBoundingBox().inflate(48.0D), LivingEntity::isAlive).stream()
                 .min(Comparator.comparingDouble(this::distanceToSqr))
                 .ifPresent(this::setOwner);
     }
@@ -140,7 +135,7 @@ public class TrueEyeOfCthulhu extends OwnerableMob {
     }
 
     public Vec3 beamEnd(Vec3 start, Vec3 direction) {
-        return this.level().clip(new ClipContext(start, start.add(direction.scale(BEAM_RANGE)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getLocation();
+        return this.level().clip(new ClipContext(start, start.add(direction.scale(32.0D)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this)).getLocation();
     }
 
     public void fireBeam() {
@@ -148,13 +143,13 @@ public class TrueEyeOfCthulhu extends OwnerableMob {
         Vec3 direction = this.getViewVector(1.0F);
         double range = start.distanceTo(this.beamEnd(start, direction));
         Set<LivingEntity> victims = new HashSet<>();
-        for (double d = 0.0D; d < range; d += BEAM_STEP) {
+        for (double d = 0.0D; d < range; d += 0.5D) {
             Vec3 point = start.add(direction.scale(d));
-            AABB damageArea = new AABB(point, point).inflate(BEAM_HALF_WIDTH);
+            AABB damageArea = new AABB(point, point).inflate(1.0D);
             victims.addAll(this.level().getEntitiesOfClass(LivingEntity.class, damageArea, entity -> entity.isAlive() && !this.isFriendly(entity)));
         }
         for (LivingEntity victim : victims)
-            victim.hurt(this.damageSources().mobAttack(this), BEAM_DAMAGE);
+            victim.hurt(this.damageSources().mobAttack(this), 8.0F);
         this.level().broadcastEntityEvent(this, EVENT_FIRE);
         this.playSound(SoundEvents.BEACON_DEACTIVATE, 1.2F, 1.6F);
     }

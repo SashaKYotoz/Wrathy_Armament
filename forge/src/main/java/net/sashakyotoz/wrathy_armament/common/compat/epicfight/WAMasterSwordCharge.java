@@ -10,7 +10,6 @@ import yesman.epicfight.api.animation.types.StaticAnimation;
 public class WAMasterSwordCharge implements WAChargeableInnateSkill.ChargeHandler {
     public static final int SPIN_SLASH = 1;
     public static final int WIND_SLASH = 2;
-    public static final int AURA_TICKS = 10;
 
     @Override
     public void holdTick(Player player, ItemStack stack, int chargeTicks) {
@@ -26,7 +25,7 @@ public class WAMasterSwordCharge implements WAChargeableInnateSkill.ChargeHandle
             masterSword.rightClick(player, stack);
             return SPIN_SLASH;
         }
-        if (chargeTicks < AURA_TICKS) {
+        if (chargeTicks < 10) {
             masterSword.rightClickOnShiftClick(player, stack);
             return WIND_SLASH;
         }

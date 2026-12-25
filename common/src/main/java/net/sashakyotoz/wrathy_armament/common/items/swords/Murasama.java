@@ -33,7 +33,6 @@ import java.util.UUID;
 
 public class Murasama extends SwordLikeItem {
     public static final UUID SWIFTNESS = UUID.fromString("91AEAA56-376B-4498-935B-2F7F68070635");
-    public static final int SPIN_TICKS = 10;
     public static final int[] CAMERA_SPIN_STARTS = {4, 18, 32, 46};
 
     public Murasama(Properties properties) {
@@ -78,7 +77,7 @@ public class Murasama extends SwordLikeItem {
         if (!player.getCooldowns().isOnCooldown(stack.getItem())) {
             playAnimAndEffects(player.level(), player, "murasama_ripper_whirlwind", SoundEvents.IRON_GOLEM_ATTACK, null, true);
             if (player.level().isClientSide() && OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player)) {
-                OnClientActionsTrigger.playCameraSpins(player, CAMERA_SPIN_STARTS, SPIN_TICKS, 360.0F, 0.0F);
+                OnClientActionsTrigger.playCameraSpins(player, CAMERA_SPIN_STARTS, 10, 360.0F, 0.0F);
             }
             double playerX = player.getX();
             double playerY = player.getY();

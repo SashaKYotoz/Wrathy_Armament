@@ -28,8 +28,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class MirrorSword extends SwordLikeItem {
-    public static final int WIND_CYCLE_TICKS = 12;
-
     public MirrorSword(Properties properties) {
         super(properties, 9, -2.4);
     }
@@ -152,7 +150,7 @@ public class MirrorSword extends SwordLikeItem {
         if (!(pLivingEntity instanceof Player player))
             return;
         int i = this.getUseDuration(pStack) - pRemainingUseDuration;
-        if (i % WIND_CYCLE_TICKS != 0)
+        if (i % 12 != 0)
             return;
         player.playSound(WrathyArmamentSounds.LIGHT_SWING.get());
         if (i == 0) {

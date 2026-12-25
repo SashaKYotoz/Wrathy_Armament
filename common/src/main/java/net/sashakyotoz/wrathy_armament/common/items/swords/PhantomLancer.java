@@ -46,26 +46,28 @@ public class PhantomLancer extends SwordLikeItem {
         releaseCharge(stack, level, entity, this.getUseDuration(stack) - timeLeft);
     }
 
+    public int getRayLength(ItemStack stack) {
+        return 15 + getCurrentSparkles(stack) * 3;
+    }
+
+    public double getRayWidth(ItemStack stack) {
+        return 1.5 + getCurrentSparkles(stack);
+    }
+
     public void releaseCharge(ItemStack stack, Level level, LivingEntity entity, int i) {
         if (i < 0)
             return;
         var f = OnActionsTrigger.getPowerOverTime(i);
-        if (!((double) f < 0.75D)) {
+        if (f > 0.75D) {
             if (entity instanceof Player player)
                 OnActionsTrigger.playPlayerAnimation(level, player, "phantom_lancer_thrust", true);
             entity.playSound(SoundEvents.PHANTOM_SWOOP);
             double d0 = -Mth.sin(entity.getYRot() * ((float) Math.PI / 180F));
             double d1 = Mth.cos(entity.getYRot() * ((float) Math.PI / 180F));
-            int tmp;
-            int Int = EnchantmentHelper.getItemEnchantmentLevel(WrathyArmamentMiscRegistries.PHANTOM_FURY.get(), stack);
-            if (Int > 0)
-                tmp = Int;
-            else
-                tmp = 1;
-            OnActionsTrigger.walkBeam(level, entity, 15 + tmp * 3, pos1 -> {
+            OnActionsTrigger.walkBeam(level, entity, getRayLength(stack), pos1 -> {
                 level.addParticle(WrathyArmamentMiscRegistries.PHANTOM_RAY.get(), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1);
                 final Vec3 center = pos1.getCenter();
-                List<Entity> entityList = OnActionsTrigger.findEntitiesAround(level, Entity.class, center, (1.5 + tmp) / 2d);
+                List<Entity> entityList = OnActionsTrigger.findEntitiesAround(level, Entity.class, center, getRayWidth(stack) / 2);
                 for (Entity entityIterator : entityList) {
                     if (!(entityIterator == entity)) {
                         if (entityIterator instanceof LivingEntity livingEntity) {

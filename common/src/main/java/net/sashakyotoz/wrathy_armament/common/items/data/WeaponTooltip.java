@@ -30,7 +30,6 @@ public record WeaponTooltip(int iconRow, int color, @Nullable String game, Strin
 
     private static final String KEY = "tooltip.wrathy_armament.";
     private static final Style ICONS = Style.EMPTY.withFont(WrathyArmament.makeId("tooltip"));
-    private static final int LINE_LENGTH = 44;
     private static final Map<String, WeaponTooltip> WEAPONS = new HashMap<>();
 
     static {
@@ -116,7 +115,7 @@ public record WeaponTooltip(int iconRow, int color, @Nullable String game, Strin
     public static void wrap(Component text, String indent, List<Component> list, ChatFormatting... style) {
         StringBuilder line = new StringBuilder(indent);
         for (String word : text.getString().split(" ")) {
-            if (line.length() > indent.length() && line.length() + word.length() > LINE_LENGTH) {
+            if (line.length() > indent.length() && line.length() + word.length() > 44) {
                 list.add(Component.literal(line.toString().stripTrailing()).withStyle(style));
                 line = new StringBuilder(indent);
             }

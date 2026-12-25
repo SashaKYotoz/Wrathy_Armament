@@ -11,7 +11,6 @@ import net.sashakyotoz.wrathy_armament.registers.WARegistryHelper;
 
 public class WALangProvider extends LanguageProvider {
     private static final String NORMAL_CHARS = " abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_,;.?!/\\'";
-    private static final String UPSIDE_DOWN_CHARS = " ɐqɔpǝɟbɥıظʞןɯuodbɹsʇnʌʍxʎzⱯᗺƆᗡƎℲ⅁HIſʞꞀWNOԀὉᴚS⟘∩ΛMXʎZ0ƖᄅƐㄣϛ9ㄥ86‾'؛˙¿¡/\\,";
     private final boolean upsideDown;
 
     public WALangProvider(PackOutput packOutput, String locale, boolean upsideDown) {
@@ -29,6 +28,7 @@ public class WALangProvider extends LanguageProvider {
         WARegistryHelper.forEach(BlockHolder.class, this::addBlock);
         add("creativetab.wrathy_armament_tab", "Wrathy Armament");
         add("tooltip.press_shift", "Press [ Shift ]");
+        add("tooltip.wrathy_armament.original", "Wrathy Armament");
         add("pack.wrathy_armament.epic_fight", "Wrathy Armament: Epic Fight movesets");
         add("pack.wrathy_armament.epic_fight.description", "Epic Fight movesets and abilities for Wrathy Armament weapons");
         add("skill.wrathy_armament.murasama_ripper_whirlwind", "Ripper Whirlwind");
@@ -62,9 +62,6 @@ public class WALangProvider extends LanguageProvider {
         add("subtitles.item.katana_swing", "Katana-like swing");
         add("subtitles.item.soul_swing", "Soulful sword swing");
         add("subtitles.entity.moon_lord_hurt", "Moon Lord hurt");
-        add("enchantment.wrathy_armament.phantom_fury", "Phantom Fury");
-        add("enchantment.wrathy_armament.nightmare_jumping", "Nightmare Jumping");
-        add("enchantment.wrathy_armament.phantoquake", "Phantoquake");
         add("effect.wrathy_armament.brightness", "Brightness");
         add("structure.wrathy_armament.protection", "Structure, reinforced by magic, cancels this action");
         add("boss.wrathy_armament.sashakyotoz.appeared", "On the fourth sleepless day, nightmare were visualized");
@@ -374,7 +371,7 @@ public class WALangProvider extends LanguageProvider {
                 continue;
             }
 
-            char upsideDown = UPSIDE_DOWN_CHARS.charAt(NORMAL_CHARS.indexOf(name.charAt(i)));
+            char upsideDown = " ɐqɔpǝɟbɥıظʞןɯuodbɹsʇnʌʍxʎzⱯᗺƆᗡƎℲ⅁HIſʞꞀWNOԀὉᴚS⟘∩ΛMXʎZ0ƖᄅƐㄣϛ9ㄥ86‾'؛˙¿¡/\\,".charAt(NORMAL_CHARS.indexOf(name.charAt(i)));
             builder.append(upsideDown);
         }
 

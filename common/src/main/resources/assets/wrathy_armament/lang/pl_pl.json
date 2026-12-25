@@ -13,9 +13,6 @@
   "death.attack.wrathy_armament.nightmare_jumping": "obrócił się w pył",
   "death.attack.wrathy_armament.phantom_shock_message": "został przerażony na śmierć przez Fantomy",
   "effect.wrathy_armament.brightness": "Jasność",
-  "enchantment.wrathy_armament.nightmare_jumping": "Koszmarne Skoki",
-  "enchantment.wrathy_armament.phantom_fury": "Fantomowa Furia",
-  "enchantment.wrathy_armament.phantoquake": "Fantowstrząs",
   "entity.wrathy_armament.blade_of_chaos_entity": "Istota Ostrza Chaosu",
   "entity.wrathy_armament.eye_of_cthulhu_projectile": "Pocisk Oka Cthulhu",
   "entity.wrathy_armament.guide": "Przewodnik",
@@ -223,5 +220,6 @@
   "tooltip.wrathy_armament.input.attack_falling": "Atakuj, spadając",
   "tooltip.wrathy_armament.xp": "%s/%s PD",
   "tooltip.wrathy_armament.used_for": "Służy do: %s",
-  "tooltip.wrathy_armament.epic_fight": "Tryb walki Epic Fight: zdolności z PPM są pod klawiszem umiejętności broni."
+  "tooltip.wrathy_armament.epic_fight": "Tryb walki Epic Fight: zdolności z PPM są pod klawiszem umiejętności broni.",
+  "tooltip.wrathy_armament.original": "Wrathy Armament"
 }

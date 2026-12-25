@@ -1,11 +1,9 @@
 package net.sashakyotoz.wrathy_armament.fabric.mixin;
 
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
 import net.sashakyotoz.wrathy_armament.common.items.swords.PhantomLancer;
-import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,11 +24,6 @@ public abstract class FabricLivingEntityMixin {
 
     @Shadow
     public abstract ItemStack getMainHandItem();
-
-    @Inject(method = "hurt", at = @At("HEAD"))
-    private void wrathy_armament$onLivingAttack(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        OnActionsTrigger.onLivingAttack((LivingEntity) (Object) this, source, amount);
-    }
 
     @Inject(method = "stopUsingItem", at = @At("HEAD"))
     private void wrathy_armament$onStopUsing(CallbackInfo ci) {

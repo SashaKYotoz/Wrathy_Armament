@@ -26,28 +26,22 @@ public class LichKingFx {
     public static final int LK_FROST = 0x58C8F8;
     public static final int LK_SHADE = 0x1890B8;
     public static final int LK_DEFILE = 0x8FBF3F;
-    public static final int LK_DEFILE_SHADE = 0x3F5F1F;
 
     public static final float DEFILE_HIT_TICK = 20.0F;
     public static final float DEFILE_RADIUS = 5.0F;
     public static final float BREEZE_PERIOD = 20.0F;
     public static final float BREEZE_RADIUS = 5.0F;
     public static final float REAPER_CAST_TICKS = 60.0F;
-    public static final double REAPER_ORB_ABOVE_HEAD = 0.6D;
     public static final float FURY_PERIOD = 20.0F;
-    public static final float FURY_PULL_HALF_EXTENT = 32.0F;
     public static final float FURY_PULL_SHRINK_TICKS = 10.0F;
     public static final float FURY_DOME_RADIUS = 2.2F;
-    public static final float FURY_DOME_APPEAR_TICKS = 6.0F;
     public static final float RAIN_HALF_SIDE = 5.0F;
-    public static final double RAIN_DAMAGE_BELOW = 1.0D;
-    public static final double RAIN_JUMP_DISTANCE_SQR = 4.0D;
     public static final float RAIN_FLASH_TICKS = 6.0F;
     public static final float SUMMON_SPAWN_TICK = 30.0F;
     public static final float SUMMON_FADE_TICKS = 10.0F;
     public static final float SUMMON_PILLAR_TICKS = 10.0F;
 
-    private static final FxEffects.TelegraphStyle DEFILE = FxEffects.TelegraphStyle.of(LK_DEFILE, LK_DEFILE_SHADE, DEFILE_RADIUS);
+    private static final FxEffects.TelegraphStyle DEFILE = FxEffects.TelegraphStyle.of(LK_DEFILE, 0x3F5F1F, DEFILE_RADIUS);
     private static final FxEffects.ShockwaveStyle DEFILE_IMPACT = FxEffects.ShockwaveStyle.of(DEFILE_RADIUS, LK_DEFILE);
     private static final FxEffects.TelegraphStyle BREEZE = FxEffects.TelegraphStyle.of(LK_FROST, LK_SHADE, BREEZE_RADIUS);
     private static final FxEffects.RingTrainStyle BREEZE_RINGS = new FxEffects.RingTrainStyle(LK_FROST, FxEffects.WHITE, LK_SHADE, new int[]{20, 40, 60, 80}, 0.5D, 0.45D, BREEZE_RADIUS);
@@ -86,16 +80,16 @@ public class LichKingFx {
             case SOUL_REAPER -> {
                 if (poseTicks < 0.0F || poseTicks >= REAPER_CAST_TICKS)
                     return;
-                Vec3 orb = new Vec3(0.0D, lich.getBbHeight() + REAPER_ORB_ABOVE_HEAD, 0.0D);
+                Vec3 orb = new Vec3(0.0D, lich.getBbHeight() + 0.6D, 0.0D);
                 FxEffects.chargeOrb(context.consumer(), context.pose(), orb, poseTicks / REAPER_CAST_TICKS, context.time(), lich.getId(), REAPER_CHARGE);
             }
             case FROSTMOURNE_FURY -> {
-                float appear = poseTicks < 0.0F ? 1.0F : Mth.clamp(poseTicks / FURY_DOME_APPEAR_TICKS, 0.0F, 1.0F);
+                float appear = poseTicks < 0.0F ? 1.0F : Mth.clamp(poseTicks / 6.0F, 0.0F, 1.0F);
                 FxEffects.shieldDome(context.consumer(), context.pose(), feet, FURY_DOME_RADIUS, appear, context.time(), context.eye(), FURY_SHIELD);
                 if (poseTicks >= FURY_PERIOD) {
                     float sincePulse = poseTicks % FURY_PERIOD;
                     if (sincePulse < FURY_PULL_SHRINK_TICKS) {
-                        float halfExtent = FURY_PULL_HALF_EXTENT + lich.getBbWidth() * 0.5F;
+                        float halfExtent = 32.0F + lich.getBbWidth() * 0.5F;
                         float fade = 1.0F - sincePulse / FURY_PULL_SHRINK_TICKS;
                         float size = Mth.lerp(sincePulse / FURY_PULL_SHRINK_TICKS, halfExtent, FURY_DOME_RADIUS);
                         WAFxShapes.squareBand(context.consumer(), context.pose(), feet, size, 0.6F, FxColor.argb(LK_SHADE, 0.0F), FxColor.argb(LK_FROST, 0.7F * fade));
@@ -142,11 +136,11 @@ public class LichKingFx {
             return;
         Vec3 position = rain.position();
         RainState state = RAIN_STATES.computeIfAbsent(rain, key -> new RainState(position));
-        if (state.lastPosition.distanceToSqr(position) > RAIN_JUMP_DISTANCE_SQR) {
+        if (state.lastPosition.distanceToSqr(position) > 4.0D) {
             state.lastPosition = position;
             state.flashTime = context.time();
         }
-        Vec3 center = context.local(position.subtract(0.0D, RAIN_DAMAGE_BELOW, 0.0D)).add(0.0D, 0.03D, 0.0D);
+        Vec3 center = context.local(position.subtract(0.0D, 1.0D, 0.0D)).add(0.0D, 0.03D, 0.0D);
         float sinceFlash = context.time() - state.flashTime;
         float flash = state.flashTime >= 0.0F && sinceFlash < RAIN_FLASH_TICKS ? 1.0F - sinceFlash / RAIN_FLASH_TICKS : 0.0F;
         WAFxShapes.squareBand(context.consumer(), context.pose(), center, RAIN_HALF_SIDE, 0.3F, FxColor.argb(LK_SHADE, 0.6F), FxColor.argb(LK_FROST, 0.85F));

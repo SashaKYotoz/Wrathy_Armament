@@ -13,8 +13,6 @@ public class WAPhantomLancerCharge implements WAChargeableInnateSkill.ChargeHand
     public static final int PHANTOM_RAY = 1;
     public static final int SHOCKWAVE = 2;
     public static final int RAY_AND_SHOCKWAVE = 3;
-    public static final float RAY_POWER = 0.75F;
-    public static final double SHOCKWAVE_RADIUS = 3.0D;
 
     @Override
     public void holdTick(Player player, ItemStack stack, int chargeTicks) {
@@ -24,7 +22,7 @@ public class WAPhantomLancerCharge implements WAChargeableInnateSkill.ChargeHand
     public int release(Player player, ItemStack stack, int chargeTicks, boolean sneaking) {
         if (!(stack.getItem() instanceof PhantomLancer lancer))
             return WAChargeableInnateSkill.NO_OUTCOME;
-        boolean ray = OnActionsTrigger.getPowerOverTime(chargeTicks) >= RAY_POWER;
+        boolean ray = OnActionsTrigger.getPowerOverTime(chargeTicks) >= 0.75F;
         lancer.releaseCharge(stack, player.level(), player, chargeTicks);
         boolean shockwave = !player.getCooldowns().isOnCooldown(lancer) && hasTargetsAround(player);
         lancer.onStopUsing(stack, player, 0);
@@ -55,7 +53,7 @@ public class WAPhantomLancerCharge implements WAChargeableInnateSkill.ChargeHand
     }
 
     public static boolean hasTargetsAround(Player player) {
-        AABB box = new AABB(player.position(), player.position()).inflate(SHOCKWAVE_RADIUS);
+        AABB box = new AABB(player.position(), player.position()).inflate(3.0D);
         return !player.level().getEntities(player, box).isEmpty();
     }
 }

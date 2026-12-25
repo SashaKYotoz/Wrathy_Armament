@@ -12,24 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class TrueEyeCombatGoal extends Goal {
-    public static final double ORBIT_RADIUS_AROUND_OWNER = 9.0D;
-    public static final double ORBIT_RADIUS_AROUND_TARGET = 7.0D;
-    public static final double ORBIT_HEIGHT_AROUND_OWNER = 7.0D;
-    public static final double ORBIT_HEIGHT_AROUND_TARGET = 4.0D;
-    public static final double OWNER_LEASH = 24.0D;
-    public static final float ORBIT_DEGREES_PER_TICK = 2.2F;
-    public static final float CHARGE_ORBIT_FACTOR = 0.25F;
-    public static final double MAX_SPEED = 0.45D;
-    public static final double STEERING = 0.2D;
     public static final int BEAM_COOLDOWN = 60;
-    public static final int DASH_COOLDOWN = 40;
-    public static final double MIN_ATTACK_DISTANCE_SQR = 16.0D;
-    public static final double MAX_DASH_START_DISTANCE = 18.0D;
-    public static final int DODGE_COOLDOWN = 30;
-    public static final double DODGE_SCAN = 8.0D;
-    public static final double DODGE_MISS_DISTANCE = 1.6D;
-    public static final double DODGE_LOOKAHEAD_TICKS = 10.0D;
-    public static final double DODGE_IMPULSE = 0.8D;
 
     private final TrueEyeOfCthulhu eye;
     private final Set<Integer> dashVictims = new HashSet<>();
@@ -86,9 +69,9 @@ public class TrueEyeCombatGoal extends Goal {
             case ORBIT -> {
                 this.orbit(target, 1.0F);
                 this.tryDodge();
-                if (this.cooldown <= 0 && this.eye.hasLineOfSight(target) && this.eye.distanceToSqr(target) > MIN_ATTACK_DISTANCE_SQR) {
+                if (this.cooldown <= 0 && this.eye.hasLineOfSight(target) && this.eye.distanceToSqr(target) > 16.0D) {
                     if (this.eye.isInAngryMode()) {
-                        if (this.eye.distanceTo(target) < MAX_DASH_START_DISTANCE)
+                        if (this.eye.distanceTo(target) < 18.0D)
                             this.enter(Phase.DASH_WINDUP, TrueEyeOfCthulhu.EVENT_DASH_WINDUP);
                     } else {
                         this.enter(Phase.CHARGE, TrueEyeOfCthulhu.EVENT_CHARGE);
@@ -96,7 +79,7 @@ public class TrueEyeCombatGoal extends Goal {
                 }
             }
             case CHARGE -> {
-                this.orbit(target, CHARGE_ORBIT_FACTOR);
+                this.orbit(target, 0.25F);
                 this.tryDodge();
                 if (this.phaseTicks == TrueEyeOfCthulhu.AIM_LOCK_TICKS)
                     this.eye.setAimLocked(true);
@@ -128,7 +111,7 @@ public class TrueEyeCombatGoal extends Goal {
                     this.eye.setAimLocked(false);
                     this.eye.setDeltaMovement(this.dashDirection.scale(0.2D));
                     this.phase = Phase.ORBIT;
-                    this.cooldown = DASH_COOLDOWN;
+                    this.cooldown = 40;
                 }
             }
         }
@@ -143,17 +126,17 @@ public class TrueEyeCombatGoal extends Goal {
 
     private void orbit(LivingEntity target, float speedFactor) {
         LivingEntity owner = this.eye.getOwner();
-        boolean aroundOwner = !this.eye.isInAngryMode() && owner != null && owner.isAlive() && owner.distanceTo(target) < OWNER_LEASH;
+        boolean aroundOwner = !this.eye.isInAngryMode() && owner != null && owner.isAlive() && owner.distanceTo(target) < 24.0D;
         Vec3 center = aroundOwner
-                ? owner.position().add(0.0D, ORBIT_HEIGHT_AROUND_OWNER, 0.0D)
-                : target.position().add(0.0D, ORBIT_HEIGHT_AROUND_TARGET, 0.0D);
-        double radius = aroundOwner ? ORBIT_RADIUS_AROUND_OWNER : ORBIT_RADIUS_AROUND_TARGET;
-        this.orbitAngle = (this.orbitAngle + ORBIT_DEGREES_PER_TICK * speedFactor) % 360.0F;
+                ? owner.position().add(0.0D, 7.0D, 0.0D)
+                : target.position().add(0.0D, 4.0D, 0.0D);
+        double radius = aroundOwner ? 9.0D : 7.0D;
+        this.orbitAngle = (this.orbitAngle + 2.2F * speedFactor) % 360.0F;
         double angle = this.orbitAngle * Mth.DEG_TO_RAD;
         double bob = Mth.sin((this.eye.tickCount + this.eye.getId()) * 0.08F);
         Vec3 goal = center.add(Math.cos(angle) * radius, bob, Math.sin(angle) * radius);
         Vec3 desired = goal.subtract(this.eye.position()).scale(0.15D);
-        double maxSpeed = MAX_SPEED * Math.max(0.35F, speedFactor);
+        double maxSpeed = 0.45D * Math.max(0.35F, speedFactor);
         if (desired.lengthSqr() > maxSpeed * maxSpeed)
             desired = desired.normalize().scale(maxSpeed);
         this.steerVelocity(desired);
@@ -161,14 +144,14 @@ public class TrueEyeCombatGoal extends Goal {
 
     private void steerVelocity(Vec3 desired) {
         Vec3 current = this.eye.getDeltaMovement();
-        this.eye.setDeltaMovement(current.add(desired.subtract(current).scale(STEERING)));
+        this.eye.setDeltaMovement(current.add(desired.subtract(current).scale(0.2D)));
     }
 
     private void tryDodge() {
         if (this.dodgeCooldown > 0)
             return;
         Vec3 center = this.eye.getBoundingBox().getCenter();
-        for (Projectile projectile : this.eye.level().getEntitiesOfClass(Projectile.class, this.eye.getBoundingBox().inflate(DODGE_SCAN),
+        for (Projectile projectile : this.eye.level().getEntitiesOfClass(Projectile.class, this.eye.getBoundingBox().inflate(8.0D),
                 projectile -> projectile.isAlive() && (projectile.getOwner() == null || !this.eye.isFriendly(projectile.getOwner())))) {
             Vec3 velocity = projectile.getDeltaMovement();
             double speedSqr = velocity.lengthSqr();
@@ -176,10 +159,10 @@ public class TrueEyeCombatGoal extends Goal {
                 continue;
             Vec3 relative = center.subtract(projectile.position());
             double ticksToClosest = relative.dot(velocity) / speedSqr;
-            if (ticksToClosest < 0.0D || ticksToClosest > DODGE_LOOKAHEAD_TICKS)
+            if (ticksToClosest < 0.0D || ticksToClosest > 10.0D)
                 continue;
             Vec3 miss = relative.subtract(velocity.scale(ticksToClosest));
-            if (miss.length() > DODGE_MISS_DISTANCE)
+            if (miss.length() > 1.6D)
                 continue;
             Vec3 side = velocity.cross(new Vec3(0.0D, 1.0D, 0.0D));
             if (side.lengthSqr() < 1.0E-4D)
@@ -187,8 +170,8 @@ public class TrueEyeCombatGoal extends Goal {
             side = side.normalize();
             if (side.dot(miss) < 0.0D || (miss.lengthSqr() < 1.0E-4D && this.eye.getRandom().nextBoolean()))
                 side = side.scale(-1.0D);
-            this.eye.setDeltaMovement(this.eye.getDeltaMovement().add(side.scale(DODGE_IMPULSE)).add(0.0D, 0.15D, 0.0D));
-            this.dodgeCooldown = DODGE_COOLDOWN;
+            this.eye.setDeltaMovement(this.eye.getDeltaMovement().add(side.scale(0.8D)).add(0.0D, 0.15D, 0.0D));
+            this.dodgeCooldown = 30;
             return;
         }
     }

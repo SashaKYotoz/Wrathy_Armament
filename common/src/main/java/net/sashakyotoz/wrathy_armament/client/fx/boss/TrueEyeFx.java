@@ -10,14 +10,11 @@ import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
 
 public class TrueEyeFx {
-    public static final int TE_PRIMARY = 0x78B088;
     public static final int TE_BEAM = 0x98F8F0;
-    public static final int TE_SHADE = 0x386850;
     public static final int TE_ANGRY = 0x900000;
     public static final int TE_ANGRY_EDGE = 0xFF4040;
 
     public static final float BEAM_FLASH_TICKS = 5.0F;
-    public static final double ORB_FORWARD = 0.7D;
     public static final float AIM_RADIUS = 0.035F;
     public static final float AIM_ALPHA_TRACKING = 0.3F;
     public static final float AIM_ALPHA_LOCKED = 0.85F;
@@ -35,17 +32,17 @@ public class TrueEyeFx {
             Vec3 end = context.local(eye.beamEnd(worldEye, look));
             float width = 0.5F * (1.0F - sinceFire / BEAM_FLASH_TICKS);
             FxEffects.layeredBeam(context.consumer(), context.pose(), localEye, end, null, context.time(), eye.getId(),
-                    new FxEffects.LayeredBeamStyle(FxEffects.WHITE, TE_BEAM, TE_SHADE, width));
+                    new FxEffects.LayeredBeamStyle(FxEffects.WHITE, TE_BEAM, 0x386850, width));
         }
         if (!Config.fxBossTelegraphs.get())
             return;
         float sinceCharge = eye.clientTicksSinceCharge(partialTick);
         if (sinceCharge >= 0.0F && sinceCharge < TrueEyeOfCthulhu.CHARGE_TICKS) {
-            Vec3 orb = localEye.add(look.scale(ORB_FORWARD));
+            Vec3 orb = localEye.add(look.scale(0.7D));
             FxEffects.chargeOrb(context.consumer(), context.pose(), orb, sinceCharge / TrueEyeOfCthulhu.CHARGE_TICKS, context.time(), eye.getId(), CHARGE);
             float alpha = sinceCharge < TrueEyeOfCthulhu.AIM_LOCK_TICKS ? AIM_ALPHA_TRACKING : AIM_ALPHA_LOCKED;
             Vec3 end = context.local(eye.beamEnd(worldEye, look));
-            FxDraw.beam(context.consumer(), context.pose(), orb, end, AIM_RADIUS, FxColor.argb(TE_BEAM, alpha), FxColor.argb(TE_PRIMARY, alpha * 0.6F));
+            FxDraw.beam(context.consumer(), context.pose(), orb, end, AIM_RADIUS, FxColor.argb(TE_BEAM, alpha), FxColor.argb(0x78B088, alpha * 0.6F));
         }
         float sinceDash = eye.clientTicksSinceDashWindup(partialTick);
         if (sinceDash >= 0.0F && sinceDash < TrueEyeOfCthulhu.DASH_WINDUP_TICKS) {

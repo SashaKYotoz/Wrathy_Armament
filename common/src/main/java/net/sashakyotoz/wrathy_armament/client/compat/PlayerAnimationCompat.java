@@ -28,10 +28,7 @@ import java.util.UUID;
 public class PlayerAnimationCompat {
     public static final ResourceLocation LAYER = WrathyArmament.makeId("animation");
     public static final ResourceLocation LAYER_OVER_BETTER_COMBAT = WrathyArmament.makeId("animation_over_better_combat");
-    public static final int LAYER_PRIORITY = 40;
-    public static final int LAYER_PRIORITY_OVER_BETTER_COMBAT = 2100;
     public static final int STOP_FADE_TICKS = 3;
-    public static final int USE_STOP_FADE_TICKS = 4;
 
     public static final Map<UUID, ModifierLayer<IAnimation>> animationPlayersMap = new HashMap<>();
     private static final Map<UUID, ActiveAnimation> ACTIVE_ANIMATIONS = new HashMap<>();
@@ -66,8 +63,8 @@ public class PlayerAnimationCompat {
     }
 
     public static void init() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, LAYER_PRIORITY, PlayerAnimationCompat::createLayer);
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_OVER_BETTER_COMBAT, LAYER_PRIORITY_OVER_BETTER_COMBAT, PlayerAnimationCompat::createLayer);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 40, PlayerAnimationCompat::createLayer);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER_OVER_BETTER_COMBAT, 2100, PlayerAnimationCompat::createLayer);
     }
 
     private static IAnimation createLayer(AbstractClientPlayer player) {
@@ -140,7 +137,7 @@ public class PlayerAnimationCompat {
             } else if (settings.stopWhenNotUsing() && !player.isUsingItem()) {
                 iterator.remove();
                 animationPlayersMap.remove(entry.getKey());
-                active.layer().replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(USE_STOP_FADE_TICKS, Ease.INOUTSINE), null);
+                active.layer().replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(4, Ease.INOUTSINE), null);
             }
         }
     }
