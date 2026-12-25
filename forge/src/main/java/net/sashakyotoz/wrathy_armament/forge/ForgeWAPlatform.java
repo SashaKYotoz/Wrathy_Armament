@@ -83,11 +83,6 @@ public class ForgeWAPlatform implements IWAPlatform {
     }
 
     @Override
-    public void fireLivingJump(LivingEntity entity) {
-        ForgeHooks.onLivingJump(entity);
-    }
-
-    @Override
     public Optional<Attribute> gravityAttribute() {
         return ForgeMod.ENTITY_GRAVITY.isPresent() ? Optional.of(ForgeMod.ENTITY_GRAVITY.get()) : Optional.empty();
     }

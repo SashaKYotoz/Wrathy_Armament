@@ -72,10 +72,6 @@ public class FabricWAPlatform implements IWAPlatform {
     }
 
     @Override
-    public void fireLivingJump(LivingEntity entity) {
-    }
-
-    @Override
     public Optional<Attribute> gravityAttribute() {
         return Optional.empty();
     }
