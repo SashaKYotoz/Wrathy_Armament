@@ -86,7 +86,7 @@ public class MasterSword extends SwordLikeItem {
                 entity.setOwner(player);
                 level.addFreshEntity(entity);
             }
-            playAnimAndEffects(player.level(), player, "right_handed_wind_swing", SoundEvents.BEACON_DEACTIVATE, new ColorableParticleOption("sparkle", 0, 0.5f, 1), true);
+            playAnimAndEffects(player.level(), player, "right_handed_wind_swing", SoundEvents.BEACON_DEACTIVATE, null, true);
             player.setDeltaMovement(-OnActionsTrigger.getXVector(1.25f, player.getYRot()), -OnActionsTrigger.getYVector(0.675f, player.getXRot()) + 0.25f, -OnActionsTrigger.getZVector(1.25f, player.getYRot()));
             player.getCooldowns().addCooldown(stack.getItem(), 50);
         }

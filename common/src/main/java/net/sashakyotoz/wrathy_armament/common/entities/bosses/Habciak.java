@@ -1029,7 +1029,7 @@ public class Habciak extends BossLikePathfinderMob {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 500.0D)
-                .add(Attributes.ATTACK_DAMAGE, 12)
+                .add(Attributes.ATTACK_DAMAGE, 14)
                 .add(Attributes.FOLLOW_RANGE, 48)
                 .add(Attributes.ARMOR, 8)
                 .add(Attributes.ARMOR_TOUGHNESS, 8)

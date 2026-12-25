@@ -34,7 +34,6 @@ public class LichKingFx {
     public static final float REAPER_CAST_TICKS = 60.0F;
     public static final float FURY_PERIOD = 20.0F;
     public static final float FURY_PULL_SHRINK_TICKS = 10.0F;
-    public static final float FURY_DOME_RADIUS = 2.2F;
     public static final float RAIN_HALF_SIDE = 5.0F;
     public static final float RAIN_FLASH_TICKS = 6.0F;
     public static final float SUMMON_SPAWN_TICK = 30.0F;
@@ -47,7 +46,6 @@ public class LichKingFx {
     private static final FxEffects.RingTrainStyle BREEZE_RINGS = new FxEffects.RingTrainStyle(LK_FROST, FxEffects.WHITE, LK_SHADE, new int[]{20, 40, 60, 80}, 0.5D, 0.45D, BREEZE_RADIUS);
     private static final FxEffects.ChargeOrbStyle REAPER_CHARGE = FxEffects.ChargeOrbStyle.orb(LK_PRIMARY, 0.2F, 0.5F, 0.3F, 0.55F, 0.4F)
             .withRays(LK_FROST, 3, 7.0F, 0.4F, 0.9F, 0.3F, 0.5F, 0.02F);
-    private static final FxEffects.ShieldStyle FURY_SHIELD = new FxEffects.ShieldStyle(LK_FROST, LK_SHADE);
 
     private static final Map<ParticleEntity, RainState> RAIN_STATES = new WeakHashMap<>();
     private static final FxEffects.SummoningCircleStyle SUMMON_CIRCLE = new FxEffects.SummoningCircleStyle(LK_PRIMARY, LK_SHADE, LK_FROST, 0.9F, 6, 8, 0.03F);
@@ -84,14 +82,12 @@ public class LichKingFx {
                 FxEffects.chargeOrb(context.consumer(), context.pose(), orb, poseTicks / REAPER_CAST_TICKS, context.time(), lich.getId(), REAPER_CHARGE);
             }
             case FROSTMOURNE_FURY -> {
-                float appear = poseTicks < 0.0F ? 1.0F : Mth.clamp(poseTicks / 6.0F, 0.0F, 1.0F);
-                FxEffects.shieldDome(context.consumer(), context.pose(), feet, FURY_DOME_RADIUS, appear, context.time(), context.eye(), FURY_SHIELD);
                 if (poseTicks >= FURY_PERIOD) {
                     float sincePulse = poseTicks % FURY_PERIOD;
                     if (sincePulse < FURY_PULL_SHRINK_TICKS) {
                         float halfExtent = 32.0F + lich.getBbWidth() * 0.5F;
                         float fade = 1.0F - sincePulse / FURY_PULL_SHRINK_TICKS;
-                        float size = Mth.lerp(sincePulse / FURY_PULL_SHRINK_TICKS, halfExtent, FURY_DOME_RADIUS);
+                        float size = Mth.lerp(sincePulse / FURY_PULL_SHRINK_TICKS, halfExtent, 2.2F);
                         WAFxShapes.squareBand(context.consumer(), context.pose(), feet, size, 0.6F, FxColor.argb(LK_SHADE, 0.0F), FxColor.argb(LK_FROST, 0.7F * fade));
                     }
                 }
