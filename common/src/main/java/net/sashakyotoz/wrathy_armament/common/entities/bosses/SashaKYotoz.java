@@ -30,11 +30,14 @@ import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
     private final ServerBossEvent bossEvent = new ServerBossEvent(Component.translatable("boss.wrathy_armament.sashakyotoz"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
     private static final EntityDataAccessor<SashaKYotozPhase> DATA_SASHAKYOTOZ_PHASE = SynchedEntityData.defineId(SashaKYotoz.class, WrathyArmamentMiscRegistries.SASHAKYOTOZ_PHASE.get());
+    private static final float RAY_DAMAGE_SCALE = 0.75F;
     public int timeOfAbility = 0;
 
     public final AnimationState idle = new AnimationState();
@@ -175,16 +178,19 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
 
     public void rayAttack() {
         this.playSound(SoundEvents.PHANTOM_SWOOP);
+        Map<LivingEntity, Float> missingHealthAtStart = new HashMap<>();
         for (BlockPos pos : this.rayAttackPositions()) {
             final Vec3 center = new Vec3(pos.getX(), pos.getY(), pos.getZ());
             List<Entity> entityList = this.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(4), e -> true).stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
             for (Entity entityIterator : entityList) {
                 if (!(entityIterator == this)) {
                     if (entityIterator instanceof LivingEntity livingEntity) {
-                        float damage = livingEntity.getMaxHealth() - livingEntity.getHealth() + 2;
+                        float missingHealth = livingEntity.getMaxHealth() - livingEntity.getHealth();
+                        float start = missingHealthAtStart.computeIfAbsent(livingEntity, victim -> missingHealth);
+                        float damage = start + (missingHealth - start) / RAY_DAMAGE_SCALE + 2;
                         if (damage > 100)
                             damage = damage / 5;
-                        livingEntity.hurt(OnActionsTrigger.genericDamage(livingEntity.level(), Component.translatable("death.attack.wrathy_armament.phantom_shock_message")), damage);
+                        livingEntity.hurt(OnActionsTrigger.genericDamage(livingEntity.level(), Component.translatable("death.attack.wrathy_armament.phantom_shock_message")), damage * RAY_DAMAGE_SCALE);
                         break;
                     }
                 }
@@ -271,7 +277,13 @@ public class SashaKYotoz extends BossLikePathfinderMob implements PowerableMob {
 
     @Override
     public boolean isPowered() {
-        return this.isInPhase(SashaKYotozPhase.LANDING) || this.isInPhase(SashaKYotozPhase.TAKING_OFF) || this.isInPhase(SashaKYotozPhase.FLYING);
+        return this.isInPhase(SashaKYotozPhase.LANDING) || this.isInPhase(SashaKYotozPhase.TAKING_OFF) || this.isShieldedInFlight();
+    }
+
+    private boolean isShieldedInFlight() {
+        if (!this.isInPhase(SashaKYotozPhase.FLYING))
+            return false;
+        return this.level().isClientSide() ? this.clientPoseTicks(0) < SashaKYotozPhase.FLYING.getAbilityTime : this.timeOfAbility > 0;
     }
 
     public void setSashaKYotozPhase(SashaKYotozPhase phase) {

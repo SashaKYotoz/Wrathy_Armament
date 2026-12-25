@@ -1,29 +1,29 @@
-[![](https://img.shields.io/badge/AGNYA-blue)](https://github.com/SashaKYotoz/wrathy_armament/blob/master/LICENSE)[![](https://img.shields.io/discord/1155188824360624148?color=Green&label=Discord&logo=Discord&style=flat-square)](https://discord.gg/vjyzphNywy)
-<br>
-[![Modrinth](https://img.shields.io/modrinth/dt/wrathy-armament?style=for-the-badge&color=CCFFCC&logo=modrinth)](https://modrinth.com/mod/wrathy-armament)
-[![CurseForge](https://cf.way2muchnoise.eu/short_wrathy-armament_downloads.svg?badge_style=for_the_badge)](https://www.curseforge.com/minecraft/mc-mods/wrathy-armament)
+![wrathy_armament_banner](wrathy_armament_title.png)
 
-Status: **Stable**
+![Curseforge Downloads](https://cf.way2muchnoise.eu/1075856.svg?badge_style=for_the_badge) ![Curseforge Versions](https://cf.way2muchnoise.eu/versions/1075856.svg?badge_style=for_the_badge) ![Modrinth Downloads](https://img.shields.io/modrinth/dt/wrathy-armament?style=for-the-badge&logo=modrinth&color=876EEE) [![Discord Server](https://img.shields.io/discord/1155188824360624148?color=%23876EEE&label=Discord&logo=Discord&logoColor=%23ffffff&style=for-the-badge)](https://discord.gg/SUNefeaGQF) ![GitHub contributors](https://img.shields.io/github/contributors/SashaKYotoz/Wrathy_Armament?color=%23876eee&logo=GitHub&style=for-the-badge)
+
+
+# Welcome to the Wrathy Armament repository!
+
+Wrathy Armament is a Minecraft mod for Forge and Fabric with the primary objective to bring legendary weapons from
+video games into Minecraft, such as the Zenith, Frostmourne, the Master Sword, the Pure Nail, the Blade of Chaos and
+Murasama. Each weapon has its own abilities and sparkle-tier upgrades, and is earned by defeating bosses, exploring
+dungeons or forging at the Worldshard Workbench. Moreover, Wrathy Armament enhances the gameplay experience with boss
+fights, visual effects and bespoke player animations, with optional Better Combat and Epic Fight support.
+
+### Wrathy Armament is open for everyone to add into modpacks. You don't need to ask.
+
+**Anyone can propose suggestions** for weapons, bosses and other features on
+[Discord](https://discord.gg/SUNefeaGQF) or in [GitHub Issues](https://github.com/SashaKYotoz/Wrathy_Armament/issues).
+
+The latest changes are in the [changelog](CHANGELOG.md). Planned for future releases:
+new weapons (the Rocket Hammer from Overwatch and Dawnbreaker from Skyrim), NeoForge support for
+Minecraft 1.21.1+, and a possible 2.0 rewrite of the boss systems. There are no release dates yet.
+
+Download it on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/wrathy-armament) or
+[Modrinth](https://modrinth.com/mod/wrathy-armament), and see the
+[wiki](https://sashakyotoz.github.io/sashakyotoz_dev/mods/wrathy-armament/) for details. 
 
 <hr>
 
-![](wrathy_armament_title.png)
-
-<hr>
-
-# About:
-
-><h4> Wrathy Armament</h4> legendary weapons bringing Minecraft mod for Forge(NeoForge and Fabric upcoming), 
-> oriented to provide weapons from game-world-wide galaxies "to give opportunities for Steve to try them".
-> Moreover, Wrathy Armament enhances the gameplay experience by incorporating visual effects, a bespoke player animation and attention to detail of the games from which the weapons are derived.
-
->- Each weapon, its system of getting and abilities created according to its originals in games they're from. Some from slaying bosses, some from crafting or finding
-
->- Mod's weapons contains sparkle-tier upgrading system, that improves and unlock new abilities. So try them in use!
-
-<hr>
-
-The mod is translated into 3 languages:
-
-- English(original) and Ukrainian - by SashaKYotoz
-- Polish by Habciak
+Wrathy Armament is an unofficial fan-made tribute, the original games and characters belong to their respective owners.

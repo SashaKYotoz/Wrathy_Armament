@@ -30,8 +30,8 @@ public class SashaKYotozMovementGoal extends Goal {
             double distanceSqr = this.sashaKYotoz.distanceToSqr(target);
             switch (this.sashaKYotoz.getSashaKYotozPhase()) {
                 case FLYING -> {
-                    if (distanceSqr > 4 && !this.sashaKYotoz.getMoveControl().hasWanted())
-                        this.sashaKYotoz.getMoveControl().setWantedPosition(target.getX(), target.getY() + 1, target.getZ(), 1.25f);
+                    if (distanceSqr > 4)
+                        this.sashaKYotoz.getMoveControl().setWantedPosition(target.getX(), target.getY() + 1, target.getZ(), 2);
                 }
                 case LANDING, TAKING_OFF, MELEE_CIRCLE_ATTACKING -> this.sashaKYotoz.getNavigation().stop();
                 case RANGED_ATTACKING -> {
