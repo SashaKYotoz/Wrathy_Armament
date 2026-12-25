@@ -35,7 +35,7 @@ public abstract class FabricLivingEntityMixin {
     private void wrathy_armament$canDisableShield(CallbackInfoReturnable<Boolean> cir) {
         ItemStack stack = this.getMainHandItem();
         LivingEntity self = (LivingEntity) (Object) this;
-        if (!cir.getReturnValueZ() && stack.getItem() instanceof PhantomLancer lancer && lancer.canDisableShield(stack, ItemStack.EMPTY, self, self))
+        if (!cir.getReturnValueZ() && stack.getItem() instanceof PhantomLancer lancer && lancer.canDisableShield(stack))
             cir.setReturnValue(true);
     }
 }

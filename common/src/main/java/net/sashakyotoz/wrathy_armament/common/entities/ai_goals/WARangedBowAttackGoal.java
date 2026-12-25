@@ -34,7 +34,7 @@ public class WARangedBowAttackGoal<T extends Mob & RangedAttackMob> extends Goal
     }
 
     public boolean canUse() {
-        return this.mob.getTarget() == null ? false : this.isHoldingBow();
+        return this.mob.getTarget() != null && this.isHoldingBow();
     }
 
     protected boolean isHoldingBow() {

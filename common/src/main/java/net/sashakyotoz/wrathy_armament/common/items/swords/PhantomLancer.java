@@ -116,7 +116,7 @@ public class PhantomLancer extends SwordLikeItem {
         }
     }
 
-    public boolean canDisableShield(ItemStack stack, ItemStack shield, LivingEntity entity, LivingEntity attacker) {
+    public boolean canDisableShield(ItemStack stack) {
         return stack.is(WrathyArmamentItems.PHANTOM_LANCER.get());
     }
 

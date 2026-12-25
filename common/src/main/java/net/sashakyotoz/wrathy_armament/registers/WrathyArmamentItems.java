@@ -9,13 +9,6 @@ import net.sashakyotoz.wrathy_armament.common.items.swords.*;
 import net.sashakyotoz.wrathy_armament.common.items.tools.LunarVoodooDollItem;
 
 public class WrathyArmamentItems {
-    public static final ChatFormatting RED_DESCRIPTION_FORMAT = ChatFormatting.DARK_RED;
-    public static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
-    public static final ChatFormatting AQUA_TITLE_FORMAT = ChatFormatting.DARK_AQUA;
-    public static final ChatFormatting DARK_GREY_TITLE_FORMAT = ChatFormatting.DARK_GRAY;
-    public static final ChatFormatting PURPLE_TITLE_FORMAT = ChatFormatting.DARK_PURPLE;
-    public static final ChatFormatting GOLD_TITLE_FORMAT = ChatFormatting.GOLD;
-
 
     public static final ItemHolder PHANTOM_LANCER = WARegistryHelper.item("phantom_lancer", () -> new PhantomLancer(new Item.Properties().rarity(ModRarity.LEGENDARY).stacksTo(1).durability(2400).fireResistant()));
     public static final ItemHolder ZENITH = WARegistryHelper.item("zenith", () -> new Zenith(new Item.Properties().rarity(ModRarity.LEGENDARY).stacksTo(1).durability(3200).fireResistant()));

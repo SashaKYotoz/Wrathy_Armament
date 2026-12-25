@@ -25,8 +25,6 @@ public interface IWAPlatform {
 
     <T> void registerEntityDataSerializer(String name, EntityDataSerializer<T> serializer);
 
-    void fireLivingJump(LivingEntity entity);
-
     Optional<Attribute> gravityAttribute();
 
     AbstractArrow customArrow(BowItem bow, AbstractArrow arrow);

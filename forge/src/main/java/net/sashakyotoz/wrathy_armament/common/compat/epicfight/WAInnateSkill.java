@@ -52,14 +52,12 @@ public class WAInnateSkill extends WeaponInnateSkill {
             return this;
         }
 
-        public Builder setPlaysWithoutCooldown(boolean playsWithoutCooldown) {
+        public void setPlaysWithoutCooldown(boolean playsWithoutCooldown) {
             this.playsWithoutCooldown = playsWithoutCooldown;
-            return this;
         }
 
-        public Builder setCrouchAttackAnimation(Supplier<AnimationManager.AnimationAccessor<? extends StaticAnimation>> animation) {
+        public void setCrouchAttackAnimation(Supplier<AnimationManager.AnimationAccessor<? extends StaticAnimation>> animation) {
             this.crouchAttackAnimation = animation;
-            return this;
         }
     }
 
