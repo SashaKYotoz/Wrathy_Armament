@@ -13,11 +13,11 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.client.models.technical.ForgeModel;
 import net.sashakyotoz.wrathy_armament.common.blocks.entities.WorldshardWorkbenchBlockEntity;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 
 public class WorldshardWorkbenchEntityRenderer implements BlockEntityRenderer<WorldshardWorkbenchBlockEntity> {
     public static ResourceLocation CHAOS_FORGE = new ResourceLocation(WrathyArmament.MOD_ID, "textures/block/chaos_forge.png");

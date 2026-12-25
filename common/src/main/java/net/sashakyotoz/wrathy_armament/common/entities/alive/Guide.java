@@ -1,9 +1,5 @@
 package net.sashakyotoz.wrathy_armament.common.entities.alive;
 
-import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.WARangedBowAttackGoal;
-import net.sashakyotoz.wrathy_armament.platform.WAPlatform;
-import net.minecraft.world.InteractionHand;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
@@ -26,7 +22,9 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.sashakyotoz.wrathy_armament.common.entities.ai_goals.WARangedBowAttackGoal;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.BossLikePathfinderMob;
+import net.sashakyotoz.wrathy_armament.platform.WAPlatform;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
 
 public class Guide extends PathfinderMob implements RangedAttackMob {

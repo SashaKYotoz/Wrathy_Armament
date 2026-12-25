@@ -1,11 +1,7 @@
 package net.sashakyotoz.wrathy_armament.registers;
 
 import net.lcc.sollib.api.common.registry.Holder;
-import net.lcc.sollib.api.common.registry.holder.BlockHolder;
-import net.lcc.sollib.api.common.registry.holder.EffectHolder;
-import net.lcc.sollib.api.common.registry.holder.EnchantHolder;
-import net.lcc.sollib.api.common.registry.holder.EntityHolder;
-import net.lcc.sollib.api.common.registry.holder.ItemHolder;
+import net.lcc.sollib.api.common.registry.holder.*;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;

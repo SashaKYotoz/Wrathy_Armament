@@ -12,7 +12,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.sashakyotoz.anitexlib.api.common.AniTexLibRegs;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
-import net.sashakyotoz.wrathy_armament.client.models.technical.*;
+import net.sashakyotoz.wrathy_armament.client.models.technical.AxeProjectileModel;
+import net.sashakyotoz.wrathy_armament.client.models.technical.DaggerProjectileModel;
+import net.sashakyotoz.wrathy_armament.client.models.technical.HugeSwordModel;
+import net.sashakyotoz.wrathy_armament.client.models.technical.ShieldDashModel;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.HarmfulProjectileEntity;
 
 public class HarmfulProjectileRenderer extends EntityRenderer<HarmfulProjectileEntity> {

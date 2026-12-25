@@ -21,9 +21,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
 
+import javax.annotation.Nullable;
 import java.util.HashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
 
 public class ZenithEntity extends AbstractArrow {
     private static final EntityDataAccessor<Byte> RETURNING_SPEED = SynchedEntityData.defineId(ZenithEntity.class, EntityDataSerializers.BYTE);

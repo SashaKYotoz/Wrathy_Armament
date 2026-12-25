@@ -17,9 +17,9 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
-import net.sashakyotoz.wrathy_armament.platform.WAClientPlatform;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.Guide;
+import net.sashakyotoz.wrathy_armament.platform.WAClientPlatform;
 
 public class GuideRenderer extends LivingEntityRenderer<Guide, PlayerModel<Guide>> {
     public GuideRenderer(EntityRendererProvider.Context pContext, boolean pUseSlimModel) {

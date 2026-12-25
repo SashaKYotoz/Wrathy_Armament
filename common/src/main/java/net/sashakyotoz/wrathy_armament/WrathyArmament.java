@@ -3,12 +3,7 @@ package net.sashakyotoz.wrathy_armament;
 import net.lcc.sollib.api.common.logger.SolLogger;
 import net.lcc.sollib.api.common.registry.SolModContainer;
 import net.minecraft.resources.ResourceLocation;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlockEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentBlocks;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentEntities;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentItems;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
-import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
+import net.sashakyotoz.wrathy_armament.registers.*;
 
 public class WrathyArmament {
     public static final String MOD_ID = "wrathy_armament";

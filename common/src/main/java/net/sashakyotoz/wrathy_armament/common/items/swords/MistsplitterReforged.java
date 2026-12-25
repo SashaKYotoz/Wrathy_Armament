@@ -1,5 +1,6 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
+import net.lcc.sollib.platform.Services;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.lcc.sollib.platform.Services;
 import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOption;
 import net.sashakyotoz.anitexlib.api.common.particle.ParticleShapes;
 import net.sashakyotoz.wrathy_armament.client.fx.PlayerAbilityFx;

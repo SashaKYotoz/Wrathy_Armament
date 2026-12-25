@@ -1,11 +1,11 @@
 package net.sashakyotoz.wrathy_armament.common.datagen;
 
-import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.BlockItem;
-import net.minecraftforge.common.data.LanguageProvider;
 import net.lcc.sollib.api.common.registry.holder.BlockHolder;
 import net.lcc.sollib.api.common.registry.holder.EntityHolder;
 import net.lcc.sollib.api.common.registry.holder.ItemHolder;
+import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.BlockItem;
+import net.minecraftforge.common.data.LanguageProvider;
 import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.sashakyotoz.wrathy_armament.registers.WARegistryHelper;
 

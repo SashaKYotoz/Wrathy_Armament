@@ -2,12 +2,12 @@ package net.sashakyotoz.wrathy_armament.registers;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.sashakyotoz.wrathy_armament.registers.holder.WAHolders;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.Guide;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.LichMyrmidon;
 import net.sashakyotoz.wrathy_armament.common.entities.alive.TrueEyeOfCthulhu;
 import net.sashakyotoz.wrathy_armament.common.entities.bosses.*;
 import net.sashakyotoz.wrathy_armament.common.entities.technical.*;
+import net.sashakyotoz.wrathy_armament.registers.holder.WAHolders;
 
 public class WrathyArmamentEntities {
     public static final WAHolders.TypedEntityHolder<ZenithEntity> ZENITH = WARegistryHelper.entity("zenith_entity", EntityType.Builder.<ZenithEntity>of(ZenithEntity::new, MobCategory.MISC).fireImmune().clientTrackingRange(8).updateInterval(20).sized(1f, 1f));

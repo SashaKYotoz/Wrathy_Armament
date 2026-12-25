@@ -15,9 +15,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
-import net.sashakyotoz.anitexlib.api.common.utils.MathUtils;
 
 import java.util.ArrayList;
 import java.util.Comparator;

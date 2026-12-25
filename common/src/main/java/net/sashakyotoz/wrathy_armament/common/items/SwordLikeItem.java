@@ -1,11 +1,7 @@
 package net.sashakyotoz.wrathy_armament.common.items;
 
 import com.google.common.collect.ImmutableMultimap;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import com.google.common.collect.Multimap;
-import net.sashakyotoz.wrathy_armament.common.items.data.ModRarity;
 import net.lcc.sollib.api.client.render.item.IAddedBarItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -18,8 +14,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -38,6 +37,7 @@ import net.sashakyotoz.anitexlib.api.client.particle.options.ColorableParticleOp
 import net.sashakyotoz.anitexlib.api.common.item.IEntityTickItem;
 import net.sashakyotoz.wrathy_armament.Config;
 import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
+import net.sashakyotoz.wrathy_armament.common.items.data.ModRarity;
 import net.sashakyotoz.wrathy_armament.common.items.data.WeaponTooltip;
 import net.sashakyotoz.wrathy_armament.common.items.data.XPTiers;
 import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;

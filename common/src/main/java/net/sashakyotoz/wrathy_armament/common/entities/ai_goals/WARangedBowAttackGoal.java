@@ -1,14 +1,14 @@
 package net.sashakyotoz.wrathy_armament.common.entities.ai_goals;
 
-import net.minecraft.world.entity.ai.goal.Goal;
-
-import java.util.EnumSet;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.item.BowItem;
+
+import java.util.EnumSet;
 
 public class WARangedBowAttackGoal<T extends Mob & RangedAttackMob> extends Goal {
     private final T mob;

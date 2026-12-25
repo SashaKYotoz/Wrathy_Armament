@@ -1,6 +1,5 @@
 package net.sashakyotoz.wrathy_armament.common.items.swords;
 
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;

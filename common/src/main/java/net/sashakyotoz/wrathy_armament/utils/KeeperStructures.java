@@ -11,11 +11,7 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentTags;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 public class KeeperStructures {
     private static final Map<ServerLevel, Map<ChunkPos, Optional<BlockPos>>> nearestByCell = new HashMap<>();
