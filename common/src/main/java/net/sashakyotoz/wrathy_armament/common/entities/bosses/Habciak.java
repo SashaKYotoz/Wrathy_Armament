@@ -463,8 +463,8 @@ public class Habciak extends BossLikePathfinderMob {
         if (isRangedWeapon(stack))
             return 24;
         if (stack.is(WrathyArmamentTags.Items.HABCIAK_CAN_USE)) {
-            if (stack.getItem() instanceof PhantomLancer)
-                return 15;
+            if (stack.getItem() instanceof PhantomLancer item)
+                return item.getRayLength(stack);
             if (stack.getItem() instanceof MirrorSword)
                 return 11;
         }

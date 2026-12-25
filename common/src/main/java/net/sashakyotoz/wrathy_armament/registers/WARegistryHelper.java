@@ -50,10 +50,6 @@ public final class WARegistryHelper {
         return holder;
     }
 
-    public static EnchantHolder enchantment(String name, Supplier<? extends Enchantment> supplier) {
-        return WrathyArmament.MOD.register(EnchantHolder.class, name, supplier::get);
-    }
-
     public static EffectHolder effect(String name, Supplier<? extends MobEffect> supplier) {
         return WrathyArmament.MOD.register(EffectHolder.class, name, supplier::get);
     }

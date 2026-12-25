@@ -46,7 +46,7 @@ public class ForgeCommonEvents {
 
     @SubscribeEvent
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        OnActionsTrigger.onLeftClickBlock(event.getEntity(), event.getLevel(), event.getPos(), event.getHand(), event.getItemStack());
+        OnActionsTrigger.onLeftClickBlock(event.getEntity(), event.getItemStack());
     }
 
     @SubscribeEvent

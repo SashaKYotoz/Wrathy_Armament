@@ -154,7 +154,7 @@ public class OnActionsTrigger {
         }
     }
 
-    public static void onLeftClickBlock(Player player, Level level, BlockPos pos, InteractionHand hand, ItemStack stack) {
+    public static void onLeftClickBlock(Player player, ItemStack stack) {
         if (stack.getItem() instanceof SwordLikeItem swordLikeItem)
             swordLikeItem.rightClickBlock(player, stack);
     }

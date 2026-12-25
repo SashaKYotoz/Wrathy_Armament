@@ -317,7 +317,6 @@ public class WALangProvider extends LanguageProvider {
 
     private void addDeathDescriptions() {
         add("death.attack.wrathy_armament.phantom_shock_message", "Overshocked by phantoms");
-        add("death.attack.wrathy_armament.nightmare_jumping", "Set to dust");
     }
 
     private void addBossDescriptions() {

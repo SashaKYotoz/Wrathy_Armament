@@ -43,7 +43,7 @@ public class WrathyArmamentFabric implements ModInitializer {
 
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (!player.isSpectator())
-                OnActionsTrigger.onLeftClickBlock(player, level, pos, hand, player.getItemInHand(hand));
+                OnActionsTrigger.onLeftClickBlock(player, player.getItemInHand(hand));
             return InteractionResult.PASS;
         });
 
