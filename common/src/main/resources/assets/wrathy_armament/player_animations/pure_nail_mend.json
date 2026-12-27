@@ -1,0 +1,201 @@
+{
+  "name": "pure_nail_mend",
+  "author": "SashaKYotoz",
+  "description": "Pure Nail Mend (used while sneaking): head bowed and arms drawn in to the chest by tick 4; each 20-tick loop pulls tighter as soul gathers and flares out on 20-24, in step with the heal",
+  "emote": {
+    "isLoop": true,
+    "returnTick": 4,
+    "beginTick": 0,
+    "endTick": 24,
+    "stopTick": 28,
+    "degrees": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "head": {
+          "pitch": 0.0,
+          "y": 2.2
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "head": {
+          "pitch": 18.0,
+          "y": 2.2
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -38.0,
+          "yaw": -22.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -46.0,
+          "yaw": 30.0,
+          "roll": -0.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -105.0
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "head": {
+          "pitch": 22.0,
+          "y": 2.2
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -46.0,
+          "yaw": -18.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -54.0,
+          "yaw": 26.0,
+          "roll": -0.0
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -105.0
+        }
+      },
+      {
+        "tick": 22,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "head": {
+          "pitch": 18.0,
+          "y": 2.2
+        }
+      },
+      {
+        "tick": 22,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -38.0,
+          "yaw": -22.0,
+          "roll": 22.0
+        }
+      },
+      {
+        "tick": 22,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -46.0,
+          "yaw": 30.0,
+          "roll": -22.0
+        }
+      },
+      {
+        "tick": 22,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -105.0
+        }
+      },
+      {
+        "tick": 24,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "head": {
+          "pitch": 18.0,
+          "y": 2.2
+        }
+      },
+      {
+        "tick": 24,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -38.0,
+          "yaw": -22.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 24,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -46.0,
+          "yaw": 30.0,
+          "roll": -0.0
+        }
+      },
+      {
+        "tick": 24,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -105.0
+        }
+      }
+    ]
+  },
+  "version": 3
+}

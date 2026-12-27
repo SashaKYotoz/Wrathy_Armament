@@ -1,0 +1,23 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "wrathy_armament:muddy_temple/muddy_template_base",
+        "processors": "wrathy_armament:muddy_temple_pots"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid",
+        "location": "wrathy_armament:muddy_temple/muddy_template_base1",
+        "processors": "wrathy_armament:muddy_temple_pots"
+      }
+    }
+  ]
+}

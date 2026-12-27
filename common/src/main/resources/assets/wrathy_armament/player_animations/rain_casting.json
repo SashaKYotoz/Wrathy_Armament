@@ -1,0 +1,237 @@
+{
+  "name": "rain_casting",
+  "author": "SashaKYotoz",
+  "description": "Frostmourne fully charged hold: blade raised 0-6, then a 20-tick sway loop (6-26) until the use ends",
+  "emote": {
+    "isLoop": true,
+    "returnTick": 6,
+    "beginTick": 0,
+    "endTick": 26,
+    "stopTick": 30,
+    "degrees": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "torso": {
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "pitch": -6.0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -168.0,
+          "yaw": 0.0,
+          "roll": 8.0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -40.0,
+          "yaw": 0.0,
+          "roll": -35.0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -80.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "pitch": -4.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -168.0,
+          "yaw": 0.0,
+          "roll": 18.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -40.0,
+          "yaw": 0.0,
+          "roll": -40.0
+        }
+      },
+      {
+        "tick": 11,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -80.0,
+          "roll": 6.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "pitch": -7.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -168.0,
+          "yaw": 0.0,
+          "roll": 8.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -40.0,
+          "yaw": 0.0,
+          "roll": -35.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -80.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 21,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "pitch": -4.0
+        }
+      },
+      {
+        "tick": 21,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -168.0,
+          "yaw": 0.0,
+          "roll": -2.0
+        }
+      },
+      {
+        "tick": 21,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -40.0,
+          "yaw": 0.0,
+          "roll": -30.0
+        }
+      },
+      {
+        "tick": 21,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -80.0,
+          "roll": -6.0
+        }
+      },
+      {
+        "tick": 26,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "pitch": -6.0
+        }
+      },
+      {
+        "tick": 26,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -168.0,
+          "yaw": 0.0,
+          "roll": 8.0
+        }
+      },
+      {
+        "tick": 26,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -40.0,
+          "yaw": 0.0,
+          "roll": -35.0
+        }
+      },
+      {
+        "tick": 26,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightItem": {
+          "pitch": -80.0,
+          "roll": 0.0
+        }
+      }
+    ]
+  }
+}

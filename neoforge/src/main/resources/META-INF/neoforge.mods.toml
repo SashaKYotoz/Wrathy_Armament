@@ -1,0 +1,59 @@
+modLoader="javafml"
+loaderVersion="${neoforge_loader_version_range}"
+license="${license}"
+
+[[mods]]
+modId="wrathy_armament"
+version="${version}"
+displayName="${mod_name}"
+logoFile=""
+authors="${mod_author}"
+description="${description}"
+
+[[mixins]]
+config="wrathy_armament.mixins.json"
+[[mixins]]
+config="wrathy_armament.neoforge.mixins.json"
+
+[[dependencies.wrathy_armament]]
+modId="neoforge"
+type="required"
+versionRange="${neoforge_version_range}"
+ordering="NONE"
+side="BOTH"
+[[dependencies.wrathy_armament]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraft_version}]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.wrathy_armament]]
+modId = "anitexlib"
+type = "required"
+versionRange = "${anitexlib_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "sollib"
+type = "required"
+versionRange = "${sollib_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "playeranimator"
+type = "optional"
+versionRange = "${playeranimator_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "bettercombat"
+type = "optional"
+versionRange = "${bettercombat_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.wrathy_armament]]
+modId = "epicfight"
+type = "optional"
+versionRange = "${epicfight_version_range}"
+ordering = "AFTER"
+side = "BOTH"

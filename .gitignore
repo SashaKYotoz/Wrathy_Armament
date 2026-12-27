@@ -1,10 +1,11 @@
-# Project exclude paths
-/build/
-/build/classes/java/main/
-/run/
-/run-data/
-/.idea/
-/shelf/
-/workspace.xml
-/libs/
-/.gradle/
+build/
+run/
+runs/
+run-data/
+.gradle/
+.idea/
+out/
+shelf/
+workspace.xml
+libs/
+**/src/generated/resources/.cache/

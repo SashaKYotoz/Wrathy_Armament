@@ -1,0 +1,60 @@
+package net.sashakyotoz.wrathy_armament.common.items.swords;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.ZenithEntity;
+import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
+import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
+import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import org.jetbrains.annotations.Nullable;
+
+public class Zenith extends SwordLikeItem {
+    public Zenith(Properties properties) {
+        super(properties, 15, -2.8);
+    }
+
+    @Override
+    public void rightClick(Player player, ItemStack stack) {
+        if (player.getCooldowns().isOnCooldown(stack.getItem()))
+            return;
+        playAnimAndEffects(player.level(), player, "zenith_in_hand_rolling", SoundEvents.BEACON_POWER_SELECT, null, true);
+        if (player.level() instanceof ServerLevel serverLevel) {
+            if (SwordsData.getStateIndex(stack) > 2) {
+                zenithAbility(player, stack, serverLevel);
+                SwordsData.setModelData(stack, 0);
+                SwordsData.setStateIndex(stack, 0);
+                player.getCooldowns().addCooldown(stack.getItem(), 30);
+            } else {
+                zenithAbility(player, stack, serverLevel);
+                SwordsData.setModelData(stack, 1);
+                SwordsData.setStateIndex(stack, SwordsData.getStateIndex(stack) + 1);
+                SwordsData.setThrownModelUntil(stack, serverLevel.getGameTime() + 30);
+                player.getCooldowns().addCooldown(stack.getItem(), 10);
+            }
+        }
+    }
+
+    @Override
+    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
+        if (!pLevel.isClientSide() && SwordsData.getModelData(pStack) == 1
+                && pLevel.getGameTime() >= SwordsData.getThrownModelUntil(pStack))
+            SwordsData.setModelData(pStack, 0);
+    }
+
+    @Override
+    public @Nullable SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
+        return SwingParticleHolder.ribbon(0x604CBD, true, 1.96F, WrathyArmamentMiscRegistries.ZENITH_WAY.get(), 2).streaked();
+    }
+
+    private void zenithAbility(Player player, ItemStack stack, ServerLevel level) {
+        ZenithEntity zenith = new ZenithEntity(level, player, SwordsData.getStateIndex(stack));
+        zenith.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 3.0F, 1.0F);
+        level.addFreshEntity(zenith);
+    }
+}

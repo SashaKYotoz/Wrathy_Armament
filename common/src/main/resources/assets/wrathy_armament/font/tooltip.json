@@ -1,0 +1,25 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "wrathy_armament:font/tooltip.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue000\ue001\u0000\u0000",
+        "\ue004\ue005\u0000\u0000",
+        "\ue008\u0000\u0000\u0000",
+        "\ue00c\ue00d\ue00e\u0000",
+        "\ue010\ue011\ue012\ue013",
+        "\ue014\ue015\u0000\u0000",
+        "\ue018\ue019\ue01a\u0000",
+        "\ue01c\ue01d\ue01e\u0000",
+        "\ue020\ue021\ue022\u0000",
+        "\ue024\ue025\ue026\u0000",
+        "\ue028\ue029\u0000\u0000",
+        "\ue02c\ue02d\ue02e\u0000",
+        "\ue030\ue031\u0000\u0000"
+      ]
+    }
+  ]
+}

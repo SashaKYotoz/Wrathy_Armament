@@ -1,0 +1,219 @@
+{
+  "name": "mirror_sword_wind_swinging",
+  "author": "SashaKYotoz",
+  "description": "Mirror Sword charge: both blades raised 0-4, then a 12-tick overhead whirl loop, blades opposite each other (4-16) until the use ends",
+  "emote": {
+    "isLoop": true,
+    "returnTick": 4,
+    "beginTick": 0,
+    "endTick": 16,
+    "stopTick": 20,
+    "degrees": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "torso": {
+          "yaw": 0.0,
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftArm": {
+          "pitch": 0.0,
+          "yaw": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 90.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftItem": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 90.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "yaw": 4.0,
+          "pitch": -4.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -160.0,
+          "yaw": 0.0,
+          "roll": 12.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -160.0,
+          "yaw": 0.0,
+          "roll": -12.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "LINEAR",
+        "turn": 0,
+        "rightItem": {
+          "pitch": 0.0,
+          "roll": 0.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "yaw": 90.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "LINEAR",
+        "turn": 0,
+        "leftItem": {
+          "pitch": 0.0,
+          "roll": 180.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftItem": {
+          "yaw": 90.0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "yaw": -4.0,
+          "pitch": 0.0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -154.0,
+          "yaw": 0.0,
+          "roll": 8.0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -154.0,
+          "yaw": 0.0,
+          "roll": -8.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "torso": {
+          "yaw": 4.0,
+          "pitch": -4.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "rightArm": {
+          "pitch": -160.0,
+          "yaw": 0.0,
+          "roll": 12.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEINOUTSINE",
+        "turn": 0,
+        "leftArm": {
+          "pitch": -160.0,
+          "yaw": 0.0,
+          "roll": -12.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "LINEAR",
+        "turn": -1,
+        "rightItem": {
+          "pitch": 0.0,
+          "roll": 360.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "rightItem": {
+          "yaw": 90.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "EASEOUTQUAD",
+        "turn": 0,
+        "leftItem": {
+          "yaw": 90.0
+        }
+      },
+      {
+        "tick": 16,
+        "easing": "LINEAR",
+        "turn": 1,
+        "leftItem": {
+          "pitch": 0.0,
+          "roll": -180.0
+        }
+      }
+    ]
+  }
+}

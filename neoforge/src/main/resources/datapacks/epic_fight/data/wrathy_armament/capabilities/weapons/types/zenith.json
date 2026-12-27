@@ -1,0 +1,68 @@
+{
+  "category": "longsword",
+  "usable_in_offhand": false,
+  "collider": {
+    "number": 3,
+    "size": [0.4, 0.4, 0.98],
+    "center": [0.0, 0.0, -0.98]
+  },
+  "hit_particle": "epicfight:hit_blade",
+  "swing_sound": "epicfight:entity.weapon.whoosh",
+  "hit_sound": "epicfight:entity.hit.blade",
+  "styles": {
+    "default": "two_hand",
+    "cases": [
+      {
+        "style": "one_hand",
+        "conditions": [
+          {
+            "predicate": "epicfight:offhand_item_category",
+            "category": "shield"
+          }
+        ]
+      }
+    ]
+  },
+  "combos": {
+    "one_hand": [
+      "epicfight:biped/combat/longsword_auto1",
+      "epicfight:biped/combat/longsword_auto2",
+      "epicfight:biped/combat/longsword_auto3",
+      "epicfight:biped/combat/longsword_dash",
+      "epicfight:biped/combat/longsword_airslash"
+    ],
+    "two_hand": [
+      "epicfight:biped/combat/longsword_auto1",
+      "epicfight:biped/combat/longsword_auto2",
+      "epicfight:biped/combat/longsword_auto3",
+      "epicfight:biped/combat/longsword_dash",
+      "epicfight:biped/combat/longsword_airslash"
+    ]
+  },
+  "innate_skills": {
+    "one_hand": "wrathy_armament:zenith_sword_volley",
+    "two_hand": "wrathy_armament:zenith_sword_volley"
+  },
+  "livingmotion_modifier": {
+    "common": {
+      "idle": "epicfight:biped/living/hold_longsword",
+      "walk": "epicfight:biped/living/walk_longsword",
+      "chase": "epicfight:biped/living/walk_longsword",
+      "run": "epicfight:biped/living/run_longsword",
+      "sneak": "epicfight:biped/living/hold_longsword",
+      "kneel": "epicfight:biped/living/hold_longsword",
+      "jump": "epicfight:biped/living/hold_longsword",
+      "swim": "epicfight:biped/living/hold_longsword",
+      "block": "epicfight:biped/skill/guard_longsword"
+    },
+    "one_hand": {
+      "block": "epicfight:biped/skill/guard_sword"
+    },
+    "two_hand": {
+      "block": "epicfight:biped/skill/guard_longsword"
+    }
+  },
+  "custom_tags": [
+    "epicfight:longsword"
+  ]
+}

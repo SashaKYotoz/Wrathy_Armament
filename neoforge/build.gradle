@@ -1,0 +1,61 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+    accessTransformers.from(rootProject.file("common/src/main/resources/META-INF/accesstransformer.cfg"))
+
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+
+    runs {
+        client {
+            client()
+            if (project.hasProperty('quickPlay'))
+                programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
+        }
+        server {
+            server()
+            programArgument('--nogui')
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', rootProject.file('common/src/main/generated/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath(),
+                    '--existing', rootProject.file('common/src/main/resources/').getAbsolutePath()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+
+    implementation "maven.modrinth:sollib:${sollib_version}"
+    implementation "maven.modrinth:anitexlib:${anitexlib_version}"
+
+    compileOnly "maven.modrinth:playeranimator:${playeranimator_version}"
+    compileOnly "maven.modrinth:better-combat:${bettercombat_version}"
+    if (project.findProperty('withBetterCombat')?.toString()?.toBoolean()) {
+        runtimeOnly "maven.modrinth:playeranimator:${playeranimator_version}"
+        runtimeOnly "maven.modrinth:cloth-config:${cloth_version}"
+        runtimeOnly "maven.modrinth:better-combat:${bettercombat_version}"
+    }
+    compileOnly "maven.modrinth:epic-fight:${epicfight_version}"
+    if (project.findProperty('withEpicFight')?.toString()?.toBoolean())
+        runtimeOnly "maven.modrinth:epic-fight:${epicfight_version}"
+
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+}

@@ -1,0 +1,55 @@
+{
+  "attributes": {
+    "attack_range": 4,
+    "pose": "bettercombat:pose_two_handed_sword",
+    "two_handed": true,
+    "category": "claymore",
+    "attacks": [
+      {
+        "hitbox": "FORWARD_BOX",
+        "damage_multiplier": 1,
+        "upswing": 0.5,
+        "animation": "bettercombat:two_handed_stab_right",
+        "trail_particles": [
+          {
+            "particle_type": "none"
+          }
+        ],
+        "swing_sound": {
+          "id": "bettercombat:claymore_stab"
+        }
+      },
+      {
+        "hitbox": "FORWARD_BOX",
+        "damage_multiplier": 1,
+        "angle": 0,
+        "upswing": 0.5,
+        "animation": "bettercombat:two_handed_stab_left",
+        "trail_particles": [
+          {
+            "particle_type": "none"
+          }
+        ],
+        "swing_sound": {
+          "id": "bettercombat:claymore_stab"
+        }
+      },
+      {
+        "hitbox": "VERTICAL_PLANE",
+        "damage_multiplier": 1.5,
+        "angle": 165,
+        "upswing": 0.5,
+        "animation": "bettercombat:two_handed_slam",
+        "trail_particles": [
+          {
+            "particle_type": "none"
+          }
+        ],
+        "swing_sound": {
+          "id": "bettercombat:claymore_slam",
+          "randomness": 0
+        }
+      }
+    ]
+  }
+}

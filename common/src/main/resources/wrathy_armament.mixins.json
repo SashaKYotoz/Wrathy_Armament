@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sashakyotoz.wrathy_armament.mixin",
+  "plugin": "net.sashakyotoz.wrathy_armament.mixin.WAMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LevelMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "ServerLevelMixin",
+    "accessor.SimpleParticleTypeAccessor",
+    "compat.BetterCombatAttributesMixin"
+  ],
+  "client": [
+    "BlockEntityWithoutLevelRendererMixin",
+    "ClientRecipeBookMixin",
+    "EntityRenderDispatcherMixin",
+    "FogRendererMixin",
+    "GuiGraphicsMixin",
+    "ItemInHandLayerMixin",
+    "LivingEntityRendererMixin",
+    "accessor.EntityModelSetAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

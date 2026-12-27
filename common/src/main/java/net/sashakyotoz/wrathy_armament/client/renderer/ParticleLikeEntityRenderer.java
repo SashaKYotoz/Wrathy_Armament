@@ -1,0 +1,55 @@
+package net.sashakyotoz.wrathy_armament.client.renderer;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.sashakyotoz.wrathy_armament.WrathyArmament;
+import net.sashakyotoz.wrathy_armament.client.models.technical.ParticleLikeEntityModel;
+import net.sashakyotoz.wrathy_armament.common.entities.technical.ParticleEntity;
+
+public class ParticleLikeEntityRenderer extends EntityRenderer<ParticleEntity> {
+    private static final ResourceLocation SOUL_CIRCLE = WrathyArmament.makeId("textures/entity/particle_like/soul_circle.png");
+    private final ParticleLikeEntityModel<ParticleEntity> model;
+
+    public ParticleLikeEntityRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        this.model = new ParticleLikeEntityModel<>(context.bakeLayer(ParticleLikeEntityModel.LAYER_LOCATION));
+    }
+
+    @Override
+    public void render(ParticleEntity entity, float entityYaw, float partialTicks, PoseStack stack, MultiBufferSource source, int packedLightIn) {
+        stack.pushPose();
+        if (entity.toTurnParticle() && entity.rotationRelativelyToY() != 0) {
+            stack.mulPose(Axis.ZP.rotationDegrees(entity.rotationRelativelyToY()));
+            stack.mulPose(Axis.YP.rotationDegrees(180 - entity.rotationRelativelyToY()));
+        }
+        float f7 = this.getBob(entity, partialTicks);
+        this.scale(entity, stack);
+        stack.mulPose(Axis.YP.rotationDegrees((entity.tickCount % 360) * 2.5f));
+        this.model.setupAnim(entity, 0, 0.0F, f7, entity.getYRot(), entity.getXRot());
+        VertexConsumer vertexconsumer = source.getBuffer(this.model.renderType(getTextureLocation(entity)));
+        if (entity.timeToVanish > 10)
+            this.model.renderToBuffer(stack, vertexconsumer, packedLightIn, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.colorFromFloat(1.0F - entity.timeToVanish / 20f, 1.0F, 1.0F, 1.0F));
+        stack.popPose();
+        super.render(entity, entityYaw, partialTicks, stack, source, packedLightIn);
+    }
+
+    public void scale(ParticleEntity entity, PoseStack stack) {
+        stack.scale(entity.getSize(), 0.1f, entity.getSize());
+    }
+
+    private float getBob(ParticleEntity entity, float partialTicks) {
+        return (float) entity.tickCount + partialTicks;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(ParticleEntity entity) {
+        return SOUL_CIRCLE;
+    }
+}

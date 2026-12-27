@@ -1,0 +1,122 @@
+package net.sashakyotoz.wrathy_armament.common.items.swords;
+
+import net.lcc.sollib.platform.Services;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.sashakyotoz.wrathy_armament.Config;
+import net.sashakyotoz.wrathy_armament.WrathyArmament;
+import net.sashakyotoz.wrathy_armament.common.compat.WACompatHooks;
+import net.sashakyotoz.wrathy_armament.common.items.SwingParticleHolder;
+import net.sashakyotoz.wrathy_armament.common.items.SwordLikeItem;
+import net.sashakyotoz.wrathy_armament.common.items.data.SwordsData;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentSounds;
+import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
+import net.sashakyotoz.wrathy_armament.utils.OnClientActionsTrigger;
+
+import java.util.List;
+
+public class Murasama extends SwordLikeItem {
+    public static final int[] CAMERA_SPIN_STARTS = {4, 18, 32, 46};
+
+    public Murasama(Properties properties) {
+        super(properties, 12.5, -1.8);
+    }
+
+    @Override
+    public SwingParticleHolder getSwingHolder(LivingEntity holder, ItemStack stack) {
+        return SwingParticleHolder.ribbon(0xC8102E, false, 2.04F);
+    }
+
+    @Override
+    public void leftClickAttack(Player player, ItemStack stack) {
+        if (player.isCrouching()) {
+            Level level = player.level();
+            double d0 = -Mth.sin(player.getYRot() * ((float) Math.PI / 180F));
+            double d1 = Mth.cos(player.getYRot() * ((float) Math.PI / 180F));
+            OnActionsTrigger.walkBeam(level, player, 12 + getCurrentSparkles(stack) * 2, pos1 -> {
+                if (!Services.PLATFORM.isModLoaded("physicsmod"))
+                    OnActionsTrigger.queueWork(level, 20, () -> level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), pos1.getX(), pos1.getY(), pos1.getZ(), d0, 0.1, d1));
+                final Vec3 center = new Vec3(pos1.getX(), pos1.getY(), pos1.getZ());
+                List<LivingEntity> entityList = OnActionsTrigger.findEntitiesAround(level, LivingEntity.class, center, 3d);
+                for (LivingEntity entity : entityList) {
+                    if (entity != player) {
+                        entity.hurt(player.damageSources().mobAttack(player), 5 + getCurrentSparkles(stack));
+                        entity.setDeltaMovement(new Vec3(
+                                OnActionsTrigger.getXVector(1.5f, player.getYRot()),
+                                0.75f,
+                                OnActionsTrigger.getZVector(1.5f, player.getYRot())));
+                        player.swing(player.getMainHandItem().is(stack.getItem()) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
+                        player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 50, 4));
+                        player.teleportTo(entity.getX(), entity.getY(), entity.getZ());
+                        break;
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
+    public void rightClick(Player player, ItemStack stack) {
+        if (!player.getCooldowns().isOnCooldown(stack.getItem())) {
+            playAnimAndEffects(player.level(), player, "murasama_ripper_whirlwind", SoundEvents.IRON_GOLEM_ATTACK, null, true);
+            if (player.level().isClientSide() && OnActionsTrigger.isPlayerAnimatorIn() && Config.compatPlayerAnimatorAbilities.get() && !WACompatHooks.isCompatAnimating(player)) {
+                OnClientActionsTrigger.playCameraSpins(player, CAMERA_SPIN_STARTS, 10, 360.0F, 0.0F);
+            }
+            double playerX = player.getX();
+            double playerY = player.getY();
+            double playerZ = player.getZ();
+            OnActionsTrigger.addParticlesWithDelay(ParticleTypes.ENCHANTED_HIT, player.level(), playerX, playerY + 1, playerZ, 2, 10);
+            final Vec3 center = new Vec3(playerX, playerY, playerZ);
+            List<LivingEntity> entityList = OnActionsTrigger.findEntitiesAround(player.level(), LivingEntity.class, center, 5d);
+            for (int i = 0; i < 4; i++) {
+                if (!player.level().isClientSide()) {
+                    for (LivingEntity entity : entityList) {
+                        if (entity != player)
+                            OnActionsTrigger.queueServerWork(14 * (i + 1), () -> entity.hurt(player.damageSources().mobAttack(player), 6 + getCurrentSparkles(stack)));
+                    }
+                }
+                int finalI = i;
+                OnActionsTrigger.queueWork(player.level(), 14 * (i + 1), () -> player.playSound(WrathyArmamentSounds.KATANA_SWING.get(), 1.25f - (finalI / 10f), 0.75f));
+            }
+            player.getCooldowns().addCooldown(stack.getItem(), 45);
+        }
+    }
+
+    @Override
+    protected void addExtraModifiers(ItemAttributeModifiers.Builder builder, ItemStack stack) {
+        builder.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(WrathyArmament.makeId("murasama_speed"), SwordsData.getRestSpeed(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+    }
+
+    public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {
+        if (!player.isCrouching() && SwordsData.getRestSpeed(stack) < 0.3)
+            SwordsData.setRestSpeed(stack, SwordsData.getRestSpeed(stack) + 0.1f);
+        return false;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int pSlotId, boolean pIsSelected) {
+        if (entity.tickCount % 100 == 0) {
+            if (SwordsData.getRestSpeed(stack) >= 0.1f)
+                SwordsData.setRestSpeed(stack, SwordsData.getRestSpeed(stack) - 0.1f);
+            if (SwordsData.getRestSpeed(stack) < 0)
+                SwordsData.setRestSpeed(stack, 0);
+        }
+        SwordsData.setModelData(stack, stack.getHoverName().getString().contains("Muramasa") ? 1 : 0);
+    }
+}

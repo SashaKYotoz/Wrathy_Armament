@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sashakyotoz.wrathy_armament.neoforge.mixin",
+  "plugin": "net.sashakyotoz.wrathy_armament.mixin.WAMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "compat.EpicFightHeldItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

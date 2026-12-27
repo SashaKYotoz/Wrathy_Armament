@@ -1,0 +1,206 @@
+package net.sashakyotoz.wrathy_armament.common.entities.technical;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.sashakyotoz.wrathy_armament.common.entities.bosses.JohannesKnight;
+import net.sashakyotoz.wrathy_armament.registers.WrathyArmamentMiscRegistries;
+import net.sashakyotoz.wrathy_armament.utils.OnActionsTrigger;
+
+import java.util.List;
+
+public class HarmfulProjectileEntity extends VanishableEntity {
+    private static final EntityDataAccessor<String> PROJECTILE_TYPE = SynchedEntityData.defineId(HarmfulProjectileEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DAMAGE = SynchedEntityData.defineId(HarmfulProjectileEntity.class, EntityDataSerializers.INT);
+    private Vec3 vec3 = null;
+    public static final EntityDimensions LARGE_SIZE = EntityDimensions.fixed(2.5F, 2.5F);
+    public static final EntityDimensions HUGE_SIZE = EntityDimensions.fixed(3F, 3F);
+
+    public HarmfulProjectileEntity(EntityType<?> type, Level level, int damage, String s) {
+        super(type, level);
+        this.entityData.set(DAMAGE, damage);
+        this.setProjectileType(s);
+        this.setNoGravity(s.equals("huge_sword"));
+        if (s.equals("vertical_circle")) {
+            this.noPhysics = true;
+            this.vec3 = new Vec3(this.level().random.nextInt(-1, 2), 0.25f, this.level().random.nextInt(-1, 2));
+        }
+    }
+
+    public HarmfulProjectileEntity(EntityType<HarmfulProjectileEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public String getProjectileType() {
+        return this.entityData.get(PROJECTILE_TYPE);
+    }
+
+    public void setProjectileType(String s) {
+        this.entityData.set(PROJECTILE_TYPE, s);
+    }
+
+    private int getDamage() {
+        return this.entityData.get(DAMAGE);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(PROJECTILE_TYPE, "dagger");
+        builder.define(DAMAGE, 5);
+    }
+
+    private void onHit(HitResult result) {
+        if (result.getType() == HitResult.Type.ENTITY) {
+            this.onHitEntity((EntityHitResult) result);
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, result.getLocation(), GameEvent.Context.of(this, null));
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        String type = this.getProjectileType();
+        if (type.equals("huge_sword")) return LARGE_SIZE;
+        if (type.equals("shield_dash")) return HUGE_SIZE;
+        return super.getDimensions(pose);
+    }
+
+    private void onHitEntity(EntityHitResult hitResult) {
+        Entity entity = hitResult.getEntity();
+        if (entity instanceof LivingEntity livingEntity && this.owner != null) {
+            livingEntity.hurt(this.owner.damageSources().mobAttack(this.owner), this.getDamage());
+            if (this.getProjectileType().equals("shield_dash")) {
+                livingEntity.setDeltaMovement(this.getXVector(this.getYRot()), this.getYVector(this.getXRot()) + 0.25f, this.getZVector(this.getYRot()));
+                if (!this.level().isClientSide()) {
+                    this.level().explode(this, this.getX(), this.getY(), this.getZ(), 4, Level.ExplosionInteraction.NONE);
+                }
+            }
+            this.discard();
+        }
+    }
+
+    private boolean canHitEntity(Entity entity) {
+        return entity.canBeHitByProjectile() || (this.owner != null && this.owner != entity);
+    }
+
+    private void explode() {
+        this.level().explode(this, this.getX(), this.getY(), this.getZ(), 2.5f, Level.ExplosionInteraction.NONE);
+        if (this.owner != null) {
+            OnActionsTrigger.addParticlesWithDelay(WrathyArmamentMiscRegistries.BEAM_SPARKLES.get(),
+                    this.level(),
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    2,
+                    20);
+        }
+        this.discard();
+    }
+
+    private int getMaxLife(String type) {
+        return switch (type) {
+            case "axe" -> 80;
+            case "dagger", "knight_dagger" -> 100;
+            case "knight_axe" -> 90;
+            case "huge_sword" -> 180;
+            case "shield_dash" -> 30;
+            case "vertical_circle" -> 50;
+            default -> 20;
+        };
+    }
+
+    @Override
+    public void baseTick() {
+        super.baseTick();
+        this.timeToVanish++;
+
+        String type = this.getProjectileType();
+
+        if (this.timeToVanish >= getMaxLife(type)) {
+            if (type.equals("vertical_circle")) {
+                this.explode();
+            } else {
+                this.discard();
+            }
+            return;
+        }
+
+        if (this.timeToVanish > 15) {
+            this.refreshDimensions();
+            this.move(MoverType.SELF, this.getDeltaMovement());
+
+            if (this.owner == null) {
+                if (type.equals("dagger") || type.equals("axe") || type.equals("shield_dash")) {
+                    this.owner = this.getNearestPlayer();
+                } else if (type.equals("knight_dagger") || type.equals("knight_axe")) {
+                    this.owner = this.getNearestKnight();
+                }
+            }
+
+            if (this.tickCount % 5 == 0) {
+                Vec3 moveVec = this.getDeltaMovement();
+                this.level().addParticle(ParticleTypes.CRIT, this.getX() - moveVec.x, this.getY() - moveVec.y + 0.5D, this.getZ() - moveVec.z, 0.0D, 0.0D, 0.0D);
+            }
+
+            if (type.equals("huge_sword")) {
+                List<Player> players = this.level().getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(0.75D));
+                for (Player player : players) {
+                    if (player.distanceToSqr(this) <= 0.5625D) {
+                        if (this.owner != null) {
+                            player.hurt(this.owner.damageSources().mobAttack(this.owner), this.getDamage());
+                        }
+                    }
+                }
+            }
+
+            HitResult hitresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+
+            if (hitresult.getType() == HitResult.Type.BLOCK) {
+                if (type.equals("vertical_circle")) {
+                    this.explode();
+                }
+
+                this.discard();
+            }
+
+            if (hitresult.getType() != HitResult.Type.MISS) this.onHit(hitresult);
+
+            switch (type) {
+                case "axe", "knight_axe" -> this.flyInOwnerDirection(-0.16D);
+                case "dagger", "knight_dagger" -> this.flyInOwnerDirection(0);
+                case "shield_dash" -> {
+                    if (this.flyInOwnerDirection(0) && this.tickCount % 10 == 0 && this.level() instanceof ServerLevel level)
+                        level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 3, this.getXVector(-this.getYRot()), this.getYVector(this.getXRot()), this.getZVector(-this.getYRot()), 1.5f);
+                }
+                case "huge_sword" -> this.setDeltaMovement(0, 0.15, 0);
+                case "vertical_circle" -> {
+                    if (this.tickCount % 2 == 0)
+                        this.addDeltaMovement(new Vec3(0, -0.04f, 0));
+                }
+            }
+        }
+    }
+
+    public JohannesKnight getNearestKnight() {
+        return OnActionsTrigger.findNearest(this.level(), JohannesKnight.class, this.getBoundingBox().inflate(24.0D), this.position());
+    }
+
+    private boolean flyInOwnerDirection(double ySpeed) {
+        if (this.vec3 == null && this.owner != null)
+            this.vec3 = new Vec3(this.getXVector(this.owner.getYRot()), ySpeed, this.getZVector(this.owner.getYRot()));
+        if (this.vec3 == null)
+            return false;
+        this.setDeltaMovement(this.vec3);
+        return true;
+    }
+}

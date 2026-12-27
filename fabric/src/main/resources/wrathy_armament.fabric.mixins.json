@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.sashakyotoz.wrathy_armament.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FabricAnvilMenuMixin",
+    "FabricItemStackMixin",
+    "FabricLivingEntityMixin"
+  ],
+  "client": [
+    "client.CameraInvoker",
+    "client.FabricFogRendererMixin",
+    "client.FabricGameRendererMixin",
+    "client.FabricMinecraftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
