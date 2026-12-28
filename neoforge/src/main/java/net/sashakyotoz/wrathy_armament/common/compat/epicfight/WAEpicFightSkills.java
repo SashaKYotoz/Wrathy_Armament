@@ -1,8 +1,8 @@
 package net.sashakyotoz.wrathy_armament.common.compat.epicfight;
 
-import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.sashakyotoz.wrathy_armament.WrathyArmament;
 import yesman.epicfight.gameasset.Animations;
 import yesman.epicfight.registry.EpicFightRegistries;
 import yesman.epicfight.skill.Skill;

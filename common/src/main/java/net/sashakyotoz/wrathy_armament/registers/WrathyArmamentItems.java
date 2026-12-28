@@ -1,7 +1,6 @@
 package net.sashakyotoz.wrathy_armament.registers;
 
 import net.lcc.sollib.api.common.registry.holder.ItemHolder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Item;
 import net.sashakyotoz.wrathy_armament.common.items.ItemWithDescription;
 import net.sashakyotoz.wrathy_armament.common.items.data.ModRarity;

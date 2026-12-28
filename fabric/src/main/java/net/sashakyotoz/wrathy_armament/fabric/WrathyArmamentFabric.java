@@ -42,7 +42,7 @@ public class WrathyArmamentFabric implements ModInitializer {
             return InteractionResult.PASS;
         });
 
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> OnActionsTrigger.canBreakBlock(player));
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> OnActionsTrigger.canBreakBlock(player, state));
 
         EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, target, context) ->
                 target.getItem() instanceof SwordLikeItem sword ? TriState.of(sword.supportsEnchantment(target, enchantment)) : TriState.DEFAULT);

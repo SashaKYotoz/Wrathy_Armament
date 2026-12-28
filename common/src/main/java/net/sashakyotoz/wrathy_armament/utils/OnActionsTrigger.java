@@ -22,6 +22,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -165,8 +167,11 @@ public class OnActionsTrigger {
             swordLikeItem.rightClickBlock(player, stack);
     }
 
-    public static boolean canBreakBlock(Player player) {
-        if (!player.level().isClientSide() && !player.isCreative() && isCloseToProtectedStructure(player)) {
+    public static boolean canBreakBlock(Player player, BlockState state) {
+        if (!player.level().isClientSide()
+                && !player.isCreative()
+                && !(state.getBlock() instanceof BaseEntityBlock)
+                && isCloseToProtectedStructure(player)) {
             player.displayClientMessage(Component.translatable("structure.wrathy_armament.protection"), true);
             return false;
         }

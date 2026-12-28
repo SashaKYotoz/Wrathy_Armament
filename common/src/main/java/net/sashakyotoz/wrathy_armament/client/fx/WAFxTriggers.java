@@ -1,6 +1,5 @@
 package net.sashakyotoz.wrathy_armament.client.fx;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.sashakyotoz.anitexlib.api.client.fx.FxContext;

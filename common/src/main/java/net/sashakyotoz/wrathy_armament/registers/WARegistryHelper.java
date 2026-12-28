@@ -2,7 +2,10 @@ package net.sashakyotoz.wrathy_armament.registers;
 
 import com.mojang.serialization.Codec;
 import net.lcc.sollib.api.common.registry.SHolder;
-import net.lcc.sollib.api.common.registry.holder.*;
+import net.lcc.sollib.api.common.registry.holder.BlockHolder;
+import net.lcc.sollib.api.common.registry.holder.EffectHolder;
+import net.lcc.sollib.api.common.registry.holder.EntityHolder;
+import net.lcc.sollib.api.common.registry.holder.ItemHolder;
 import net.lcc.sollib.platform.Services;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleType;
